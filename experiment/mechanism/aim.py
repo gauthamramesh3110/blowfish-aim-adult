@@ -23,16 +23,20 @@ Budget is tracked in zCDP throughout: the Gaussian mechanism with noise scale
 sigma costs rho = 1/(2 sigma^2), and the exponential mechanism with parameter
 eps costs rho = eps^2/8.
 
-Simplifications against the published algorithm: the joint is small enough for
-exact inference, so no graphical model is built; the round count is fixed with
+Simplifications against the published algorithm: the round count is fixed with
 no budget annealing; candidates are all 2-way marginals and the workload is all
 3-way marginals.
+
+Inference is Private-PGM, via `pgm`.  The model is a graphical model over the
+measured cliques for the length of the run; only the returned estimate is
+materialised as a dense joint, so that scoring sees the same object it always
+has.
 """
 import collections
 
 import numpy as np
 
-import mle
+import pgm
 import policy
 from data import SIZES, marginal
 
@@ -109,14 +113,14 @@ def select(true, model, sigma, eps, rng, graphs=None, bounded=False):
     q = []
     for S in CANDIDATES:
         c = cost(S, graphs.get(S) if graphs else None, bounded)
-        q.append(np.abs(marginal(true, S) - marginal(model, S)).sum()
+        q.append(np.abs(marginal(true, S) - pgm.marginal(model, S)).sum()
                  - np.sqrt(2.0 / np.pi) * sigma * c.delta * c.penalty)
     q = np.array(q)
     p = np.exp(eps * (q - q.max()) / (2 * score_sensitivity(graphs, bounded)))
     return CANDIDATES[rng.choice(len(CANDIDATES), p=p / p.sum())]
 
 
-def run(true, rho, seed, rounds=10, iters=30, use_policy=False, bounded=False):
+def run(true, rho, seed, rounds=10, iters=1000, use_policy=False, bounded=False):
     """One AIM run.  Returns the fitted joint, and the marginals it selected."""
     rng = np.random.default_rng(seed)
     n = true.sum()
@@ -148,8 +152,9 @@ def run(true, rho, seed, rounds=10, iters=30, use_policy=False, bounded=False):
         scales[S] = sigma_warm * cost(S, G, bounded).delta
         repeats[S] = 1
 
-    model = np.full(SIZES, n_hat / np.prod(SIZES))
-    model = mle.fit(model, meas, scales, n_hat, iters, graphs=graphs)
+    # Mirror descent starts from zero potentials, i.e. the uniform joint --
+    # the same start the dense fit was handed explicitly.
+    model = pgm.fit(meas, scales, n_hat, iters, graphs)
 
     picked = []
     for t in range(rounds):
@@ -164,11 +169,12 @@ def run(true, rho, seed, rounds=10, iters=30, use_policy=False, bounded=False):
         else:
             meas[S], repeats[S] = y, 1
         scales[S] = sigma_meas * cost(S, G, bounded).delta / np.sqrt(repeats[S])
-        model = mle.fit(model, meas, scales, n_hat, iters, t0=(t + 1) * iters,
-                        graphs=graphs)
+        model = pgm.fit(meas, scales, n_hat, iters, graphs,
+                        potentials=model.potentials)
 
-    return mle.fit(model, meas, scales, n_hat, iters * 5,
-                   t0=(rounds + 1) * iters, graphs=graphs), picked
+    model = pgm.fit(meas, scales, n_hat, iters * 5, graphs,
+                    potentials=model.potentials)
+    return pgm.to_joint(model), picked
 
 
 if __name__ == "__main__":
