@@ -40,13 +40,14 @@ Raw output: `experiment/results/sweep.json`. Reproduce with
 
 ## 2. What is being measured
 
-Each run produces a **fitted joint** — a histogram over the same
-`73 × 94 × 16 × 9 × 2` = 1,976,256 cells as the real data, summing to the same
-32,561 records. Both metrics compare that against the true joint.
+Each run produces a **fitted graphical model** over the same
+`73 × 94 × 16 × 9 × 2` domain as the real data, summing to the same 32,561
+records. Both metrics compare marginals of it against marginals of the real
+data; neither side is ever expanded into a joint histogram.
 
 ### Metric A — workload error, for cell-level accuracy
 
-Sum the joint down to each of the ten 3-way marginals (`C(5,3) = 10`) and take
+Project both down to each of the ten 3-way marginals (`C(5,3) = 10`) and take
 the total absolute discrepancy, normalised by `n`:
 
 ```
@@ -398,7 +399,7 @@ graph with one grounded endpoint reproduces the suffix sums exactly, verified on
 
 Facts about what was and was not measured.
 
-- Utility is scored on the **fitted joint**, not on records sampled from it.
+- Utility is scored on the **fitted model**, not on records sampled from it.
 - Only **1-D** range queries were evaluated; no rectangle queries over
   attribute pairs.
 - Width bands are **absolute** (1–2 / 3–5 / 6–10 / 11–20 / >20), identical for
@@ -434,7 +435,7 @@ In rough order of value per unit of effort.
    strategy was checked and is **not** the answer — worse on cells and only
    marginally better at extreme widths — so this is genuine strategy selection.
 5. **Close the two validity gaps**: score on sampled records rather than the
-   fitted joint, and freeze SELECT to a fixed schedule to remove the selection
+   fitted model, and freeze SELECT to a fixed schedule to remove the selection
    confound in Section 6.
 
 ---

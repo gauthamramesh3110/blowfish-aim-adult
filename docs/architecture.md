@@ -40,8 +40,8 @@ checkable, and the mechanism runs with `evaluation/` off the path entirely:
 
 ```bash
 PYTHONPATH=experiment/mechanism .venv/bin/python -c "
-import aim, data
-_, true = data.load()
+import aim, data, pgm
+true = pgm.dataset(data.load())
 est, picked = aim.run(true, 0.16, 0, use_policy=True)"
 ```
 
@@ -68,7 +68,7 @@ graph TD
         aim["aim.py<br/>SELECT / MEASURE / fit loop"]
         pgm["pgm.py<br/>Private-PGM adapter"]
         policy["policy.py<br/>Blowfish policy graphs"]
-        data["data.py<br/>load, marginal, expand, sample"]
+        data["data.py<br/>CSV -> integer records"]
     end
 
     subgraph evaluation["evaluation/ -- post-processing, sees ground truth"]
@@ -89,17 +89,16 @@ graph TD
 
 Every arrow crossing the boundary points **into** `mechanism/`, never out.
 
-`data.py` has no internal dependencies — it owns the joint's shape, so
-`marginal` lives there rather than in `aim.py`. That is also why
-`evaluation/metrics.py` reaches into `mechanism/` for the domain: scoring has
-to speak the same coordinates the mechanism produced. `expand` and `sample` are
-domain helpers nothing currently calls: `expand` was the dense fit's adjoint,
-which Private-PGM now derives itself, and `sample` is not what is scored (§11
-of the spec).
+`data.py` has no internal dependencies and no `mbi` — it stops at the integer
+encoding. Everything mbi-shaped lives in `pgm.py`: the domain, the clique
+naming, the marginal accessor and the estimator. That is why
+`evaluation/metrics.py` reaches into `mechanism/` — scoring has to speak the
+same coordinates the mechanism produced, and it gets them from `pgm.marginal`,
+the same call the mechanism uses.
 
 | side | module | lines | responsibility |
 |---|---|---|---|
-| mechanism | `data.py` | 81 | Load Adult into a dense joint histogram; marginalise, expand, sample |
+| mechanism | `data.py` | 62 | Load Adult into integer-encoded records |
 | mechanism | `policy.py` | 269 | Blowfish policy graphs: build, transform, sensitivity |
 | mechanism | `pgm.py` | 187 | Private-PGM adapter: clique names, the `P_G` query, the fit |
 | mechanism | `aim.py` | 193 | The AIM loop: warm start, then SELECT / MEASURE / refit |
@@ -110,27 +109,39 @@ of the spec).
 
 ---
 
-## The data vector
+## The data vector, and why it is never built
 
-Everything rests on representing the database as a **histogram over the
+The theory rests on representing the database as a **histogram over the
 domain** — one count per possible record, not one row per actual record:
 
 ```
 age(73) x hours(94) x education.num(16) x workclass(9) x income(2)
-  = 1,976,256 cells,  16 MB dense
+  = 1,976,256 cells
 ```
 
-Its length is a property of the domain, not of the 32,561 records; only 13,839
-cells are non-empty. The payoff is that every counting query becomes a **dot
-product**, which is what makes marginals linear and the estimation problem
-convex.
+That is what makes every counting query a **dot product**, marginals linear,
+and the estimation problem convex. It is also a product of the domain, so it
+grows multiplicatively in the attribute count — 14 attributes of Adult would be
+9.2e16 cells, or 683 million GB.
 
-This is the **input and the output**, not the working representation. `data.py`
-builds it because `select` scores candidates against the true marginals and
-because scoring compares two joints; the model being fitted in between is a
-graphical model over the measured cliques, and only `pgm.to_joint` flattens it
-back out at the end. At five attributes those two things happen to be the same
-size — 16 MB — which is why the joint can still be materialised at all.
+**Nothing in this codebase ever forms it.** Every quantity anyone asks for is a
+*marginal*, and both sides can produce one without the joint:
+
+| who | asks for | gets it from |
+|---|---|---|
+| `aim.measure` | `M_r(D)`, a true marginal | `Dataset.project` — counts records into `r`'s cells, O(n + cells) |
+| `aim.select` | `M_r(model)` | variable elimination over the junction tree |
+| `metrics` | 3-way and 1-way marginals of both | the same two calls |
+
+`pgm.marginal(p, S)` is the single accessor, and `p` is either the true
+`mbi.Dataset` or the fitted model — mbi gives both the same `project`
+interface. So `select`'s two terms are literally the same call against
+different arguments, and `aim.run` returns the **model**, not a joint.
+
+The consequence is that the attribute count is not a memory question for
+inference or scoring. What still limits it is `policy.py`, which inverts a
+cells x cells Laplacian per measured marginal — see the ceilings at the end of
+this file.
 
 ---
 
@@ -146,7 +157,7 @@ flowchart TD
     F --> G["pgm.fit, 1,000 iterations<br/>warm-started from the<br/>previous potentials"]
     G --> D
     D -->|no| H["final pgm.fit<br/>5,000 iterations"]
-    H --> I["pgm.to_joint"]
+    H --> I["fitted model<br/>(never a joint)"]
 ```
 
 ### Budget
@@ -442,7 +453,7 @@ Prints the sensitivity table, the 2-way candidates and a round-trip check.
 ```
 
 Checks the three things the adapter has to get right: that mbi flattens a
-marginal in the same order `data.marginal` and `policy.product_edges` assume,
+marginal in the same order `policy.product_edges` assumes,
 that the query really is `P_G^-1`, and that mbi's autodiff of it reproduces
 `Graph.back`. All errors should be at machine precision.
 
@@ -507,10 +518,22 @@ the path.
 | which attributes are in play | `mechanism/data.py` — `ATTRS`, `SIZES`, the loader, and `policy.POLICY` |
 | a metric | `evaluation/metrics.py`, then add it to `run.evaluate` |
 
-Two ceilings remain, and they are now different from each other. **Inference**
-no longer sets one: Private-PGM's working representation grows with the
-measured cliques, not with the domain. What still does is **`pgm.to_joint` and
-`data.load`**, both of which are the full joint, and the **policy transform** —
-`Z` is cells x cells dense, so a marginal much past ~10,000 cells stops fitting
-comfortably. Lifting the five-attribute limit means addressing those two, not
-the estimator.
+**One ceiling remains, and it is `policy.py`.** `Graph.__init__` inverts a
+cells x cells Laplacian densely, once per measured marginal, so a marginal much
+past ~10,000 cells stops fitting comfortably — `age x hours` is already 6,862
+cells and 377 MB. That is O(k²) in the *marginal's* size and has nothing to do
+with how many attributes there are, but it is what stops the policy arm from
+growing.
+
+Nothing else scales with the domain any more. Inference grows with the measured
+cliques, and both `data.load` and the scoring work marginal by marginal. The
+**stock** arm therefore runs on the full schema as it stands: 14 attributes of
+Adult, whose joint would be 9.2e16 cells, fit in **3.5 GB and 85 s** at
+`rho = 0.16`, 10 rounds — because that joint is never formed.
+
+One caveat on raising `rounds` that far. Private-PGM's memory is the junction
+tree over the measured cliques, and a dense enough set of them triangulates
+into something much larger than the parts. On 14 attributes at 10 rounds this
+never bites; by 40 rounds a random selection exceeds 80 MB about 98% of the
+time. Real AIM guards this with a `max_model_size` filter over candidates,
+which this implementation does not have.

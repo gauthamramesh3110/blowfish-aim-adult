@@ -18,9 +18,14 @@ be translated at the boundary:
   cliques     the rest of this codebase names marginals by axis index -- (0, 3)
               -- because `policy` and the scoring code index into SIZES.  mbi
               names them by attribute -- ("age", "workclass").  `clique`
-              converts,
-              and the *order* matters: mbi's `project` is order-sensitive, and
-              policy.product_edges lays cells out in C order over S.
+              converts, and the *order* matters: mbi's `project` is
+              order-sensitive, and policy.product_edges lays cells out in C
+              order over S.
+
+  marginals   `marginal` works on the true `Dataset` and on a fitted model
+              alike, because mbi gives both the same `project` interface.  No
+              caller ever holds the joint: that is what decouples the number of
+              attributes from memory.
 
   the policy  mbi's LinearMeasurement carries a `query` -- any linear function
               of the marginal -- and its loss is ||query(mu) - y||^2/stddev^2.
@@ -41,7 +46,7 @@ jax.config.update("jax_enable_x64", True)
 
 import jax.numpy as jnp                                     # noqa: E402
 import numpy as np                                          # noqa: E402
-from mbi import Domain, Factor, LinearMeasurement, estimation  # noqa: E402
+from mbi import Dataset, Domain, Factor, LinearMeasurement, estimation  # noqa: E402
 
 from data import ATTRS, SIZES                               # noqa: E402
 
@@ -51,6 +56,28 @@ DOMAIN = Domain(ATTRS, SIZES)
 def clique(S):
     """Axis-index tuple -> mbi's attribute-name tuple, order preserved."""
     return tuple(ATTRS[i] for i in S)
+
+
+def dataset(recs):
+    """The true data as something marginals can be projected out of."""
+    return Dataset(recs, DOMAIN)
+
+
+def marginal(p, S):
+    """Sum `p` down to the axes in S.
+
+    `p` is anything mbi can project -- the true `Dataset` or a fitted model --
+    which is why `select` and the scoring can treat the two alike.  Neither
+    path forms the joint: a Dataset counts records into the clique's cells, and
+    a model runs variable elimination over the junction tree.
+    """
+    return np.asarray(p.project(clique(S)).datavector()).reshape(
+        [SIZES[i] for i in S])
+
+
+def total(p):
+    """Record count of `p`.  The empty clique is the whole-table count."""
+    return float(np.asarray(p.project(()).datavector())[0])
 
 
 class Transform:
@@ -117,37 +144,21 @@ def fit(meas, scales, n, iters, graphs=None, potentials=None):
                                      potentials=potentials, iters=iters)
 
 
-def marginal(model, S):
-    """Sum the model down to the axes in S -- `data.marginal`'s counterpart."""
-    return np.asarray(model.project(clique(S)).datavector()).reshape(
-        [SIZES[i] for i in S])
-
-
-def to_joint(model):
-    """Materialise the dense joint, so scoring sees what it always has.
-
-    Only affordable because five attributes is 1,976,256 cells.  Where no
-    single clique covers every attribute, mbi reaches this by variable
-    elimination over the junction tree.
-    """
-    return np.asarray(model.project(ATTRS).datavector()).reshape(SIZES)
-
-
 if __name__ == "__main__":
     import itertools
 
     from mbi import Factor
 
     import policy
-    from data import load, marginal
+    from data import load
 
-    _, true = load()
+    true = dataset(load())
     rng = np.random.default_rng(0)
 
     # 1. Axis alignment.  mbi flattens a marginal in the same C order that
-    # data.marginal and policy.product_edges assume.  If it did not, the policy
-    # arm would be silently wrong rather than broken, so check it directly:
-    # project a Factor built from our marginal down to every sub-clique.
+    # policy.product_edges assumes.  If it did not, the policy arm would be
+    # silently wrong rather than broken, so check it directly: project a Factor
+    # built from one marginal down to every sub-clique.
     bad = 0
     for S in itertools.combinations(range(len(SIZES)), 3):
         f = Factor(DOMAIN.project(clique(S)), jnp.asarray(marginal(true, S)))
@@ -179,9 +190,14 @@ if __name__ == "__main__":
                   f"{G.k:>6}{e_fwd:>18.2e}{e_adj:>20.2e}")
             assert e_fwd < 1e-9 and e_adj < 1e-9
 
-    # 3. A fit honours the total it was given, and stays non-negative.
+    # 3. A fit honours the total it was given, stays non-negative, and is
+    # projectable by exactly the same call as the true data.
     meas = {S: marginal(true, S) for S in [(0,), (2,), (4,), (0, 2)]}
-    scales = dict.fromkeys(meas, 1.0)
-    m = to_joint(fit(meas, scales, 32561.0, 100))
-    print(f"\nfit: total {m.sum():.1f} (asked 32561.0), min cell {m.min():.2e}")
-    assert abs(m.sum() - 32561.0) < 1.0 and m.min() >= 0
+    m = fit(meas, dict.fromkeys(meas, 1.0), 32561.0, 100)
+    print(f"\nfit: total {total(m):.1f} (asked 32561.0), "
+          f"true total {total(true):.1f}")
+    assert abs(total(m) - 32561.0) < 1.0
+    for S in [(0,), (1, 3), (0, 2, 4)]:
+        assert marginal(m, S).shape == marginal(true, S).shape
+        assert marginal(m, S).min() >= 0
+    print("model and data project alike on 1-, 2- and 3-way cliques")

@@ -97,7 +97,7 @@ python experiment/mechanism/aim.py       # end-to-end smoke test
 dataset/adult.csv          32,561 records
 experiment/
   mechanism/               the DP algorithm -- sees real data, spends budget
-    data.py                load Adult into a dense joint histogram
+    data.py                load Adult into integer-encoded records
     policy.py              Blowfish policy graphs: build, transform, sensitivity
     pgm.py                 Private-PGM adapter: cliques, the P_G query, the fit
     aim.py                 the SELECT / MEASURE / refit loop

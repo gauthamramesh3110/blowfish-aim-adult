@@ -28,9 +28,9 @@ no budget annealing; candidates are all 2-way marginals and the workload is all
 3-way marginals.
 
 Inference is Private-PGM, via `pgm`.  The model is a graphical model over the
-measured cliques for the length of the run; only the returned estimate is
-materialised as a dense joint, so that scoring sees the same object it always
-has.
+measured cliques, and it is what `run` returns -- the joint is never formed,
+here or downstream.  Both the data and the model answer `pgm.marginal`, which
+is all SELECT and the scoring ever ask of either.
 """
 import collections
 
@@ -38,7 +38,8 @@ import numpy as np
 
 import pgm
 import policy
-from data import SIZES, marginal
+from data import SIZES
+from pgm import marginal
 
 Cost = collections.namedtuple("Cost", "delta penalty")
 
@@ -113,7 +114,7 @@ def select(true, model, sigma, eps, rng, graphs=None, bounded=False):
     q = []
     for S in CANDIDATES:
         c = cost(S, graphs.get(S) if graphs else None, bounded)
-        q.append(np.abs(marginal(true, S) - pgm.marginal(model, S)).sum()
+        q.append(np.abs(marginal(true, S) - marginal(model, S)).sum()
                  - np.sqrt(2.0 / np.pi) * sigma * c.delta * c.penalty)
     q = np.array(q)
     p = np.exp(eps * (q - q.max()) / (2 * score_sensitivity(graphs, bounded)))
@@ -121,9 +122,15 @@ def select(true, model, sigma, eps, rng, graphs=None, bounded=False):
 
 
 def run(true, rho, seed, rounds=10, iters=1000, use_policy=False, bounded=False):
-    """One AIM run.  Returns the fitted joint, and the marginals it selected."""
+    """One AIM run.
+
+    `true` is an mbi Dataset.  Returns the fitted model -- not a joint: it is
+    only ever asked for marginals, and materialising it would put the domain
+    product back in memory.  `pgm.marginal` reads it the same way it reads the
+    data.
+    """
     rng = np.random.default_rng(seed)
-    n = true.sum()
+    n = pgm.total(true)
 
     # The graphs cost no budget: they depend only on the policy, never the
     # data.  Cached, so a sweep in one process pays the build cost once.
@@ -172,9 +179,8 @@ def run(true, rho, seed, rounds=10, iters=1000, use_policy=False, bounded=False)
         model = pgm.fit(meas, scales, n_hat, iters, graphs,
                         potentials=model.potentials)
 
-    model = pgm.fit(meas, scales, n_hat, iters * 5, graphs,
-                    potentials=model.potentials)
-    return pgm.to_joint(model), picked
+    return pgm.fit(meas, scales, n_hat, iters * 5, graphs,
+                   potentials=model.potentials), picked
 
 
 if __name__ == "__main__":
@@ -182,12 +188,13 @@ if __name__ == "__main__":
 
     from data import load
 
-    _, true = load()
+    true = pgm.dataset(load())
+    n = pgm.total(true)
     for rho in (0.01, 0.04):
         for pol in (False, True):
             t = time.time()
             m, p = run(true, rho, 0, use_policy=pol)
-            e1 = np.abs(marginal(true, (0,)) - marginal(m, (0,))).sum() / true.sum()
-            e3 = np.abs(marginal(true, (0, 2, 4)) - marginal(m, (0, 2, 4))).sum() / true.sum()
+            e1 = np.abs(marginal(true, (0,)) - marginal(m, (0,))).sum() / n
+            e3 = np.abs(marginal(true, (0, 2, 4)) - marginal(m, (0, 2, 4))).sum() / n
             print(f"rho={rho:<7} policy={str(pol):<6} {time.time()-t:5.1f}s  "
                   f"age-1way L1={e1:.4f}  3way L1={e3:.4f}  distinct={len(set(p))}")

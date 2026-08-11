@@ -30,6 +30,7 @@ import time
 
 import aim
 import metrics
+import pgm
 from data import load
 
 RHOS = [0.000625, 0.0025, 0.01, 0.04, 0.16]
@@ -43,7 +44,7 @@ def label(bounded, policy):
 
 
 def evaluate(true, est):
-    """Both metrics for one fitted joint, against the true joint."""
+    """Both metrics for one fitted model, against the true data."""
     return {
         "wl_mean": metrics.workload_error(true, est),
         "range": {str(a): metrics.range_by_stratum(true, est, a)
@@ -52,7 +53,7 @@ def evaluate(true, est):
 
 
 def main():
-    _, true = load()
+    true = pgm.dataset(load())
     rows = []
     t0 = time.time()
 

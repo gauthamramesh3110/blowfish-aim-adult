@@ -74,15 +74,16 @@ preprocessing is deterministic and identical across all four arms.
 | `workclass` | type of employer | 9 | partition ×4 |
 | `income` | whether income exceeds $50K/yr | 2 | full |
 
-The joint is `73 × 94 × 16 × 9 × 2 = 1,976,256` cells, 16 MB dense. **Small
-enough that inference runs to convergence** — checked, not assumed: the fit is
-unchanged between 300 and 1,000 mirror-descent iterations (§12) — so nothing in
-the comparison is confounded by optimisation error.
+The implied joint is `73 × 94 × 16 × 9 × 2 = 1,976,256` cells, but it is never
+formed: the data is held as records and the model as a graphical model over the
+measured cliques, and both answer marginal queries directly. **Inference runs
+to convergence** — checked, not assumed: the fit is unchanged between 1,000 and
+3,000 mirror-descent iterations (§12) — so nothing in the comparison is
+confounded by optimisation error.
 
-Inference itself no longer forces the reduced attribute set; Private-PGM's
-representation grows with the measured cliques rather than the domain. What
-still does is the policy transform, whose `Z` is cells × cells dense (§5.2),
-and the dense joint that `data.load` builds and scoring consumes.
+**Inference no longer forces the reduced attribute set.** What still does is
+the policy transform, whose `Z` is cells × cells dense (§5.2) — now the only
+part of the mechanism that scales with the domain rather than with the data.
 
 `income` is fully protected, not treated as a public label.
 
@@ -363,7 +364,7 @@ variance ratio explicitly.
 | **5 seeds** | per arm per budget. Both arms run the same seeds, so **every comparison is paired**. *Run-to-run variance in AIM is high enough that single-run numbers carry little information.* |
 | **workload** | all 3-way marginals — 10 over 5 attributes, uniform weights. Matches AIM's own evaluation. |
 | **candidates** | all 2-way marginals — 10 of them. |
-| **scored on** | the fitted joint, not sampled records. See Section 11. |
+| **scored on** | the fitted model, not sampled records. See Section 11. |
 
 4 arms × 5 budgets × 5 seeds = **100 runs**, about 20 minutes.
 
@@ -527,7 +528,7 @@ run (Section 11).
 
 ## 11. Known limitations
 
-**Utility is scored on the fitted joint, not on sampled records.** Drawing
+**Utility is scored on the fitted model, not on sampled records.** Drawing
 32,561 records from the *true* joint already costs 3-way L1 0.142 — about half
 what the mechanism loses at the top of the budget range — so metrics on sampled
 records would spend much of their range measuring the sampler. Two consequences:
@@ -633,7 +634,7 @@ income              2        3   0.8165       2.8
 | `income` (`K₂` + 2 bottom edges) gives `Δ₂ = 0.8165` | `policy.py` self-test | a non-tree is below 1; only a tree gives exactly 1 |
 | nothing in `mechanism/` imports `evaluation/` | `grep -rn -e metrics -e analyze experiment/mechanism/` | the privacy boundary holds |
 | joint sums to 32,561; income splits 24,720 / 7,841 | `data.py` self-test | preprocessing is correct |
-| mbi flattens a marginal in the same order as `data.marginal` | `pgm.py` self-test | the policy arm indexes `P_G`'s cells by that order; a mismatch would be silent, not fatal |
+| mbi flattens a marginal in the order `policy.product_edges` assumes | `pgm.py` self-test | the policy arm indexes `P_G`'s cells by that order; a mismatch would be silent, not fatal |
 | the mbi query equals `Graph.transform` | `pgm.py` self-test | the released quantity really is `x_G` |
 | mbi's autodiff of it equals `Graph.back` | `pgm.py` self-test | the adjoint the estimator derives is the one the transform requires |
 
