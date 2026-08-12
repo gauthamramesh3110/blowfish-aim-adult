@@ -234,7 +234,8 @@ def graph(S, bounded=False):
 if __name__ == "__main__":
     import time
 
-    from data import ATTRS, load, marginal
+    from data import ATTRS, load
+    from pgm import dataset, marginal
 
     print("--- 1-way marginals ---")
     print(f"{'attr':<16}{'k':>5}{'edges':>8}{'Delta2':>10}{'penalty':>10}")
@@ -252,7 +253,7 @@ if __name__ == "__main__":
                   f"{g.delta:>10.4f}{time.time()-t:>8.1f}s")
 
     print("\n--- round trip: P_G x_G must return every cell, not just some ---")
-    _, true = load()
+    true = dataset(load())
     for S in [(0,), (3,), (2, 4), (0, 3)]:
         g = graph(S)
         x = marginal(true, S)

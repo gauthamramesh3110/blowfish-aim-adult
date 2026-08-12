@@ -1,4 +1,4 @@
-"""Load Adult into a dense joint histogram over the five experiment attributes.
+"""Load Adult into integer-encoded records over the five experiment attributes.
 
   age             73 values  (17..90)   -> rank among observed values
   hours.per.week  94 values  (1..99)    -> rank among observed values
@@ -12,9 +12,11 @@ rare points in the tail.  Ranking keeps the domains gap-free at k = 73 / 94;
 the cost is that one index step is one observed value rather than one year,
 which differs only next to those gaps.
 
-Joint = 73*94*16*9*2 = 1,976,256 cells -- 16 MB dense.  Small enough that
-inference can run to convergence, so nothing is confounded by model
-approximation error.
+This module stops at the encoding.  It deliberately does **not** build the
+73x94x16x9x2 joint histogram: nothing needs it.  Every count the mechanism and
+the scoring asks for is a marginal, and `pgm.marginal` reads those off the
+records in O(n + cells) without ever forming the product of the domain.  That
+is what keeps the attribute count from being a memory question.
 """
 import csv
 import numpy as np
@@ -34,48 +36,25 @@ INCOME = ["<=50K", ">50K"]
 
 
 def load():
-    """Return (records, joint) -- records is (n, 5) int indices, joint is the histogram."""
+    """Return the records as an (n, 5) array of integer codes into SIZES."""
     rows = list(csv.DictReader(open(CSV)))
     ages = sorted({int(r["age"]) for r in rows})
     hours = sorted({int(r["hours.per.week"]) for r in rows})
-    recs = np.empty((len(rows), 5), dtype=np.int64)
+    recs = np.empty((len(rows), len(ATTRS)), dtype=np.int64)
     for i, r in enumerate(rows):
         recs[i] = (ages.index(int(r["age"])),
                    hours.index(int(r["hours.per.week"])),
                    int(r["education.num"]) - 1,
                    WORKCLASS.index(r["workclass"]),
                    INCOME.index(r["income"]))
-    joint = np.zeros(SIZES)
-    np.add.at(joint, tuple(recs.T), 1.0)
-    return recs, joint
-
-
-def marginal(joint, S):
-    """Sum the joint down to the axes in S."""
-    return joint.sum(axis=tuple(i for i in range(len(SIZES)) if i not in S))
-
-
-def expand(arr, S):
-    """Reshape a marginal so it broadcasts back against the full joint."""
-    shape = [1] * len(SIZES)
-    for a, i in enumerate(S):
-        shape[i] = SIZES[i]
-    return arr.reshape(shape)
-
-
-def sample(joint, n, rng):
-    """Draw n synthetic records from a joint distribution."""
-    flat = np.maximum(joint.ravel(), 0)
-    flat = flat / flat.sum()
-    idx = rng.choice(flat.size, size=n, p=flat)
-    return np.stack(np.unravel_index(idx, tuple(SIZES)), axis=1)
+    return recs
 
 
 if __name__ == "__main__":
-    recs, joint = load()
-    print("records", recs.shape, "joint", joint.shape, "total", joint.sum())
-    assert joint.sum() == 32561
+    recs = load()
+    print("records", recs.shape)
+    assert recs.shape == (32561, len(ATTRS))
     for a, s in zip(ATTRS, SIZES):
         assert recs[:, ATTRS.index(a)].max() < s
-    print("income split", joint.sum(axis=(0, 1, 2, 3)))
-    print("workclass   ", joint.sum(axis=(0, 1, 2, 4)))
+    print("income split", np.bincount(recs[:, 4], minlength=2))
+    print("workclass   ", np.bincount(recs[:, 3], minlength=9))

@@ -22,14 +22,19 @@ whole finding -- which is why no third metric is needed to establish it.
 Nothing samples records.  Drawing 32,561 records from the *true* joint already
 costs 3-way L1 0.142, roughly half what the DP mechanism loses at the top of
 the budget range -- so metrics computed on sampled records would spend much of
-their range measuring the sampler.  data.sample stays available for producing
-synthetic records, it just is not what we score.
+their range measuring the sampler.  `MarkovRandomField.synthetic_data` is there
+if synthetic records are wanted, it just is not what we score.
+
+Both arguments to every metric are *projectables* -- the true mbi Dataset and
+the fitted model -- and `pgm.marginal` reads either.  Neither is a joint, so
+these metrics do not care how many attributes there are.
 """
 import itertools
 
 import numpy as np
 
-from data import SIZES, marginal
+from data import SIZES
+from pgm import marginal, total
 
 ORDINAL = [0, 1, 2]                 # age, hours.per.week, education.num
 THREE_WAY = list(itertools.combinations(range(len(SIZES)), 3))
@@ -41,7 +46,8 @@ BANDS = [("1-2", 1, 2), ("3-5", 3, 5), ("6-10", 6, 10),
 
 def workload_error(true, est):
     """Mean L1 error over all 3-way marginals, normalised by n."""
-    e = [np.abs(marginal(true, S) - marginal(est, S)).sum() / true.sum()
+    n = total(true)
+    e = [np.abs(marginal(true, S) - marginal(est, S)).sum() / n
          for S in THREE_WAY]
     return float(np.mean(e))
 

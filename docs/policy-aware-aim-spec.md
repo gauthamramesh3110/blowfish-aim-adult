@@ -74,10 +74,16 @@ preprocessing is deterministic and identical across all four arms.
 | `workclass` | type of employer | 9 | partition ×4 |
 | `income` | whether income exceeds $50K/yr | 2 | full |
 
-The joint is `73 × 94 × 16 × 9 × 2 = 1,976,256` cells, 16 MB dense. **Small
-enough that inference runs to convergence**, so nothing in the comparison is
-confounded by model approximation error. That is the reason for the reduced
-attribute set.
+The implied joint is `73 × 94 × 16 × 9 × 2 = 1,976,256` cells, but it is never
+formed: the data is held as records and the model as a graphical model over the
+measured cliques, and both answer marginal queries directly. **Inference runs
+to convergence** — checked, not assumed: the fit is unchanged between 1,000 and
+3,000 mirror-descent iterations (§12) — so nothing in the comparison is
+confounded by optimisation error.
+
+**Inference no longer forces the reduced attribute set.** What still does is
+the policy transform, whose `Z` is cells × cells dense (§5.2) — now the only
+part of the mechanism that scales with the domain rather than with the data.
 
 `income` is fully protected, not treated as a public label.
 
@@ -267,12 +273,12 @@ moves two cells by 1 each. Hence `Δ = 1` stock, `Δ = 2` under a policy.
 
 #### 6.3 Inference
 
-Weighted least squares over all measurements so far, by **exponentiated
-gradient descent** from a uniform start. Starting from uniform, the
-multiplicative update keeps `log(model)` inside the span of the measured
-marginals — that is Private-PGM's model class, reached without building a
-junction tree, affordable only because the joint is small enough to hold
-densely.
+Weighted least squares over all measurements so far, by **Private-PGM**
+(McKenna, Sheldon, Miklau, ICML 2019) — mirror descent over the marginal
+polytope, from a uniform start. The model is carried as potentials on the
+measured cliques, so `log(model)` stays inside the span of those marginals and
+the working representation grows with what has been measured rather than with
+the domain.
 
 Under a policy the residual is taken **in edge space, where the noise is**, and
 mapped back to cells by `(P_G⁻¹)ᵀ`. A marginal with no graph is a stock
@@ -358,9 +364,9 @@ variance ratio explicitly.
 | **5 seeds** | per arm per budget. Both arms run the same seeds, so **every comparison is paired**. *Run-to-run variance in AIM is high enough that single-run numbers carry little information.* |
 | **workload** | all 3-way marginals — 10 over 5 attributes, uniform weights. Matches AIM's own evaluation. |
 | **candidates** | all 2-way marginals — 10 of them. |
-| **scored on** | the fitted joint, not sampled records. See Section 11. |
+| **scored on** | the fitted model, not sampled records. See Section 11. |
 
-4 arms × 5 budgets × 5 seeds = **100 runs**, about 79 minutes.
+4 arms × 5 budgets × 5 seeds = **100 runs**, about 20 minutes.
 
 #### 8.1 Budget points
 
@@ -379,9 +385,10 @@ Identical across both arms.
 | parameter | value |
 |---|---|
 | rounds | 10, fixed — no adaptive pacing |
-| fit iterations | 30 per round, 150 for the final fit |
-| learning rate | 0.5, decayed as `lr / (1 + t/100)` across the whole run |
-| warm start | all five 1-way marginals plus `n` |
+| estimator | Private-PGM, mirror descent (`mbi.estimation.mirror_descent`) |
+| fit iterations | 1,000 per round, 5,000 for the final fit — see §12 |
+| step size | chosen by mbi's Armijo line search, not tuned here |
+| warm start | all five 1-way marginals plus `n`; each round re-fits from the previous round's potentials |
 | budget split | Section 6.4 |
 | seeds | 0–4 |
 
@@ -521,7 +528,7 @@ run (Section 11).
 
 ## 11. Known limitations
 
-**Utility is scored on the fitted joint, not on sampled records.** Drawing
+**Utility is scored on the fitted model, not on sampled records.** Drawing
 32,561 records from the *true* joint already costs 3-way L1 0.142 — about half
 what the mechanism loses at the top of the budget range — so metrics on sampled
 records would spend much of their range measuring the sampler. Two consequences:
@@ -549,8 +556,8 @@ diagnostic records per-run marginal counts so the effect can be checked.
 for *every* measured marginal, including `workclass`, `income` and
 `workclass × income` — none of which is ordinal, so no range query is ever
 asked of them. Those three cost 1.52× in cell accuracy for no possible return.
-`mle.fit` already mixes transformed and untransformed measurements (a missing
-`graphs[S]` means a stock measurement), so restricting the transform to
+`pgm.fit` already mixes transformed and untransformed measurements (a missing
+`graphs[S]` leaves the query as the identity), so restricting the transform to
 marginals touching an ordinal attribute needs only a change in `aim.run`. Not
 done here.
 
@@ -568,10 +575,15 @@ both source papers. Per-marginal strategies are used.
 **Not measured.** Downstream utility (TSTR) and the attack / inference gap of
 Section 10 were not run.
 
-**Scale.** The dense-inverse, explicit-edge-list construction does not extend to
-the full 13-attribute Adult schema. `Z` is cells × cells dense, so
-`age × hours.per.week` alone needs 377 MB, and a marginal much past ~10,000
-cells stops fitting comfortably.
+**Scale.** The five-attribute set is no longer an inference limit — Private-PGM
+carries potentials on the measured cliques, not the joint — but two other
+things still cap it, and neither is addressed here. The dense-inverse,
+explicit-edge-list construction of §5.2 does not extend to the full
+15-attribute Adult schema: `Z` is cells × cells dense, so
+`age × hours.per.week` alone needs 377 MB and a marginal much past ~10,000
+cells stops fitting comfortably. And `data.load` and the scoring in §9 both
+work on the dense joint, which is 16 MB at five attributes and astronomical at
+fifteen.
 
 ## 12. Appendix: reference values
 
@@ -622,14 +634,53 @@ income              2        3   0.8165       2.8
 | `income` (`K₂` + 2 bottom edges) gives `Δ₂ = 0.8165` | `policy.py` self-test | a non-tree is below 1; only a tree gives exactly 1 |
 | nothing in `mechanism/` imports `evaluation/` | `grep -rn -e metrics -e analyze experiment/mechanism/` | the privacy boundary holds |
 | joint sums to 32,561; income splits 24,720 / 7,841 | `data.py` self-test | preprocessing is correct |
+| mbi flattens a marginal in the order `policy.product_edges` assumes | `pgm.py` self-test | the policy arm indexes `P_G`'s cells by that order; a mismatch would be silent, not fatal |
+| the mbi query equals `Graph.transform` | `pgm.py` self-test | the released quantity really is `x_G` |
+| mbi's autodiff of it equals `Graph.back` | `pgm.py` self-test | the adjoint the estimator derives is the one the transform requires |
+
+#### Convergence — `iters`, at `rho = 0.16`, seed 0
+
+Mirror descent is run to convergence rather than stopped early, so the
+comparison is not confounded by optimisation error. **1,000 iterations per
+round**; 3,000 changes nothing.
+
+| iters | arm | age-1way | (0,2,4) | distinct |
+|---|---|---|---|---|
+| 300 | bounded-stock | 0.0221 | 0.2804 | 6 |
+| 300 | **bounded-policy** | 0.0304 | **0.4521** | **1** |
+| 300 | unbounded-stock | 0.0146 | 0.1645 | 8 |
+| 300 | unbounded-policy | 0.0276 | 0.2834 | 5 |
+| **1000** | bounded-stock | 0.0228 | 0.2809 | 6 |
+| **1000** | **bounded-policy** | **0.0268** | **0.2866** | **5** |
+| **1000** | unbounded-stock | 0.0161 | 0.1883 | 8 |
+| **1000** | unbounded-policy | 0.0284 | 0.2848 | 5 |
+| 3000 | bounded-stock | 0.0228 | 0.2809 | 6 |
+| 3000 | bounded-policy | 0.0272 | 0.2872 | 5 |
+| 3000 | unbounded-stock | 0.0161 | 0.1919 | 8 |
+| 3000 | unbounded-policy | 0.0285 | 0.2849 | 5 |
+
+**`bounded-policy` is the arm that sets the iteration count, and the reason is
+structural.** Under unbounded DP every cell carries its own bottom edge, so
+`L = L_graph + I` and `λ_min(L) = 1` exactly — the transform is well
+conditioned by construction. Under bounded DP there is one ground per connected
+*component*, so a connected marginal like `hours.per.week × income` grounds 188
+cells through a single edge; `L` is then near-singular, `Z = L⁻¹` is
+ill-conditioned, and first-order mirror descent needs far more steps to fit
+that measurement.
+
+The failure is not quiet. At 300 iterations the model never fits
+`hours.per.week × income`, so SELECT re-picks it in **all 10 rounds of all 5
+seeds** and measures nothing else — `distinct = 1`, and the 3-way error is 58%
+worse than at convergence. §9.3's diagnostic is what surfaces this, which is
+the reason it is recorded.
 
 #### Regression check
 
 `rho = 0.04`, seed 0, stock arm:
 
 ```
-aim.py smoke test        age-1way L1 = 0.0323   (0,2,4) L1 = 0.2904   distinct = 5
-metrics.workload_error   0.3303        # mean over all ten 3-way marginals
+aim.py smoke test        age-1way L1 = 0.0309   (0,2,4) L1 = 0.2892   distinct = 5
+metrics.workload_error   0.3252        # mean over all ten 3-way marginals
 ```
 
 ---

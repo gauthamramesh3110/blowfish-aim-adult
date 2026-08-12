@@ -66,12 +66,14 @@ next steps are all in **[experiment-results.md](docs/experiment-results.md)**.
 
 ## Running it
 
-Needs `numpy`, and nothing else.
+Inference is [Private-PGM](https://github.com/ryan112358/mbi), so `pip install
+-r requirements.txt` — that pulls `jax`, `optax`, `networkx` and `scipy` behind
+it. Everything else is `numpy`.
 
 ```bash
 export PYTHONPATH=experiment/mechanism:experiment/evaluation
 
-python experiment/run.py                    # the sweep -- 100 runs, ~79 min
+python experiment/run.py                    # the sweep -- 100 runs, ~20 min
 python experiment/evaluation/analyze.py     # tables
 python experiment/evaluation/figures.py     # figures -> docs/figures/
 ```
@@ -85,6 +87,7 @@ Each module has a self-test:
 ```bash
 python experiment/mechanism/data.py      # dataset invariants
 python experiment/mechanism/policy.py    # graph sizes, sensitivity, round-trip
+python experiment/mechanism/pgm.py       # axis alignment, the P_G query, its adjoint
 python experiment/mechanism/aim.py       # end-to-end smoke test
 ```
 
@@ -94,9 +97,9 @@ python experiment/mechanism/aim.py       # end-to-end smoke test
 dataset/adult.csv          32,561 records
 experiment/
   mechanism/               the DP algorithm -- sees real data, spends budget
-    data.py                load Adult into a dense joint histogram
+    data.py                load Adult into integer-encoded records
     policy.py              Blowfish policy graphs: build, transform, sensitivity
-    mle.py                 fit a joint to noisy measurements
+    pgm.py                 Private-PGM adapter: cliques, the P_G query, the fit
     aim.py                 the SELECT / MEASURE / refit loop
   evaluation/              scoring -- post-processing, sees ground truth
     metrics.py             workload error, range error by width

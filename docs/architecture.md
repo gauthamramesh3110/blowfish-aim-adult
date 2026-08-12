@@ -2,8 +2,8 @@
 
 A minimal AIM on the Adult census data, in four arms: a 2x2 over the privacy
 definition (bounded / unbounded DP) and what is released (the marginal, or
-weights on a Blowfish policy graph). Eight modules, 1,083 lines, `numpy` and
-nothing else.
+weights on a Blowfish policy graph). Eight modules, `numpy` for everything
+except inference, which is [Private-PGM](https://github.com/ryan112358/mbi).
 
 Two neighbour relations are supported: **unbounded** (a record is added or
 removed, as in AIM) and **bounded** (`n` is fixed and public, and a record
@@ -23,7 +23,7 @@ docs/
   figures/                 SVGs, written by figures.py
   papers/                  the source papers
 experiment/
-  mechanism/               the DP algorithm -- data.py, policy.py, mle.py, aim.py
+  mechanism/               the DP algorithm -- data.py, policy.py, pgm.py, aim.py
   evaluation/              scoring -- metrics.py, analyze.py, figures.py
   run.py                   the harness, the only thing importing both
   results/                 sweep.json, written by run.py
@@ -40,8 +40,8 @@ checkable, and the mechanism runs with `evaluation/` off the path entirely:
 
 ```bash
 PYTHONPATH=experiment/mechanism .venv/bin/python -c "
-import aim, data
-_, true = data.load()
+import aim, data, pgm
+true = pgm.dataset(data.load())
 est, picked = aim.run(true, 0.16, 0, use_policy=True)"
 ```
 
@@ -66,9 +66,9 @@ graph TD
 
     subgraph mechanism["mechanism/ -- spends privacy budget"]
         aim["aim.py<br/>SELECT / MEASURE / fit loop"]
-        mle["mle.py<br/>weighted least squares"]
+        pgm["pgm.py<br/>Private-PGM adapter"]
         policy["policy.py<br/>Blowfish policy graphs"]
-        data["data.py<br/>load, marginal, expand, sample"]
+        data["data.py<br/>CSV -> integer records"]
     end
 
     subgraph evaluation["evaluation/ -- post-processing, sees ground truth"]
@@ -79,53 +79,69 @@ graph TD
 
     run --> aim
     run --> metrics
-    aim --> mle
+    aim --> pgm
     aim --> policy
     aim --> data
-    mle --> data
+    pgm --> data
     policy --> data
     metrics --> data
 ```
 
 Every arrow crossing the boundary points **into** `mechanism/`, never out.
 
-`data.py` has no internal dependencies — it owns the joint's shape, so the
-helpers every other module needs (`marginal`, `expand`) live there rather than
-in `aim.py`. That is also why `evaluation/metrics.py` reaches into
-`mechanism/` for the domain: scoring has to speak the same coordinates the
-mechanism produced.
+`data.py` has no internal dependencies and no `mbi` — it stops at the integer
+encoding. Everything mbi-shaped lives in `pgm.py`: the domain, the clique
+naming, the marginal accessor and the estimator. That is why
+`evaluation/metrics.py` reaches into `mechanism/` — scoring has to speak the
+same coordinates the mechanism produced, and it gets them from `pgm.marginal`,
+the same call the mechanism uses.
 
 | side | module | lines | responsibility |
 |---|---|---|---|
-| mechanism | `data.py` | 81 | Load Adult into a dense joint histogram; marginalise, expand, sample |
+| mechanism | `data.py` | 62 | Load Adult into integer-encoded records |
 | mechanism | `policy.py` | 269 | Blowfish policy graphs: build, transform, sensitivity |
-| mechanism | `mle.py` | 49 | Fit a joint to a set of noisy measurements by weighted least squares |
-| mechanism | `aim.py` | 187 | The AIM loop: warm start, then SELECT / MEASURE / refit |
+| mechanism | `pgm.py` | 187 | Private-PGM adapter: clique names, the `P_G` query, the fit |
+| mechanism | `aim.py` | 193 | The AIM loop: warm start, then SELECT / MEASURE / refit |
 | evaluation | `metrics.py` | 69 | Two metrics: 3-way workload error, and range error by interval width |
 | evaluation | `analyze.py` | 122 | Turn `sweep.json` into tables, the 2x2 side by side |
-| evaluation | `figures.py` | 227 | Turn `sweep.json` into the report's SVGs |
+| evaluation | `figures.py` | 304 | Turn `sweep.json` into the report's SVGs |
 | harness | `run.py` | 79 | Sweep over budgets, arms and seeds; writes `sweep.json` |
 
 ---
 
-## The data vector
+## The data vector, and why it is never built
 
-Everything rests on representing the database as a **histogram over the
+The theory rests on representing the database as a **histogram over the
 domain** — one count per possible record, not one row per actual record:
 
 ```
 age(73) x hours(94) x education.num(16) x workclass(9) x income(2)
-  = 1,976,256 cells,  16 MB dense
+  = 1,976,256 cells
 ```
 
-Its length is a property of the domain, not of the 32,561 records; only 13,839
-cells are non-empty. The payoff is that every counting query becomes a **dot
-product**, which is what makes marginals linear and the estimation problem
-convex.
+That is what makes every counting query a **dot product**, marginals linear,
+and the estimation problem convex. It is also a product of the domain, so it
+grows multiplicatively in the attribute count — 14 attributes of Adult would be
+9.2e16 cells, or 683 million GB.
 
-The dense joint is also why no graphical model is needed. 16 MB fits, so
-inference runs to convergence and nothing is confounded by model approximation
-error. Past roughly 20M cells this design would need Private-PGM proper.
+**Nothing in this codebase ever forms it.** Every quantity anyone asks for is a
+*marginal*, and both sides can produce one without the joint:
+
+| who | asks for | gets it from |
+|---|---|---|
+| `aim.measure` | `M_r(D)`, a true marginal | `Dataset.project` — counts records into `r`'s cells, O(n + cells) |
+| `aim.select` | `M_r(model)` | variable elimination over the junction tree |
+| `metrics` | 3-way and 1-way marginals of both | the same two calls |
+
+`pgm.marginal(p, S)` is the single accessor, and `p` is either the true
+`mbi.Dataset` or the fitted model — mbi gives both the same `project`
+interface. So `select`'s two terms are literally the same call against
+different arguments, and `aim.run` returns the **model**, not a joint.
+
+The consequence is that the attribute count is not a memory question for
+inference or scoring. What still limits it is `policy.py`, which inverts a
+cells x cells Laplacian per measured marginal — see the ceilings at the end of
+this file.
 
 ---
 
@@ -133,15 +149,15 @@ error. Past roughly 20M cells this design would need Private-PGM proper.
 
 ```mermaid
 flowchart TD
-    A["uniform joint<br/>1,976,256 cells"] --> B["warm start:<br/>5 one-way marginals<br/>(+ record count n if unbounded)<br/>10% of budget"]
-    B --> C["mle.fit, 30 iterations"]
+    A["zero potentials<br/>= the uniform joint"] --> B["warm start:<br/>5 one-way marginals<br/>(+ record count n if unbounded)<br/>10% of budget"]
+    B --> C["pgm.fit, 1,000 iterations"]
     C --> D{"rounds left?"}
     D -->|yes| E["SELECT<br/>exponential mechanism over<br/>10 candidate 2-way marginals"]
     E --> F["MEASURE<br/>Gaussian noise"]
-    F --> G["mle.fit, 30 iterations<br/>warm-started"]
+    F --> G["pgm.fit, 1,000 iterations<br/>warm-started from the<br/>previous potentials"]
     G --> D
-    D -->|no| H["final mle.fit<br/>150 iterations"]
-    H --> I["fitted joint"]
+    D -->|no| H["final pgm.fit<br/>5,000 iterations"]
+    H --> I["fitted model<br/>(never a joint)"]
 ```
 
 ### Budget
@@ -157,11 +173,11 @@ Tracked in zCDP throughout, because it composes by addition.
 The warm start covers the 5 one-way marginals, **and the record count `n` under
 unbounded DP** — there `n` is exactly what differs between neighbours, so it is
 not public and has to be measured (sensitivity 1, since no other edge changes
-the total), and `mle.fit` receives the noisy `n_hat` rather than `true.sum()`.
+the total), and `pgm.fit` receives the noisy `n_hat` rather than `true.sum()`.
 Under bounded DP `n` is public, the warm start splits 5 ways instead of 6, and
 the true total is used.
 
-Only these three touch the data. `mle.fit` and everything downstream are
+Only these three touch the data. `pgm.fit` and everything downstream are
 post-processing, so they are free. All four arms spend exactly the same `rho`;
 what differs is the neighbour relation and what is released.
 
@@ -215,60 +231,59 @@ which the queries you care about could influence it. See spec §11.
 
 ## How marginals of different shapes are fitted together
 
-This is the whole of `mle.py`, and the one idea worth internalising.
+This is what `pgm.py` hands to Private-PGM, and the one idea worth
+internalising.
 
-There is only ever **one unknown**: the joint. Each measurement is a linear
-function of it, `y_r = A_r x`, where `A_r` sums out the axes not in `r`. So a
-set of measurements is one over-determined linear system, and the fit minimises
+There is only ever **one unknown**: the distribution. Each measurement is a
+linear function of one of its marginals, `y_r = Q_r M_r(x)`, so a set of
+measurements is one over-determined system, and the fit minimises
 
 ```
-sum_r  || (A_r x - y_r) / scale_r ||^2
+sum_r  || (Q_r M_r(x) - y_r) / scale_r ||^2
 ```
 
-The gradient of the `r`-th term is `A_r^T (A_r x - y_r)`. `A_r` maps the joint
-down to a marginal; `A_r^T` maps a marginal-shaped residual back up to the
-joint by **broadcasting over the summed-out axes** — which is exactly what
-`data.expand` does. So residuals of every shape land in the same cell-shaped
-gradient and are summed:
+Marginals that share an attribute meet on the same cells and negotiate; that
+shared attribute is the only coupling between them.
+
+Private-PGM never carries `x` itself. It represents the distribution by
+**potentials on the measured cliques** — `p(x) ∝ exp(sum_c theta_c(x_c))` — and
+optimises over the marginal polytope by mirror descent, using a junction tree
+to move between potentials and marginals. So the working representation grows
+with what has been *measured*, not with the domain.
 
 ```mermaid
 flowchart LR
-    M["joint<br/>(73,94,16,9,2)"] --> A1["marginal (0,1)<br/>(73,94)"]
-    M --> A2["marginal (1,4)<br/>(94,2)"]
-    A1 --> R1["residual<br/>minus y"]
-    A2 --> R2["residual<br/>minus y"]
-    R1 --> E1["expand<br/>= A transpose"]
-    R2 --> E2["expand<br/>= A transpose"]
-    E1 --> G["grad<br/>(73,94,16,9,2)"]
-    E2 --> G
-    G --> U["model *= exp(-step*grad)"]
-    U --> M
+    T["potentials<br/>one per measured clique"] --> M["marginals<br/>via the junction tree"]
+    M --> P1["Q(mu) for (0,1)"]
+    M --> P2["Q(mu) for (1,4)"]
+    P1 --> R1["residual<br/>minus y"]
+    P2 --> R2["residual<br/>minus y"]
+    R1 --> G["grad, by autodiff"]
+    R2 --> G
+    G --> U["mirror descent step"]
+    U --> T
 ```
 
-Marginals that share an axis meet on the same cells and negotiate; that shared
-axis is the only coupling between them.
+Two things follow, and they are why the old dense fit could stand in for this
+one at all:
 
-Two consequences of the **multiplicative** update:
-
-- Counts stay positive for free, no clipping.
-- `grad` is a sum of terms each constant along the un-measured axes, so
-  starting from uniform keeps `log(model)` in the span of the measured
-  marginals — the model is always **log-linear**. That is Private-PGM's model
-  class, reached without building a junction tree.
+- Counts stay positive for free — the model is an exponential family, so no
+  clipping is needed.
+- `log(model)` stays in the span of the measured marginals. The **log-linear**
+  family is the model class either way; what differs is that the junction tree
+  is now built explicitly rather than implied by the update.
 
 Anything not pinned down by a measured marginal comes out at its
 **maximum-entropy** value. Measure `age x workclass` and `workclass x income`
 and the fit returns age and income conditionally independent given workclass.
 That is the model class, not a bug — and it is why SELECT matters.
 
-The fit does not converge tightly, and does not need to. At `rho=0.04` a
-measured marginal carries `sigma * sqrt(2/pi)` = **13.3 records of noise per
-cell** in expectation, so driving the fit residual much below that would be
-fitting noise.
-
-Under a policy the residual is taken in **edge space**, where the noise
-actually is and where it stays isotropic, then mapped back to cells. A missing
-`graphs[S]` means a stock measurement, so both kinds mix in one fit.
+Under a policy, `Q_r` is `P_G^-1` rather than the identity, so the residual is
+taken in **edge space**, where the noise actually is and where it stays
+isotropic. Private-PGM's autodiff supplies the adjoint `(P_G^-1)^T` that maps
+it back — the step `policy.Graph.back` writes out by hand, and `pgm.py`'s
+self-test checks the two agree. A missing `graphs[S]` leaves `Q_r` as the
+identity, so both kinds of measurement mix in one fit.
 
 ---
 
@@ -401,14 +416,18 @@ export PYTHONPATH=experiment/mechanism:experiment/evaluation
 
 ### 1. Environment
 
-Needs `numpy`. Python 3.14 here; no `pip` on the system interpreter, so
-bootstrap a venv:
+Needs `numpy` and `mbi` (Private-PGM), the latter pulling `jax`, `optax`,
+`networkx` and `scipy`. Python 3.14 here; no `pip` on the system interpreter,
+so bootstrap a venv:
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install --quiet --upgrade pip
-.venv/bin/python -m pip install --quiet numpy
+.venv/bin/python -m pip install --quiet -r requirements.txt
 ```
+
+`jaxlib` publishes cp314 wheels, so 3.14 needs no special handling. `pgm.py`
+sets `jax_enable_x64` on import — mbi stalls in float32 at these counts.
 
 ### 2. Data self-test — seconds
 
@@ -427,7 +446,18 @@ Expect `total 32561.0` and the income split above.
 Prints the sensitivity table, the 2-way candidates and a round-trip check.
 `age x hours` takes ~6s and 377 MB for `Z`; everything else is instant.
 
-### 4. End-to-end smoke test — about 4 minutes
+### 4. Inference self-test — under a minute
+
+```bash
+.venv/bin/python experiment/mechanism/pgm.py
+```
+
+Checks the three things the adapter has to get right: that mbi flattens a
+marginal in the same order `policy.product_edges` assumes,
+that the query really is `P_G^-1`, and that mbi's autodiff of it reproduces
+`Graph.back`. All errors should be at machine precision.
+
+### 5. End-to-end smoke test — about a minute
 
 ```bash
 .venv/bin/python experiment/mechanism/aim.py
@@ -436,13 +466,18 @@ Prints the sensitivity table, the 2-way candidates and a round-trip check.
 Two budgets x two arms, seed 0. Expect:
 
 ```
-rho=0.01    policy=False   52.9s  age-1way L1=0.0608  3way L1=0.3086  distinct=4
-rho=0.01    policy=True    49.6s  age-1way L1=0.0943  3way L1=0.3225  distinct=3
-rho=0.04    policy=False   55.8s  age-1way L1=0.0323  3way L1=0.2904  distinct=5
-rho=0.04    policy=True    54.6s  age-1way L1=0.0543  3way L1=0.2948  distinct=5
+rho=0.01    policy=False   21.8s  age-1way L1=0.0616  3way L1=0.3105  distinct=5
+rho=0.01    policy=True    21.3s  age-1way L1=0.1065  3way L1=0.3469  distinct=4
+rho=0.04    policy=False    8.9s  age-1way L1=0.0309  3way L1=0.2892  distinct=5
+rho=0.04    policy=True    17.7s  age-1way L1=0.0559  3way L1=0.3020  distinct=5
 ```
 
-These are the regression check — they must reproduce exactly.
+These are the regression check — the errors must reproduce exactly; the times
+will not, since JIT compilation is amortised across the process.
+
+Note that this smoke test runs `bounded=False` only, so it does **not** cover
+the arm that sets `iters` (spec §12). A change to the estimator or the step
+rule has to be checked against `bounded=True, use_policy=True` as well.
 
 ### 5. The sweep — about an hour
 
@@ -474,16 +509,31 @@ the path.
 | to change | edit |
 |---|---|
 | budgets, seeds, arms | `run.py` top constants |
-| rounds, fit iterations, learning rate | `aim.run(rounds=, iters=)`, `mle.fit(lr=)` |
+| rounds, fit iterations | `aim.run(rounds=, iters=)` |
+| the estimator, or its step rule | `pgm.fit` — swap `estimation.mirror_descent` |
 | budget split across steps | `aim.run`, the `rho_warm` / `rho_round` block |
 | candidate set or workload | `aim.CANDIDATES`, `metrics.THREE_WAY` |
 | the policy itself | `policy.POLICY` — one line per attribute |
-| the neighbour relation | `aim.SENSITIVITY`, `aim.score_sensitivity`, and the bottom-edge block in `policy.Graph.__init__` |
+| the neighbour relation | `aim.sensitivity`, `aim.score_sensitivity`, and the bottom-edge block in `policy.Graph.__init__` |
 | which attributes are in play | `mechanism/data.py` — `ATTRS`, `SIZES`, the loader, and `policy.POLICY` |
 | a metric | `evaluation/metrics.py`, then add it to `run.evaluate` |
 
-Adding an attribute multiplies the joint's size. Past roughly 20M cells the
-dense representation stops being viable and this design needs a graphical
-model, which is the point at which Private-PGM proper becomes worth using. The
-policy side has its own ceiling: `Z` is cells x cells dense, so a marginal much
-past ~10,000 cells stops fitting comfortably.
+**One ceiling remains, and it is `policy.py`.** `Graph.__init__` inverts a
+cells x cells Laplacian densely, once per measured marginal, so a marginal much
+past ~10,000 cells stops fitting comfortably — `age x hours` is already 6,862
+cells and 377 MB. That is O(k²) in the *marginal's* size and has nothing to do
+with how many attributes there are, but it is what stops the policy arm from
+growing.
+
+Nothing else scales with the domain any more. Inference grows with the measured
+cliques, and both `data.load` and the scoring work marginal by marginal. The
+**stock** arm therefore runs on the full schema as it stands: 14 attributes of
+Adult, whose joint would be 9.2e16 cells, fit in **3.5 GB and 85 s** at
+`rho = 0.16`, 10 rounds — because that joint is never formed.
+
+One caveat on raising `rounds` that far. Private-PGM's memory is the junction
+tree over the measured cliques, and a dense enough set of them triangulates
+into something much larger than the parts. On 14 attributes at 10 rounds this
+never bites; by 40 rounds a random selection exceeds 80 MB about 98% of the
+time. Real AIM guards this with a `max_model_size` filter over candidates,
+which this implementation does not have.
