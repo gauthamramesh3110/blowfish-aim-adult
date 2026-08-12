@@ -189,16 +189,33 @@ available correctness test on the machinery.
 
 #### 5.2 Representation — an explicit edge list
 
-The product graph is materialised as an **explicit edge list** and `L` is
-inverted densely. `P_G` itself is never built: every operation is a gather or
-scatter over the edge list, so `transform` is `z[U] − z[V]` and its adjoint is
-a pair of `bincount`s.
+The product graph is materialised as an **explicit edge list**. `P_G` itself is
+never built: every operation is a gather or scatter over the edge list, so
+`transform` is `z[U] − z[V]` and its adjoint is a pair of `bincount`s.
 
-This is affordable at the chosen domain sizes. The worst case is
-`age × hours.per.week` — 6,862 cells, 104,532 edges, about 6s to build and
-377 MB for `Z`, computed once and cached for the whole sweep. It would not
-scale to the full 13-attribute schema, which is the other reason for the
-reduced attribute set.
+**`L` is not built either, and neither is `L⁻¹`.** The Cartesian product's
+Laplacian is a Kronecker *sum* of the per-attribute Laplacians, so it
+diagonalises in the product of their eigenbases:
+
+> `L_graph = (⊗ₐ Qₐ) · diag(Σₐ λₐ) · (⊗ₐ Qₐ)ᵀ`
+
+and the bottom edges are the only thing added on top. Under **unbounded** that
+is `L = L_graph + I`: the spectrum shifts by one, `λ_min = 1` exactly, and
+`Z = L⁻¹` is diagonal in the same basis. Under **bounded** it is
+`L = L_graph + EEᵀ` with `E` holding one indicator column per connected
+component — diagonal plus rank `c` in the eigenbasis, where the diagonal is
+singular on exactly the `c` null modes, there being as many components as zero
+eigenvalues. Block-eliminating the invertible part returns it to diagonal plus
+rank `2c`.
+
+Either way `Z` is `diag(d) + G Hᵀ` in the eigenbasis, held in
+`O(k·c + Σₐ kₐ²)` instead of `k²`. Applying `Z`, taking its diagonal, and
+computing the effective resistances are all contractions against the per-axis
+eigenvectors. `Kron` in `policy.py` is checked against a materialised `L⁻¹` for
+every marginal and both relations, agreeing to ~1e-13.
+
+What remains is `O(E)`: the edge list, and the released vector, are one number
+per edge.
 
 Graphs are **data independent**: they depend only on the policy, so building
 them costs no privacy budget and they can be cached freely.
@@ -575,15 +592,14 @@ both source papers. Per-marginal strategies are used.
 **Not measured.** Downstream utility (TSTR) and the attack / inference gap of
 Section 10 were not run.
 
-**Scale.** The five-attribute set is no longer an inference limit — Private-PGM
-carries potentials on the measured cliques, not the joint — but two other
-things still cap it, and neither is addressed here. The dense-inverse,
-explicit-edge-list construction of §5.2 does not extend to the full
-15-attribute Adult schema: `Z` is cells × cells dense, so
-`age × hours.per.week` alone needs 377 MB and a marginal much past ~10,000
-cells stops fitting comfortably. And `data.load` and the scoring in §9 both
-work on the dense joint, which is 16 MB at five attributes and astronomical at
-fifteen.
+**Scale.** The five-attribute set is no longer a memory limit anywhere in the
+mechanism. Private-PGM carries potentials on the measured cliques rather than
+the joint; nothing forms the joint at all; and §5.2's structured `L⁻¹` removed
+the last cells × cells object. What remains is `O(E)`, the edge list and the
+released vector — one number per edge — which is 36M for all five attributes
+at once. The reduced attribute set is now a *scope* decision (the policy in §4
+is written per attribute, and the reported experiment is the 2×2), not a
+memory one.
 
 ## 12. Appendix: reference values
 
@@ -628,7 +644,7 @@ income              2        3   0.8165       2.8
 
 | invariant | where | why it matters |
 |---|---|---|
-| `P_G x_G` returns every cell, max abs error < 1e-11 | `policy.py` self-test | the transform is lossless and nothing is grounded |
+| `P_G x_G` returns every cell, max abs error < 1e-10 | `policy.py` self-test | the transform is lossless and nothing is grounded |
 | `L` equals `L_graph + I` | `policy.py` algebra | `⊥` contributes exactly the identity |
 | bottom-edges-only reduces to `Δ₂ = 1`, penalty = `k` | Section 5.1 | the policy path reproduces stock exactly |
 | `income` (`K₂` + 2 bottom edges) gives `Δ₂ = 0.8165` | `policy.py` self-test | a non-tree is below 1; only a tree gives exactly 1 |
