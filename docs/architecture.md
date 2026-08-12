@@ -98,10 +98,10 @@ the same call the mechanism uses.
 
 | side | module | lines | responsibility |
 |---|---|---|---|
-| mechanism | `data.py` | 62 | Load Adult into integer-encoded records |
-| mechanism | `policy.py` | 269 | Blowfish policy graphs: build, transform, sensitivity |
-| mechanism | `pgm.py` | 187 | Private-PGM adapter: clique names, the `P_G` query, the fit |
-| mechanism | `aim.py` | 193 | The AIM loop: warm start, then SELECT / MEASURE / refit |
+| mechanism | `data.py` | 60 | Load Adult into integer-encoded records |
+| mechanism | `policy.py` | 482 | Blowfish policy graphs, the structured `L^-1`, sensitivity |
+| mechanism | `pgm.py` | 204 | Private-PGM adapter: clique names, the `P_G` query, the fit |
+| mechanism | `aim.py` | 200 | The AIM loop: warm start, then SELECT / MEASURE / refit |
 | evaluation | `metrics.py` | 69 | Two metrics: 3-way workload error, and range error by interval width |
 | evaluation | `analyze.py` | 122 | Turn `sweep.json` into tables, the 2x2 side by side |
 | evaluation | `figures.py` | 304 | Turn `sweep.json` into the report's SVGs |
@@ -138,10 +138,10 @@ grows multiplicatively in the attribute count — 14 attributes of Adult would b
 interface. So `select`'s two terms are literally the same call against
 different arguments, and `aim.run` returns the **model**, not a joint.
 
-The consequence is that the attribute count is not a memory question for
-inference or scoring. What still limits it is `policy.py`, which inverts a
-cells x cells Laplacian per measured marginal — see the ceilings at the end of
-this file.
+The consequence is that the attribute count is not a memory question — not for
+inference, not for scoring, and (since the Laplacian is structured too) not for
+the policy transform. What is left is the edge list; see the ceilings at the
+end of this file.
 
 ---
 
@@ -333,10 +333,14 @@ operations:
 | `P_G^T z` | `z[U] - z[V]` (gather) | O(edges) |
 | `P_G r` | `bincount(U,r) - bincount(V,r)` (scatter) | O(edges) |
 
-What *is* built densely is `L = P_G P_G^T`, the grounded Laplacian — diagonal =
-degree, `-1` where two cells are joined — and its inverse `Z`. That is
-cells x cells, so 377 MB and about 6 seconds for the worst case, computed once
-and cached. The transform is then two steps:
+`L = P_G P_G^T`, the grounded Laplacian, is **not built either** — nor its
+inverse `Z`, which would be cells x cells. The Cartesian product's Laplacian is
+a Kronecker sum of the per-attribute ones, so it diagonalises in the product of
+their eigenbases, and the bottom edges are all that is added on top: `+I` under
+unbounded, a rank-`c` term under bounded (spec §5.2). `Kron` holds `Z` as
+`diag(d) + G H^T` in that basis — `O(k*c + sum_a k_a^2)` rather than `k^2` —
+and applying it is a contraction against the per-axis eigenvectors. The
+transform is then two steps:
 
 ```
 z    = Z @ x        levels
@@ -437,14 +441,18 @@ sets `jax_enable_x64` on import — mbi stalls in float32 at these counts.
 
 Expect `total 32561.0` and the income split above.
 
-### 3. Policy self-test — about 10 seconds
+### 3. Policy self-test — about 20 seconds
 
 ```bash
 .venv/bin/python experiment/mechanism/policy.py
 ```
 
-Prints the sensitivity table, the 2-way candidates and a round-trip check.
-`age x hours` takes ~6s and 377 MB for `Z`; everything else is instant.
+Prints the sensitivity table, the 2-way candidates, a round-trip check, and two
+things that guard the structured `L^-1`: `Kron` against a materialised dense
+inverse for every marginal and both relations (agreeing to ~1e-13), and three
+marginals up to all five attributes at once, which no dense inverse could have
+held. Building the graphs is now the fast part; the dense references in the
+test are what takes the time.
 
 ### 4. Inference self-test — under a minute
 
@@ -518,18 +526,24 @@ the path.
 | which attributes are in play | `mechanism/data.py` — `ATTRS`, `SIZES`, the loader, and `policy.POLICY` |
 | a metric | `evaluation/metrics.py`, then add it to `run.evaluate` |
 
-**One ceiling remains, and it is `policy.py`.** `Graph.__init__` inverts a
-cells x cells Laplacian densely, once per measured marginal, so a marginal much
-past ~10,000 cells stops fitting comfortably — `age x hours` is already 6,862
-cells and 377 MB. That is O(k²) in the *marginal's* size and has nothing to do
-with how many attributes there are, but it is what stops the policy arm from
-growing.
+**Nothing left scales with the domain.** Inference grows with the measured
+cliques; `data.load` and the scoring work marginal by marginal; and the policy
+transform holds `L^-1` in the Kronecker eigenbasis rather than densely. The
+**stock** arm runs on the full schema as it stands — 14 attributes of Adult,
+whose joint would be 9.2e16 cells, fit in **3.5 GB and 85 s** at `rho = 0.16`,
+10 rounds — and the **policy** arm now builds marginals that were flatly
+impossible:
 
-Nothing else scales with the domain any more. Inference grows with the measured
-cliques, and both `data.load` and the scoring work marginal by marginal. The
-**stock** arm therefore runs on the full schema as it stands: 14 attributes of
-Adult, whose joint would be 9.2e16 cells, fit in **3.5 GB and 85 s** at
-`rho = 0.16`, 10 rounds — because that joint is never formed.
+| marginal | cells | edges | build | dense `Z` would have been |
+|---|---|---|---|---|
+| `age x hours` | 6,862 | 104,532 | 0.0s | 359 MB |
+| `age x hours x education.num` | 109,792 | 1,871,510 | 0.1s | 90 GB |
+| all five attributes | 1,976,256 | 36,212,396 | 2.8s | 29,099 GB |
+
+**What scales now is the edge list**, `O(E)` rather than `O(cells²)` — and it
+is not an implementation detail, since the released quantity is literally one
+number per edge. All five attributes at once is 36M edges, so the ceiling is
+real; it is just three orders of magnitude further out.
 
 One caveat on raising `rounds` that far. Private-PGM's memory is the junction
 tree over the measured cliques, and a dense enough set of them triangulates

@@ -95,12 +95,13 @@ class Transform:
 
     def __init__(self, G):
         self.G = G
-        self.Z = jnp.asarray(G.Z)
+        self.packed = G.kron.pack(jnp)      # eigenvectors and the rank-2c term
         self.U = jnp.asarray(G.U)
         self.V = jnp.asarray(G.V)
 
     def __call__(self, f):
-        z = jnp.concatenate([self.Z @ f.datavector(), jnp.zeros(1)])
+        z = jnp.concatenate([self.G.solve(f.datavector(), jnp, self.packed),
+                             jnp.zeros(1)])
         return z[self.U] - z[self.V]
 
     __hash__ = object.__hash__
