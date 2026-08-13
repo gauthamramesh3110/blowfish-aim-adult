@@ -1,0 +1,148 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+A research implementation of **AIM under a Blowfish privacy policy**, measured
+against stock AIM on the Adult census dataset. The question is what a
+policy-aware release buys and what it costs at matched privacy budget.
+
+## Commands
+
+**`PYTHONPATH` is mandatory.** `experiment/mechanism/` and
+`experiment/evaluation/` are flat directories, not packages — modules import
+each other by bare name (`import aim`). Nothing runs without this:
+
+```bash
+export PYTHONPATH=experiment/mechanism:experiment/evaluation
+```
+
+Everything runs from the **project root**; paths inside the code are relative
+to it. `.vscode/settings.json` sets the same two paths for the editor.
+
+```bash
+.venv/bin/python experiment/run.py                    # the sweep: 100 runs, ~2.8 h
+.venv/bin/python experiment/evaluation/analyze.py     # sweep.json -> tables
+.venv/bin/python experiment/evaluation/figures.py     # sweep.json -> docs/figures/*.svg
+```
+
+**There is no test framework.** Each module's `__main__` is its self-test, and
+they are the regression suite — run the one for whatever you touched:
+
+```bash
+.venv/bin/python experiment/mechanism/data.py     # domain sizes, every value observed
+.venv/bin/python experiment/mechanism/policy.py   # Delta_2 table, round-trip, Kron vs dense inv(L)
+.venv/bin/python experiment/mechanism/pgm.py      # axis alignment, the P_G query, its adjoint
+.venv/bin/python experiment/mechanism/aim.py      # end-to-end smoke test, 4 configs
+```
+
+Expected values for all of these are in **`docs/policy-aware-aim-spec.md` §12**.
+The `Δ₂`/penalty table there is data-independent — it must reproduce *exactly*,
+and any drift is a bug, not noise.
+
+## The privacy boundary
+
+The `mechanism/` / `evaluation/` split is a hard invariant, not tidiness.
+`mechanism/` is what would ship: it reads real data and spends budget.
+`evaluation/` reads ground truth to score the output, which no real deployment
+could do. **Nothing in `mechanism/` may import `evaluation/`**, and the
+dependency runs one way only (`evaluation/metrics.py` imports *from*
+`mechanism/`). Check it:
+
+```bash
+grep -rn -e "import metrics" -e "import analyze" -e "import figures" experiment/mechanism/
+```
+
+`run.py` is the only module that imports both sides.
+
+## Architecture
+
+Four mechanism modules, in dependency order:
+
+| module | role |
+|---|---|
+| `data.py` | Adult CSV → integer records over 14 attributes. No `mbi`, no `jax`. |
+| `policy.py` | Blowfish policy graphs: `P_G`, the structured `L⁻¹`, sensitivity |
+| `pgm.py` | Private-PGM (`mbi`) adapter: clique naming, the `P_G` query, the fit |
+| `aim.py` | the SELECT / MEASURE / refit loop |
+
+Three things about the design are load-bearing and not obvious from any single
+file:
+
+**Nothing ever forms the joint.** The 14-attribute domain is 9.41e14 cells. The
+data stays as records, the model is a graphical model over measured cliques, and
+`policy.Kron` holds `L⁻¹` in the Kronecker eigenbasis rather than densely. Every
+quantity anyone asks for is a marginal. Adding an attribute is a scope decision,
+never a memory one — do not reintroduce anything that materialises the domain
+product.
+
+**`pgm.marginal(p, S)` is the single accessor**, and `p` is *either* the true
+`mbi.Dataset` or a fitted model — `mbi` gives both the same `project` interface.
+That is why `aim.select`'s two terms are the same call with different arguments,
+and why `aim.run` returns the model rather than a joint.
+
+**The Blowfish transform enters through one hook.** `mbi`'s `LinearMeasurement`
+carries a `query` field and minimises `‖query(μ) − y‖²/σ²`. `pgm.Transform` *is*
+`P_G⁻¹`, so the residual is taken in edge space where the noise is isotropic, and
+`mbi`'s autodiff supplies the adjoint that `policy.Graph.back` used to compute by
+hand. This is the entire integration point — there is no fork of upstream `mbi`.
+
+### Coordinate conventions
+
+The codebase names marginals by **axis-index tuple** — `(0, 3)` — because
+`policy` and the scoring index into `data.SIZES`. `mbi` names them by
+**attribute** — `("age", "workclass")`. `pgm.clique` converts, and **order
+matters**: `mbi`'s `project` is order-sensitive and `policy.product_edges` lays
+cells out in C order over `S`. A mismatch would be silently wrong rather than
+fatal, which is why `pgm.py`'s self-test checks it directly.
+
+`data.SIZES` is hardcoded, not derived. `data.py`'s self-test asserts every
+declared domain size equals the observed distinct count — if you change the
+encoding, that assert is what catches it.
+
+Attributes carrying a **partition** policy must list their values with the
+blocks as contiguous index ranges (`policy.blocks_graph` takes `(lo, hi)`
+pairs). That is why the categorical orderings in `data.py` are grouped rather
+than alphabetical.
+
+## Things that will bite you
+
+**Never run another JAX process against `.jaxcache/` while a sweep is running.**
+It cost an 11× slowdown on one run before the cause was found. Use
+`BLOWFISH_JAX_CACHE` to point a side job elsewhere.
+
+**Do not "optimise" `pgm.marginal` by removing `jax.disable_jit()`.** The read
+side is deliberately eager and the fit is deliberately jitted; the reasoning is
+at the top of `pgm.py`. Reversing it costs ~18× on a sweep.
+
+**`iters=1000` is calibrated, not arbitrary.** Under bounded DP there is one
+ground per connected component, so `L` is near-singular and mirror descent needs
+the steps. At 300 the `bounded-policy` arm is 58% worse on the workload while
+the other three move by <3% (spec §12). Lowering it silently breaks one arm only.
+
+**`Δ₂` is a privacy parameter and must be exact.** That is why `policy.Kron`
+computes effective resistances in closed form rather than using a sparse
+factorisation or a randomised sketch. Do not substitute an approximation.
+
+**Budget accounting is zCDP throughout**: Gaussian costs `rho = 1/(2σ²)`,
+exponential costs `rho = ε²/8`. Under unbounded DP `n` is *not* public — it is
+exactly what differs between neighbours — so it is measured and costs budget.
+
+## Docs
+
+Read these before changing behaviour; they are current and detailed.
+
+| file | what it holds |
+|---|---|
+| `docs/policy-aware-aim-spec.md` | data, policy, the `P_G` transform, sensitivity, protocol, metrics, disclosure, limitations, reference values |
+| `docs/architecture.md` | module layout, the privacy boundary, mechanics of the transform |
+| `docs/experiment-results.md` | readings, figures, conclusions, next steps |
+| `docs/archive/` | superseded runs, frozen — never edited |
+| `docs/papers/` | the six source papers |
+
+Superseded sweeps live in `experiment/results/archive/sweep-<what>.json`; the
+convention is to archive before re-running, never to overwrite in place.
+
+**Results are load-bearing documentation.** Changing the mechanism invalidates
+every number in `experiment-results.md` and spec §12. Either re-run the sweep
+and update them, or say explicitly which numbers are now stale — do not leave
+them silently wrong.
