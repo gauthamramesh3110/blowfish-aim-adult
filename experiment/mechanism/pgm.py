@@ -39,10 +39,40 @@ be translated at the boundary:
               from the measurements, but only from *identity* ones, and in the
               policy arm every measurement lives on the edges instead.
 """
+import os
+
 import jax
 
 # mbi stalls or diverges in float32; the counts here run to 32,561.
 jax.config.update("jax_enable_x64", True)
+
+# At fourteen attributes this module is compile-bound, not compute-bound.  The
+# model is small -- a few hundred KB of potentials, junction-tree cliques in the
+# tens of thousands of cells -- but SELECT projects 91 candidates per round and
+# the scoring projects 364, and *the clique set changes every round*, so every
+# one of those is a program XLA has never seen and will never see again.
+# Measured cold, one run was 703s of which roughly 500s was compilation.
+#
+# Two settings turn that around.  Neither touches a number: a projection is the
+# same variable elimination either way, and the sweep's workload error agrees to
+# every digit printed.
+#
+#   persistent cache    compilation is keyed by shape, and the shapes recur
+#                       across rounds, seeds and arms even when whole programs
+#                       do not.  Paying once for the sweep instead of once per
+#                       run is a 4-5x saving on its own.
+#   eager projections   jit fuses a projection into a single program unique to
+#                       (clique set, query shape), which the cache can never
+#                       reuse.  Run loose, the same work decomposes into
+#                       primitives the cache hits constantly.  `fit` keeps jit,
+#                       because it runs one program a thousand times over --
+#                       which is what jit is actually for.
+#
+# Together: 1758s -> 99s for one run and its scoring.
+CACHE = os.environ.get("BLOWFISH_JAX_CACHE", ".jaxcache")
+jax.config.update("jax_compilation_cache_dir", CACHE)
+jax.config.update("jax_persistent_cache_min_entry_size_bytes", 0)
+jax.config.update("jax_persistent_cache_min_compile_time_secs", 0.0)
 
 import jax.numpy as jnp                                     # noqa: E402
 import numpy as np                                          # noqa: E402
@@ -70,9 +100,13 @@ def marginal(p, S):
     which is why `select` and the scoring can treat the two alike.  Neither
     path forms the joint: a Dataset counts records into the clique's cells, and
     a model runs variable elimination over the junction tree.
+
+    Run eagerly, for the reason given at the top of the module.  This is the
+    read side; `fit` is the write side and stays jitted.
     """
-    return np.asarray(p.project(clique(S)).datavector()).reshape(
-        [SIZES[i] for i in S])
+    with jax.disable_jit():
+        return np.asarray(p.project(clique(S)).datavector()).reshape(
+            [SIZES[i] for i in S])
 
 
 def total(p):

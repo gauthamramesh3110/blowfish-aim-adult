@@ -23,10 +23,20 @@ with, so there is nothing there to relax.
 Five zCDP budgets x four arms x five seeds = 100 runs, all on the same seeds so
 every comparison is paired.
 
+All fourteen attributes are in play, so SELECT chooses from 91 candidate 2-way
+marginals and the workload is 364 3-way marginals.  The round count stays at 10,
+as it was on five attributes: budget is not annealed here, so more rounds would
+divide the same rho more ways rather than buy coverage.  What that means -- 10
+of 91 candidates ever measured -- is a property of the experiment worth reading
+off the `distinct` column, not a bug.
+
     python experiment/run.py            # from the project root
 """
 import json
+import resource
 import time
+
+import jax
 
 import aim
 import metrics
@@ -37,6 +47,24 @@ RHOS = [0.000625, 0.0025, 0.01, 0.04, 0.16]
 SEEDS = list(range(5))
 ARMS = [(b, p) for b in (True, False) for p in (False, True)]
 OUT = "experiment/results/sweep.json"
+
+# JAX keeps every compiled program it has ever seen.  Across 100 runs that is
+# the largest thing in the process, and it plateaus around 5 GB -- close enough
+# to this machine's headroom to be worth bounding.  Dropping the in-memory cache
+# is nearly free because `pgm` writes a persistent one to disk: what is thrown
+# away here is re-read rather than recompiled.
+RSS_LIMIT_GB = 6.0
+
+
+def rss_gb():
+    """Resident set *now*, in GB.
+
+    Not `ru_maxrss`, which is a high-water mark: it never falls, so a guard
+    reading it would latch on and clear the cache every round thereafter.
+    """
+    with open("/proc/self/statm") as f:
+        pages = int(f.read().split()[1])
+    return pages * resource.getpagesize() / 1e9
 
 
 def label(bounded, policy):
@@ -70,7 +98,9 @@ def main():
                 rows.append(row)
                 print(f"[{time.time()-t0:6.0f}s] rho={rho:<9} "
                       f"{label(bounded, pol):<18} seed={seed} "
-                      f"wl={row['wl_mean']:.4f}", flush=True)
+                      f"wl={row['wl_mean']:.4f} rss={rss_gb():.1f}G", flush=True)
+                if rss_gb() > RSS_LIMIT_GB:
+                    jax.clear_caches()
         json.dump(rows, open(OUT, "w"))
 
     print(f"done in {time.time()-t0:.0f}s -> {OUT}")

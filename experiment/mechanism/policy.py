@@ -65,7 +65,30 @@ def blocks_graph(blocks):
 
 
 # One entry per attribute of data.ATTRS, matching spec section 4.
+#
+# The three kinds are not interchangeable, and which one an attribute gets is
+# decided by the attribute, not by taste:
+#
+#   threshold   the axis is ordered and "nearby" means something, so protection
+#               can degrade with distance.  This is the only kind that relaxes
+#               anything, and the only one a range query can exploit.
+#   partition   unordered, but with a coarsening that is safe to disclose.  The
+#               block is revealed exactly (section 10); the detail inside is not.
+#   full        unordered with no safe coarsening, or small enough that any
+#               coarsening is the whole domain.  Complete graph = standard-DP
+#               strength on that axis: nothing is relaxed, nothing is given up.
+#
+# The protected attributes -- sex, race, marital.status, relationship, income --
+# all take `full`.  A partition on any of them would publish the block, and for
+# these there is no block that is safe to publish.
+
 WORKCLASS_BLOCKS = [(0, 3), (3, 4), (4, 6), (6, 9)]   # gov / private / self / unclear
+
+# professional / admin-sales / blue-collar / service / unclear
+OCCUPATION_BLOCKS = [(0, 3), (3, 5), (5, 10), (10, 13), (13, 15)]
+
+# north-america / latin-america / europe / asia / unclear
+COUNTRY_BLOCKS = [(0, 2), (2, 16), (16, 28), (28, 39), (39, 42)]
 
 POLICY = [
     ("threshold", 7),                 # age            -- within 7 years
@@ -73,7 +96,18 @@ POLICY = [
     ("threshold", 2),                 # education.num  -- within 2 levels
     ("partition", WORKCLASS_BLOCKS),  # workclass      -- 4 blocks
     ("full", None),                   # income         -- complete graph K_2
+    ("threshold", 2),                 # fnlwgt         -- within 2 bins
+    ("threshold", 2),                 # capital.gain   -- within 2 bins
+    ("threshold", 2),                 # capital.loss   -- within 2 bins
+    ("full", None),                   # marital.status -- K_7
+    ("partition", OCCUPATION_BLOCKS),  # occupation    -- 5 blocks
+    ("full", None),                   # relationship   -- K_6
+    ("full", None),                   # race           -- K_5
+    ("full", None),                   # sex            -- K_2
+    ("partition", COUNTRY_BLOCKS),    # native.country -- 5 regions
 ]
+
+assert len(POLICY) == NDIM, "one policy entry per attribute"
 
 
 def axis_edges(a):

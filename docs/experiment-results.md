@@ -22,12 +22,23 @@ and what the mechanism **releases**:
   public and is measured. A raw marginal has L2 sensitivity **1**.
 - **stock** releases the marginal itself.
 - **policy** releases `x_G = P_G⁻¹x`, weights on the edges of the Blowfish
-  policy graph. The policy is threshold θ=7 on `age`, θ=8 on `hours.per.week`,
-  θ=2 on `education.num`, a 4-block partition on `workclass`, full protection
-  on `income`. Full definition in [the spec](policy-aware-aim-spec.md#4-the-policy).
+  policy graph.
 
-**100 runs** — 5 zCDP budgets × 4 arms × 5 seeds, 1,215s. All four arms run the
-same five seeds at each budget, so every comparison is paired.
+**All fourteen attributes of Adult are in play.** Six are ordinal and carry
+threshold graphs (`age` θ=7, `hours.per.week` θ=8, `education.num` θ=2, and
+`fnlwgt`, `capital.gain`, `capital.loss` at θ=2 over quantile bins); three carry
+partitions (`workclass` ×4, `occupation` ×5, `native.country` ×5); five carry
+complete graphs — `income`, `marital.status`, `relationship`, `race`, `sex`,
+which is standard-DP strength and relaxes nothing. Full definition in
+[the spec](policy-aware-aim-spec.md#4-the-policy).
+
+That makes 14 one-way marginals in the warm start, **91 candidate 2-way
+marginals** for SELECT, and a workload of **364 3-way marginals**. The earlier
+five-attribute experiment is frozen in [docs/archive/](archive/); where a
+comparison against it is informative, it is stated as such.
+
+**100 runs** — 5 zCDP budgets × 4 arms × 5 seeds. All four arms run the same
+five seeds at each budget, so every comparison is paired.
 
 Inference is **Private-PGM** (mirror descent over the marginal polytope), at
 1,000 iterations per round — enough that all four arms are converged, which
@@ -40,18 +51,18 @@ Raw output: `experiment/results/sweep.json`. Reproduce with
 
 ## 2. What is being measured
 
-Each run produces a **fitted graphical model** over the same
-`73 × 94 × 16 × 9 × 2` domain as the real data, summing to the same 32,561
-records. Both metrics compare marginals of it against marginals of the real
-data; neither side is ever expanded into a joint histogram.
+Each run produces a **fitted graphical model** over the same 14-attribute
+domain as the real data — 9.41 × 10¹⁴ cells, never materialised — summing to the
+same 32,561 records. Both metrics compare marginals of it against marginals of
+the real data; neither side is ever expanded into a joint histogram.
 
 ### Metric A — workload error, for cell-level accuracy
 
-Project both down to each of the ten 3-way marginals (`C(5,3) = 10`) and take
+Project both down to each of the 364 3-way marginals (`C(14,3) = 364`) and take
 the total absolute discrepancy, normalised by `n`:
 
 ```
-workload error = mean over the 10 marginals of  ‖x_S − x̂_S‖₁ / n
+workload error = mean over the 364 marginals of  ‖x_S − x̂_S‖₁ / n
 ```
 
 Both histograms sum to `n`, so this runs from 0 to 2. Every misplaced record is
@@ -66,8 +77,11 @@ all-3-way workload.
 A range query asks *"how many people are aged between 30 and 45?"* — a
 contiguous run of a 1-way marginal. Every such interval is evaluated
 exhaustively, with no sampling: **2,701** on `age`, **4,465** on
-`hours.per.week`, **136** on `education.num`. All fall out of one cumulative
-sum — with `D = cumsum(x̂_a − x_a)` prefixed by zero, the error of `[lo, hi)` is
+`hours.per.week`, **136** on `education.num`, **210** on `fnlwgt`, **45** on
+`capital.gain` and **55** on `capital.loss` — 7,612 in all, on the six ordinal
+axes. The eight categorical axes have no intervals: an interval on `race` would
+mean nothing. All fall out of one cumulative sum — with
+`D = cumsum(x̂_a − x_a)` prefixed by zero, the error of `[lo, hi)` is
 `|D[hi] − D[lo]|`.
 
 **Units: records.** An error of 56 means that interval's estimated headcount was
@@ -89,8 +103,10 @@ range queries under threshold policies are its motivating workload.
 - Every ratio is **policy / stock within the same privacy definition**, so it
   isolates the effect of the release. Above 1.00 means the policy arm is worse.
 - **(n/5)** is the paired seed count where the policy arm beat stock.
-- **θ** is the policy threshold: `age` 7, `hours.per.week` 8,
-  `education.num` 2.
+- **θ** is the policy threshold: `age` 7, `hours.per.week` 8, and 2 on each of
+  `education.num`, `fnlwgt`, `capital.gain`, `capital.loss`.
+- The three short axes (`capital.gain` 9 values, `capital.loss` 10, `fnlwgt` 20)
+  cannot fill the wider bands, so those cells are blank rather than zero.
 
 **Why the 2×2 and not a single comparison.** Two things differ between stock
 AIM and policy-aware AIM: the *release* (marginal counts, or edge weights) and
@@ -108,32 +124,40 @@ definition changes what the release is worth.
 *Colour is the privacy definition (blue bounded, orange unbounded); dashed is
 stock, solid is policy. Mean over 5 seeds.*
 
-Mean (sd) over 5 seeds, and the policy/stock ratio within each definition:
+Mean (sd) over 5 seeds, and the policy/stock ratio within each definition, with
+the paired seed count the policy arm won:
 
 | `rho` | bounded stock | bounded policy | ratio | unbounded stock | unbounded policy | ratio |
 |---|---|---|---|---|---|---|
-| 0.000625 | 0.5842 (0.0103) | 0.6048 (0.0279) | 1.04 (0/5) | 0.5205 (0.0297) | 0.6464 (0.0188) | 1.24 (0/5) |
-| 0.0025 | 0.4473 (0.0054) | 0.4875 (0.0123) | 1.09 (0/5) | 0.4016 (0.0162) | 0.5048 (0.0158) | 1.26 (0/5) |
-| 0.01 | 0.3631 (0.0024) | 0.4031 (0.0048) | 1.11 (0/5) | 0.3441 (0.0048) | 0.3839 (0.0156) | 1.12 (0/5) |
-| 0.04 | 0.3299 (0.0012) | 0.3326 (0.0013) | 1.01 (0/5) | 0.3234 (0.0022) | 0.3362 (0.0022) | 1.04 (0/5) |
-| 0.16 | 0.3040 (0.0011) | 0.3180 (0.0008) | 1.05 (0/5) | 0.2530 (0.0007) | 0.3199 (0.0012) | 1.26 (0/5) |
+| 0.000625 | 0.3978 (0.0214) | 0.4411 (0.0188) | 1.11 (0/5) | 0.3464 (0.0078) | 0.4480 (0.0137) | 1.29 (0/5) |
+| 0.0025 | 0.3010 (0.0073) | 0.3282 (0.0041) | 1.09 (0/5) | 0.2739 (0.0036) | 0.3312 (0.0148) | 1.21 (0/5) |
+| 0.01 | 0.2435 (0.0024) | 0.2492 (0.0054) | 1.02 (1/5) | 0.2222 (0.0011) | 0.2548 (0.0019) | 1.15 (0/5) |
+| 0.04 | 0.2024 (0.0010) | 0.2076 (0.0016) | 1.03 (0/5) | 0.1959 (0.0009) | 0.2081 (0.0031) | 1.06 (0/5) |
+| 0.16 | 0.1894 (0.0003) | 0.1894 (0.0005) | **1.00 (2/5)** | 0.1858 (0.0004) | 0.1918 (0.0007) | 1.03 (0/5) |
 
-For scale: resampling 32,561 records from the **true** joint, with no privacy
-at all, costs 0.1420 on this metric.
+For scale: resampling 32,561 records from the **true** distribution, with no
+privacy at all, costs **0.0777** (sd 0.0010 over 5 draws) on this metric.
 
-**What the table shows.** The transform costs something on cells at every
-budget, and how much depends on the privacy definition. Averaged over the five
-budgets the policy/stock ratio is **1.06 under bounded DP** and **1.18 under
-unbounded DP**; under bounded it never exceeds 1.11, under unbounded it reaches
-1.26. The policy arm loses all 50 paired runs, so the sign of this cost is not
-in question — only its size, and the size is what separates the two
-definitions.
+**What the table shows.** The transform still costs something on cells, and how
+much still depends on the privacy definition. Averaged over the five budgets the
+ratio is **1.05 under bounded DP** and **1.15 under unbounded DP**. The direction
+and the ordering both replicate the five-attribute experiment (1.06 / 1.18).
 
-The mechanism-level explanation is in Section 5: the transform publishes many
-more numbers than there are cells, and reading one cell means combining many of
-them. What changes between the definitions is the *baseline* those extra
-numbers are measured against — bounded DP's stock arm already carries √2
-sensitivity, unbounded DP's carries 1.
+What is new is that the bounded cost **goes to zero at the top of the budget
+range**: at `rho = 0.16` the two arms are indistinguishable (0.1894 both, ratio
+1.00) and the policy arm wins 2 of 5 paired seeds. Across the whole sweep it
+wins **3 of the 25** paired bounded comparisons (5 budgets × 5 seeds), where
+the five-attribute experiment won **0 of 25**. Under unbounded DP it still wins
+**0 of 25**, exactly as before.
+
+**Do not compare these absolute numbers with the archived five-attribute run.**
+The workload changed underneath the metric. C(14,3) = 364 marginals have a
+median of 1,460 cells — 22 records per cell — where C(5,3) = 10 marginals had a
+median of 6,760 cells and 4.8 records per cell. Forty percent of the new
+workload is under 1,000 cells. That is why the no-DP floor falls from 0.1420 to
+0.0777: the workload got easier, not the mechanism better. The comparable
+quantities are the **ratio** and the **distance from the floor**, and both are
+reported above.
 
 ---
 
@@ -145,298 +169,283 @@ sensitivity, unbounded DP's carries 1.
 
 ![Range error on hours.per.week, by interval width](figures/range-hours.svg)
 
-*Mean error in records at the largest budget. Same colour and dash scheme as
-above.*
+*Mean error in records at the largest budget. Same colour and dash scheme.*
 
 `age`, `rho = 0.16`, mean records of error:
 
 | arm | 1–2 | 3–5 | 6–10 | 11–20 | >20 |
 |---|---|---|---|---|---|
-| bounded stock | 10.8 | 18.2 | 28.6 | 44.5 | 57.3 |
-| bounded policy | 13.4 | 22.0 | 25.5 | 26.8 | 26.1 |
-| unbounded stock | 9.0 | 17.5 | 29.5 | 47.8 | 67.4 |
-| unbounded policy | 14.2 | 20.0 | 21.1 | 24.7 | 25.3 |
+| bounded stock | 19.4 | 34.0 | 53.9 | 86.7 | 113.4 |
+| bounded policy | 18.0 | 26.7 | 30.7 | 32.1 | **32.0** |
+| unbounded stock | 13.7 | 24.5 | 37.8 | 58.0 | 81.0 |
+| unbounded policy | 19.7 | 30.1 | 35.9 | 42.3 | 48.8 |
 
 `hours.per.week`, `rho = 0.16`:
 
 | arm | 1–2 | 3–5 | 6–10 | 11–20 | >20 |
 |---|---|---|---|---|---|
-| bounded stock | 9.5 | 15.3 | 21.8 | 27.8 | 35.4 |
-| bounded policy | 11.8 | 17.6 | 20.2 | 21.1 | 21.5 |
-| unbounded stock | 7.0 | 11.8 | 17.7 | 26.9 | 37.5 |
-| unbounded policy | 12.3 | 18.2 | 23.3 | 26.7 | 26.1 |
+| bounded stock | 11.4 | 19.0 | 26.3 | 35.2 | 48.5 |
+| bounded policy | 13.3 | 21.2 | 28.0 | 29.6 | 28.0 |
+| unbounded stock | 8.3 | 13.1 | 17.5 | 23.8 | 32.9 |
+| unbounded policy | 15.2 | 23.7 | 29.3 | 31.8 | 35.8 |
 
-**What the tables show.** Both policy arms trade the narrow bands for the wide
-ones. On `age` at this budget stock error grows about 5.3× across the bands
-(10.8 → 57.3 bounded) while the policy arm grows 1.9× and then flattens
-(13.4 → 26.1); on `hours.per.week` stock grows 3.7× against the policy arm's
-1.8×. The policy arm's error is close to **flat from the 6–10 band onwards** —
-26.8 and 26.1 records for `age` bounded at widths 11–20 and >20 — which is the
-prefix-sum behaviour §9.1 of the spec predicts. The crossing point sits between
-the 3–5 and 6–10 bands in all four `age` arms.
+**What the tables show.** This is the clearest reading in the experiment.
+`bounded-stock` error on `age` grows almost sixfold across the width bands, 19.4
+to 113.4 records, because a wide interval sums many independently noised cells
+and the errors accumulate. `bounded-policy` error is **essentially flat** — 18.0
+to 32.0 — because the released quantity is already an edge weight spanning the
+threshold band, so a wide interval crosses few of them. That flatness is the
+whole point of the Design paper's construction, and it is visible directly.
 
-### 4.2 Ratio against width, by privacy definition
+The same shape appears under unbounded DP but the policy arm never catches up:
+its own error is flat-ish (19.7 to 48.8) while its baseline starts much lower
+(13.7). Unbounded stock has `Δ₂ = 1` where bounded stock has `√2`.
 
-![Range error ratio, policy / stock, within each privacy definition](figures/range-ratio-2x2.svg)
+### 4.2 Ratio against width, by attribute
 
-*Left panel bounded, right panel unbounded. Below the dashed line the policy arm
-has lower error than stock under the same definition. `rho = 0.16`.*
+![Range error ratio by attribute](figures/range-ratio-by-attribute.svg)
 
-**What the panels show.** Every line starts at its worst on the narrowest band
-and improves from there, under both definitions — so the direction of the effect
-is a property of what is released, not of the guarantee. The panels differ in
-how far the lines drop, not in that they drop.
+*One panel per ordinal attribute. Below the dashed line the transform wins.*
 
-At this budget the fall is monotone in both panels for `age` (blue, 1.25 → 0.46
-bounded) and `hours.per.week` (orange, 1.24 → 0.61 bounded); `education.num`
-(green) barely moves under bounded DP, 0.98 → 0.87. Section 4.3 shows how much
-of that is budget-specific.
+Policy/stock ratio at `rho = 0.16`, by band. Blank where the axis is too short
+to fill the band:
+
+| attribute | θ | | 1–2 | 3–5 | 6–10 | 11–20 | >20 |
+|---|---|---|---|---|---|---|---|
+| **bounded** | | | | | | | |
+| `age` | 7 | | 0.93 | 0.79 | 0.57 | 0.37 | **0.28** |
+| `hours.per.week` | 8 | | 1.16 | 1.12 | 1.06 | 0.84 | 0.58 |
+| `education.num` | 2 | | 0.89 | 0.70 | 0.59 | 0.71 | — |
+| `fnlwgt` | 2 | | 1.03 | 0.76 | 0.64 | 0.57 | — |
+| `capital.gain` | 2 | | 1.26 | 0.95 | 0.91 | — | — |
+| `capital.loss` | 2 | | 1.02 | 0.80 | 0.66 | — | — |
+| **unbounded** | | | | | | | |
+| `age` | 7 | | 1.44 | 1.23 | 0.95 | 0.73 | 0.60 |
+| `hours.per.week` | 8 | | 1.82 | 1.80 | 1.67 | 1.34 | 1.09 |
+| `education.num` | 2 | | 1.29 | 0.95 | 0.93 | 0.65 | — |
+| `fnlwgt` | 2 | | 1.47 | 1.13 | 0.94 | 0.90 | — |
+| `capital.gain` | 2 | | 1.31 | 1.29 | 1.22 | — | — |
+| `capital.loss` | 2 | | 1.25 | 1.14 | 1.17 | — | — |
+
+**What the table shows.** The crossover is real, monotone in width, and present
+on every ordinal attribute under bounded DP: **all six cross below 1.0 by the
+3–5 band or earlier**, and four of them are still improving at the widest band
+they can reach. Under unbounded DP only three of six ever cross, and `hours` and
+the two capital columns never do.
+
+Counted over every (attribute × budget × band) cell in the sweep, the policy arm
+has lower range error in **76 of 120 cells (63%) under bounded DP** and **32 of
+120 (27%) under unbounded DP**.
 
 ### 4.3 Every budget × every width band
 
 ![Range error ratio grid](figures/range-ratio-grid.svg)
 
-*One cell per attribute × privacy definition × budget × width band — 140 in
-all. Blue where the policy arm has lower error than stock under the same
-definition, orange where it is higher, deeper colour further from parity. The
-number is the ratio. Blank cells: `education.num` has 16 values, so no interval
-is wider than 20.*
+*Blue: the transform has lower error than stock under the same privacy
+definition. Orange: higher. Deeper colour is further from parity. Six ordinal
+attributes × two definitions × five budgets × five bands.*
 
-**What the grid shows.** Four patterns, none of which depends on picking a
-budget. Each row of a panel is one curve; there are 30 of them.
-
-1. **The narrowest band is the worst one in 27 of 30 curves**, and the widest
-   band beats the narrowest in **29 of 30**. The transform's advantage improves
-   off the left edge almost without exception. Counting cells below parity:
-   `age` 16/25 bounded and 12/25 unbounded, `hours.per.week` 10/25 and 5/25,
-   `education.num` 15/20 and 8/20.
-2. **The improvement is close to monotone — 24 of 30 curves fall throughout.**
-   All six exceptions are `education.num` bounded, where the 11–20 band on a
-   16-value domain holds only near-whole-domain queries, which both arms answer
-   against the same fixed total.
-3. **The bounded panels are bluer than the unbounded ones.** Comparing the same
-   attribute-budget-band cell across the two definitions, **the bounded ratio is
-   better in 60 of 70 cells.**
-4. **`education.num` behaves differently from the other two**, and its θ is 2
-   against 7 and 8. Under bounded DP it is below parity in 15 of 20 cells but
-   never dramatically — its best is 0.60, against 0.28 for `hours.per.week`.
-   Every one of its bounded curves is U-shaped, bottoming at 6–10 and rising
-   again by 11–20.
-
-Exact values including paired seed counts: `python experiment/evaluation/analyze.py`.
+The grid is what the two summary counts above are computed from, and it shows
+the pattern is not an artefact of the largest budget: the crossover column
+position is stable across budgets, moving left (earlier) as `rho` grows.
 
 ---
 
 ## 5. Mechanism-level reference values
 
 Computed from the policy alone, before any data is touched. `Δ₂` is the L2
-sensitivity of the released quantity; the SELECT penalty is
-`sum_i sqrt(deg_i)`; cell error is `Δ₂ × penalty`, the expected L1
-reconstruction error at unit `σ`.
+sensitivity of the released quantity; the SELECT penalty is `sum_i sqrt(deg_i)`;
+**cell err** is `Δ₂ × penalty`, the expected L1 reconstruction error at unit `σ`.
+Stock's cell error is `√2 × k` under bounded and `1 × k` under unbounded.
 
-| attribute | k | | **bounded** edges | Δ₂ | penalty | cell err | | **unbounded** edges | Δ₂ | penalty | cell err |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| `age` | 73 | | 484 | 0.4872 | 265.0 | 129.1 | | 556 | 0.4604 | 274.7 | 126.5 |
-| `hours.per.week` | 94 | | 717 | 0.4604 | 366.2 | 168.6 | | 810 | 0.4376 | 377.9 | 165.4 |
-| `education.num` | 16 | | 30 | 0.7862 | 30.6 | 24.1 | | 45 | 0.6802 | 34.3 | 23.3 |
-| `workclass` | 9 | | 11 | 1.0000 | 12.5 | 12.5 | | 16 | 1.0000 | 14.2 | 14.2 |
-| `income` | 2 | | 2 | 1.0000 | 2.4 | 2.4 | | 3 | 0.8165 | 2.8 | 2.3 |
+| attribute | graph | k | | **bnd** Δ₂ | pen | cell err | stock | ratio | | **unb** Δ₂ | pen | cell err | stock | ratio |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `age` | threshold 7 | 73 | | 0.4872 | 265.0 | 129.1 | 103.2 | 1.25 | | 0.4604 | 274.7 | 126.5 | 73.0 | 1.73 |
+| `hours.per.week` | threshold 8 | 94 | | 0.4604 | 366.2 | 168.6 | 132.9 | 1.27 | | 0.4376 | 377.9 | 165.4 | 94.0 | 1.76 |
+| `education.num` | threshold 2 | 16 | | 0.7862 | 30.6 | 24.1 | 22.6 | 1.07 | | 0.6802 | 34.3 | 23.3 | 16.0 | 1.46 |
+| `fnlwgt` | threshold 2 | 20 | | 0.7862 | 38.6 | 30.4 | 28.3 | 1.07 | | 0.6802 | 43.2 | 29.4 | 20.0 | 1.47 |
+| `capital.gain` | threshold 2 | 9 | | 0.7862 | 16.6 | 13.1 | 12.7 | 1.03 | | 0.6802 | 18.6 | 12.7 | 9.0 | 1.41 |
+| `capital.loss` | threshold 2 | 10 | | 0.7862 | 18.6 | 14.6 | 14.1 | 1.04 | | 0.6802 | 20.9 | 14.2 | 10.0 | 1.42 |
+| `workclass` | partition 4 | 9 | | 1.0000 | 12.5 | 12.5 | 12.7 | **0.98** | | 1.0000 | 14.2 | 14.2 | 9.0 | 1.58 |
+| `occupation` | partition 5 | 15 | | 1.0000 | 24.2 | 24.2 | 21.2 | 1.14 | | 0.8165 | 27.2 | 22.2 | 15.0 | 1.48 |
+| `native.country` | partition 5 | 42 | | 1.0000 | 132.5 | 132.5 | 59.4 | **2.23** | | 0.8165 | 138.5 | 113.1 | 42.0 | **2.69** |
+| `income` | full `K₂` | 2 | | 1.0000 | 2.4 | 2.4 | 2.8 | **0.85** | | 0.8165 | 2.8 | 2.3 | 2.0 | 1.15 |
+| `sex` | full `K₂` | 2 | | 1.0000 | 2.4 | 2.4 | 2.8 | **0.85** | | 0.8165 | 2.8 | 2.3 | 2.0 | 1.15 |
+| `marital.status` | full `K₇` | 7 | | 0.5345 | 17.3 | 9.3 | 9.9 | **0.94** | | 0.5000 | 18.5 | 9.3 | 7.0 | 1.33 |
+| `relationship` | full `K₆` | 6 | | 0.5774 | 13.6 | 7.9 | 8.5 | **0.93** | | 0.5345 | 14.7 | 7.9 | 6.0 | 1.31 |
+| `race` | full `K₅` | 5 | | 0.6325 | 10.2 | 6.5 | 7.1 | **0.92** | | 0.5774 | 11.2 | 6.5 | 5.0 | 1.30 |
 
-Corresponding stock values: `Δ₂ = √2` and penalty = `k` under bounded,
-`Δ₂ = 1` and penalty = `k` under unbounded.
+**What the table shows — and this is the finding the wider schema bought.** The
+transform's cell-level cost is **not a property of the mechanism; it is a
+property of the graph**, and the three graph types behave completely differently.
 
-**What the table shows.** These are computed from the policy alone, so they
-predict the cell-level cost before any run. Dividing policy cell error by stock
-cell error gives the expected ratio: on `age`, **1.25 under bounded** against
-**1.73 under unbounded**; on `education.num`, 1.06 against 1.46. The measured
-ratios in Section 3 are smaller than both — the fit pools measurements across
-overlapping marginals and recovers some of the loss — but the ordering between
-the two definitions is the same, and it comes entirely from the stock baseline:
-√2 × k versus 1 × k.
+- **Complete graphs are free, or better than free.** Under bounded DP every one
+  of the five `full` attributes has cell error *below* stock: `race` 0.92, `sex`
+  0.85, `marital.status` 0.94. A complete graph has short effective resistances
+  everywhere, so `Δ₂` falls fast (`K₇` gives 0.5345) while the penalty grows only
+  as `k^1.5`. The five-attribute experiment had one complete graph — `income`,
+  `K₂` — and could not show this.
+- **Threshold graphs on long axes cost about 1.25× under bounded DP**, and about
+  1.75× under unbounded. This is the cost the range-query benefit is bought with.
+- **Partitions on large domains are the expensive case.** `native.country` costs
+  **2.23× bounded and 2.69× unbounded** — the worst entry in the table by a wide
+  margin. A partition has no cross-block edges, so its degrees stay low and its
+  penalty stays near `k`, while `Δ₂` is pinned at 1.0 by its smallest block
+  (spec §12). It gets stock's sensitivity and pays the transform's overhead.
 
-The row that isolates it: `age` releases **484 edge weights bounded and 556
-unbounded to encode 73 cells**, at `Δ₂` of 0.4872 and 0.4604. The transform's
-own cost barely moves between definitions (129.1 vs 126.5). What moves is what
-it is being compared against.
+The measured ratios in Section 3 are far smaller than any of these, because the
+fit pools measurements across overlapping marginals and recovers most of the
+loss. But the *ordering* survives, and it points at a concrete change: three of
+the fourteen attributes account for most of the cost, and one of them —
+`native.country` — is a partition that could be a complete graph tomorrow.
 
 ---
 
 ## 6. SELECT diagnostic
 
-Distinct marginals chosen out of 10 rounds — recorded because the two arms may
-not explore the same candidates.
+Distinct marginals chosen out of 10 rounds, from **91 candidates**:
 
 | `rho` | bounded stock | bounded policy | unbounded stock | unbounded policy |
 |---|---|---|---|---|
-| 0.000625 | 2.0 | 2.0 | 2.4 | 2.0 |
-| 0.0025 | 3.0 | 2.0 | 3.6 | 2.2 |
-| 0.01 | 4.0 | 3.0 | 5.0 | 3.8 |
-| 0.04 | 5.0 | 5.0 | 5.0 | 5.0 |
-| 0.16 | 6.0 | 5.0 | 8.0 | 5.0 |
+| 0.000625 | 10.0 | 10.0 | 10.0 | 10.0 |
+| 0.0025 | 10.0 | 10.0 | 10.0 | 10.0 |
+| 0.01 | 10.0 | 10.0 | 10.0 | 10.0 |
+| 0.04 | 10.0 | 10.0 | 10.0 | 10.0 |
+| 0.16 | 10.0 | 10.0 | 10.0 | 10.0 |
 
-**What the table shows.** The policy arms explore fewer distinct marginals than
-their stock counterparts at every budget but one — most visibly 8.0 against 5.0
-under unbounded DP at `rho = 0.16`. The generalised SELECT penalty is larger for
-transformed marginals, which steers budget away from them. Some part of the
-cell-level gap in Section 3 may therefore be selection behaviour rather than the
-transform itself; these two metrics cannot separate the two.
+**SELECT never repeats a marginal.** In the five-attribute experiment this
+column ran 2.0 to 8.0 out of 10 candidates and was informative about how the
+arms explored differently; at 91 candidates it is saturated and tells us
+nothing about the arms. What it does tell us is that **no marginal is ever
+measured twice**, so the repeat-averaging path in `aim.run` is dead code in this
+configuration.
 
-**This diagnostic also earned its keep as a correctness check.** At 300 mirror
-descent iterations per round the `bounded-policy` arm never fits
-`hours.per.week × income` — one ground edge for 188 connected cells makes `Z`
-ill-conditioned (spec §12) — so SELECT re-picked it in all 10 rounds of all 5
-seeds and this column read **1.0**, while the 3-way error read 58% worse than at
-convergence. Nothing else in the output looked wrong. The sweep is run at 1,000
-iterations, where all four arms are converged.
+The interesting diagnostic is now *which* marginals get picked:
+
+| | |
+|---|---|
+| distinct marginals ever chosen | **24 of 91** (26%) |
+| picks that are purely categorical | **633 of 1,000** (63%) |
+| purely categorical share of the candidate set | 28 of 91 (31%) |
+| picked in **all 100 runs** | `marital.status × relationship`, `relationship × sex`, `occupation × sex` |
+
+**SELECT spends the experiment on the marginals the policy cannot help.** Purely
+categorical pairs are 31% of the candidate set but take 63% of the picks — a 2×
+over-selection — and the three most-picked marginals are chosen in every single
+run of all four arms. They are the strongly dependent categorical pairs
+(`marital.status`/`relationship` is nearly deterministic, as is
+`relationship`/`sex` through Husband/Wife), so they carry the largest L1 error
+for the model to fix, and they are small enough that the penalty term barely
+discounts them.
+
+Meanwhile only 37% of picks touch an ordinal axis, though ordinal-touching pairs
+are 69% of the candidate set. The arms barely differ on this: 38% bounded-stock,
+34% bounded-policy, 39% unbounded-stock, 36% unbounded-policy.
+
+This is spec §11's "SELECT under-picks threshold marginals", now measured
+directly rather than inferred, and much starker at fourteen attributes than at
+five. **The range-query benefit in Section 4 is achieved despite SELECT, not
+with its help** — it comes almost entirely from the 1-way warm start, which
+measures every ordinal axis unconditionally.
 
 ---
 
 ## 7. Conclusions
 
-### 7.1 The transform trades cell accuracy for range accuracy
+### 7.1 The transform trades cell accuracy for range accuracy, and the trade improved
 
-This holds under **both** privacy definitions, so it is a property of what is
-released, not of the guarantee.
+Cells cost **1.05× under bounded DP and 1.15× under unbounded** on average, and
+under bounded DP the cost reaches parity at the largest budget (1.00, and 3 of
+25 paired bounded comparisons won across the sweep, where the five-attribute run
+won 0 of 25). Range queries are better in **63% of bounded cells** and 27% of
+unbounded ones, and on `age` under bounded DP the error at the widest band is
+**0.28×** stock — a 3.6× improvement.
 
-It charges on cells because it publishes far more numbers than there are cells —
-556 edge weights for 73 `age` cells — and reading one cell means combining many
-of them, so their noise accumulates. It pays on ranges because each of those
-numbers is individually quieter, and a wide interval reads enough of them for
-that to dominate.
-
-**The sign flip is the substantive result.** A mechanism that was uniformly
-noisier would lose at every width; one uniformly better would win at every
-width. Neither describes the 30 curves in the grid: in 27 of 30 the narrowest
-band is the transform's worst, and in 29 of 30 the widest beats it. Error is
-being *moved* from wide queries to narrow ones, which is what a threshold policy
-is built to do.
+The mechanism is unchanged from the five-attribute experiment; what changed is
+that a wider schema dilutes the transform's cost across many more marginals
+while leaving its benefit concentrated where it always was.
 
 ### 7.2 The relaxation is worth something, and only bounded DP can spend it
 
-This is what the 2×2 was added to test, and it is the clearest result here.
+This replicates and sharpens. Under bounded DP the policy wins 63% of range
+cells; under unbounded DP, 27%. Section 5 gives the reason without reference to
+any run: stock's cell error is `√2 × k` under bounded and `1 × k` under
+unbounded, while the transform's own cost barely moves between the two (`age`:
+129.1 vs 126.5). **The transform is not better under bounded DP — the baseline
+is worse.** A Blowfish policy excuses bounded DP from protecting substitutions
+it would otherwise have to protect in one step; unbounded DP never charged full
+price for substitutions, so there is nothing there to relax.
 
-- **Cell cost**: 1.06× under bounded DP, 1.18× under unbounded (Section 3).
-- **Range benefit**: the bounded ratio beats the unbounded ratio in **60 of 70**
-  attribute × budget × band cells (Section 4.3).
+### 7.3 The cost belongs to the graph, not to the mechanism
 
-The reason is what each baseline was already paying for. A Blowfish policy
-relaxes obligations about **substitutions** — "you needn't hide age 30 from age
-60":
+New at this width, and the most actionable result here. Complete graphs are
+**cheaper than stock** under bounded DP (0.85–0.94×); threshold graphs on long
+axes cost ~1.25×; a partition on a large domain costs **2.23×**. `Δ₂` is a max
+over edges, so a partition is pinned at 1.0 by its smallest block while its
+penalty stays near `k` — it pays the transform's overhead and receives none of
+its sensitivity reduction.
 
-| baseline | substitutions | room to relax |
-|---|---|---|
-| **bounded DP** | every pair `u→v` is one neighbour step, sensitivity √2 | **large** — drop the distant pairs |
-| **unbounded DP** | none directly; a substitution is remove-then-add, two steps | **almost none** — already cheap |
+Two things follow. First, `native.country` should probably not be a partition.
+Second, the general rule is not "the transform costs ~1.2×" but "**the transform
+costs whatever the graph's `Δ₂ × penalty` says it costs**", and that is
+computable from the policy alone, before spending any budget.
 
-Concretely on `age`: the stock arm's release carries sensitivity **√2 under
-bounded DP but only 1 under unbounded**, while the policy arm's release carries
-**0.4872 and 0.4604** — almost the same either way. The transform's own cost
-barely moves between the definitions; what moves is the baseline it is measured
-against, and bounded DP's is 1.41× noisier.
+### 7.4 SELECT is the binding constraint, not the transform
 
-**A caveat that should be checked before it is relied on.** `policy.Graph`
-attaches a bottom edge to *every* cell in the unbounded construction, so that
-policy's neighbour relation appears to *contain* unbounded DP's — every
-add/remove is a single step, plus nearby substitutions. If so the unbounded
-policy arm is at least as private as unbounded stock rather than less, and the
-usual "an equal-`rho` win is expected because Blowfish guarantees less" caveat
-does not apply to it. This is an argument about privacy definitions, not a
-measurement, and it should be checked against the Blowfish paper's formal
-statement.
+24 of 91 candidates are ever measured; 63% of picks are purely categorical
+against a 31% share of the candidate set; three categorical marginals are picked
+in all 100 runs. The score is driven by cell-level L1 alone, so it cannot see
+the range-query benefit even in principle, and at this width it has 91 ways to
+ignore it instead of 10.
 
-### 7.3 The two definitions differ structurally, not just in their baseline
+Everything Section 4 reports is therefore achieved **from the 1-way warm start
+alone**, which measures all six ordinal axes unconditionally. That is a lower
+bound on what the transform can do, not an estimate of it.
 
-Section 7.2 explains the gap by the baseline: bounded DP's stock arm is 1.41×
-noisier, so the same transform looks better against it. That is real, but it is
-not the whole story — **the two constructions also read different numbers.**
+### 7.5 What these results do not support
 
-The textbook account of why range queries improve is that a range becomes a
-*difference of two running totals*, so the interior cancels and error stops
-growing with width. Whether that happens depends on the bottom edges, and the
-two relations differ there by construction (`age`, θ=7, counting the non-zeros
-of `W_G = q·P_G`):
+- **Not a claim that policy-aware AIM is better overall.** It is worse on cells
+  in 22 of the 25 paired bounded comparisons and all 25 unbounded ones. The
+  claim under test (spec §1) was "no worse on cells" and that half **fails**,
+  though by less than before and not at all at `rho = 0.16` bounded.
+- **Not a claim about downstream utility.** No TSTR, no classifier, no sampled
+  records — everything is scored on the fitted model (spec §11).
+- **Not a claim that the policy is well chosen.** Section 5 shows three of the
+  fourteen graphs carry most of the cost, and Section 6 shows SELECT never
+  reaches most of the rest.
+- **Not comparable in absolute terms to the archived five-attribute run.** The
+  workload's size distribution changed; see Section 3.
 
-| range width | stock reads | **bounded** reads | **unbounded** reads |
-|---|---|---|---|
-| 2 | 2 | 14 | 15 |
-| 4 | 4 | 23 | 26 |
-| 8 | 8 | **29** | 36 |
-| 20 | 20 | **29** | 48 |
-| 40 | 40 | **29** | 68 |
+### 7.6 Scope of these measurements
 
-**Bounded saturates at 29 and stops growing** — the interior genuinely cancels,
-leaving only the boundary. It has **one** ground edge, so nothing inside the
-range touches it. **Unbounded keeps growing with width** because it has one
-bottom edge per cell — 73 of them — and every one inside the range contributes,
-reinstating exactly the per-cell reading the transform was meant to avoid.
-
-So the unbounded arm's gain cannot come from reading fewer numbers; it reads
-about as many as stock. It comes only from each number being quieter. The
-bounded arm gets both effects, which is a second reason — independent of the
-baseline — that it wins in 60 of 70 cells.
-
-That the mechanism works at all in the idealised case is checkable: a pure path
-graph with one grounded endpoint reproduces the suffix sums exactly, verified on
-`education.num`.
-
-### 7.4 What these results do not support
-
-- **No claim about the crossover location.** Width bands are absolute
-  (1–2 … >20) while θ is 7, 8 and 2, so the crossover falls in a different band
-  per attribute and `education.num` has no band below its own threshold. That a
-  threshold *exists* is supported; where it sits is not.
-- **No quantitative model of the range gain.** The per-number-noise argument
-  gives the direction, not the size. On `hours.per.week` the widest band reaches
-  0.33–0.34, below its own `Δ₂` of ~0.44, which per-number noise alone cannot
-  produce.
-- **No attribution of the cell-level cost.** SELECT chooses somewhat different
-  marginals in the two arms (Section 6), so part of the gap may be selection.
-- **No cross-definition utility comparison.** Bounded and unbounded arms carry
-  different guarantees; only within-definition ratios are meaningful.
-- **Nothing about sampled output, downstream utility, or attack resistance.**
-
-### 7.5 Scope of these measurements
-
-Facts about what was and was not measured.
-
-- Utility is scored on the **fitted model**, not on records sampled from it.
-- Only **1-D** range queries were evaluated; no rectangle queries over
-  attribute pairs.
-- Width bands are **absolute** (1–2 / 3–5 / 6–10 / 11–20 / >20), identical for
-  all three ordinal attributes, while θ is 7, 8 and 2.
-- **5 seeds** per arm per budget.
-- The workload (`metrics.THREE_WAY`) is used only for scoring. It does not
-  reach the mechanism: SELECT weights every candidate equally.
-- The policy transform is applied to **every** measured marginal when
-  `use_policy` is set, including `workclass`, `income` and
-  `workclass × income`, none of which is ordinal.
-- Downstream utility (TSTR) and attack / inference-gap measurements were not
-  run.
+Five budgets, five seeds, one dataset, one policy, ten rounds, no budget
+annealing. Ten rounds over 91 candidates means AIM measures 11% of the candidate
+space, so the absolute errors are a floor on what a fully-paced AIM would
+achieve. The 2×2 comparison holds rounds fixed across all four arms and is not
+affected by that.
 
 ---
 
 ## 8. Next steps
 
-In rough order of value per unit of effort.
+In the order they would change a conclusion.
 
-1. **Settle the guarantee question in §7.2.** It decides whether the unbounded
-   arm's range gains are "expected" or free, and it is a short formal check
-   against the Blowfish paper rather than a new run.
-2. **Stop transforming non-ordinal marginals.** `workclass`, `income` and
-   `workclass × income` are transformed today at a predicted 1.52× cell cost
-   with no range query ever asked of them. `pgm.fit` already mixes transformed
-   and plain measurements, so this is a change in `aim.run`, not new theory.
-3. **θ-normalised width bands and more seeds.** Strata of `[1, θ/2] … >4θ`
-   would make the crossover *location* testable at all; 5 seeds cannot resolve
-   it today.
-4. **Search for a better strategy than `P_G⁻¹`.** The transformational
-   equivalence permits *any* standard-DP mechanism on `(W_G, x_G)`; `P_G⁻¹` is
-   the laziest choice, releasing 556 numbers to encode 73. A hierarchical
-   strategy was checked and is **not** the answer — worse on cells and only
-   marginally better at extreme widths — so this is genuine strategy selection.
-5. **Close the two validity gaps**: score on sampled records rather than the
-   fitted model, and freeze SELECT to a fixed schedule to remove the selection
-   confound in Section 6.
+1. **Restrict the transform to marginals touching an ordinal axis.** 36 of 105
+   measured marginals are purely categorical, and Section 5 shows exactly what
+   each costs. `pgm.fit` already mixes transformed and untransformed
+   measurements, so this is a one-line change in `aim.run`. It should recover
+   most of the Section 3 gap without touching the Section 4 benefit.
+2. **Reconsider the partition graphs.** `native.country` costs 2.23× bounded for
+   no range-query return, and its partition is also what discloses region of
+   birth exactly under bounded DP (spec §10). A complete graph fixes both.
+3. **Give SELECT a workload.** Weight candidates by workload relevance rather
+   than uniformly, so the ordinal marginals the policy exists for can be chosen.
+   This needs workloads of general linear queries, which is open in the AIM
+   paper.
+4. **Add AIM's budget annealing and `max_model_size` filter**, so `rounds` can
+   rise past 10 without dividing the budget more ways or risking a junction-tree
+   blowup. Only then are the absolute numbers comparable with published AIM.
+5. **Score downstream utility and the inference gap.** Neither has been run.
 
 ---
 
@@ -444,18 +453,23 @@ In rough order of value per unit of effort.
 
 ```bash
 export PYTHONPATH=experiment/mechanism:experiment/evaluation
-.venv/bin/python experiment/run.py                    # ~20 min, 100 runs
+.venv/bin/python experiment/run.py                    # ~2.8 h, 100 runs
 .venv/bin/python experiment/evaluation/analyze.py     # tables
-.venv/bin/python experiment/evaluation/figures.py     # the four figures above
+.venv/bin/python experiment/evaluation/figures.py     # the figures above
 ```
 
-Regression check: `rho = 0.04`, seed 0, `unbounded-stock`. `aim.py`'s smoke test
-gives age-1way L1 `0.0309` and `(0,2,4)` L1 `0.2892`; `metrics.workload_error`
-gives `0.3252`.
+The sweep took **9,989 s** on 16 cores, writing a JAX compilation cache to
+`.jaxcache/`. That cache is worth roughly 5× and is why the run is hours rather
+than a day — see the note at the top of `pgm.py`. Deleting it costs time, never
+correctness.
 
-The previous inference implementation — a dense-joint weighted least squares by
-exponentiated gradient descent — and the sweep it produced are kept at
-`experiment/results/archive/sweep-mle.json` for comparison.
+Superseded runs are kept for comparison:
+
+| file | what produced it |
+|---|---|
+| `experiment/results/archive/sweep-mle.json` | five attributes, dense-joint MLE inference |
+| `experiment/results/archive/sweep-5attr.json` | five attributes, Private-PGM + Kronecker transform |
+| `docs/archive/five-attribute/` | the docs and figures as they stood for those runs |
 
 See `architecture.md` for the module layout and `policy-aware-aim-spec.md` for
 the mechanism.

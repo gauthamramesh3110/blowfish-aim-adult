@@ -27,8 +27,10 @@ BANDS = ["1-2", "3-5", "6-10", "11-20", ">20"]
 RELATIONS = [(True, "bounded"), (False, "unbounded")]
 
 # theta per ordinal attribute, mirroring policy.POLICY -- kept as a literal so
-# this module stays JSON-only and never imports from mechanism/.
-ORD = {"0": ("age", 7), "1": ("hours", 8), "2": ("education.num", 2)}
+# this module stays JSON-only and never imports from mechanism/.  The eight
+# categorical axes carry full or partition graphs and have no range queries.
+ORD = {"0": ("age", 7), "1": ("hours", 8), "2": ("education.num", 2),
+       "5": ("fnlwgt", 2), "6": ("capital.gain", 2), "7": ("capital.loss", 2)}
 
 
 def rows(rho, bounded, policy):
@@ -110,7 +112,7 @@ for ax, (name, theta) in ORD.items():
               ["range", ax, b], "{:.1f}")
 
 print("\n" + "=" * 96)
-print("SELECT diversity (distinct marginals chosen, of 10) -- a diagnostic")
+print("SELECT diversity (distinct marginals chosen in 10 rounds) -- a diagnostic")
 print("=" * 96)
 print(f"  {'rho':>9}{'b-stock':>10}{'b-policy':>10}{'u-stock':>10}{'u-policy':>10}")
 for rho in RHOS:
@@ -118,5 +120,5 @@ for rho in RHOS:
           + "".join(f"{stat(rho, bd, pol, ['distinct']):>10.1f}"
                     for bd, _ in RELATIONS for pol in (False, True)))
 
-print("\nfor scale -- resampling 32,561 records from the TRUE joint, no DP:")
-print("  3-way workload error 0.1420")
+print("\nfor scale -- resampling 32,561 records from the TRUE distribution, no DP:")
+print("  3-way workload error 0.0777  (sd 0.0010 over 5 draws)")

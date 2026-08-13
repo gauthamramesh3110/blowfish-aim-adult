@@ -36,18 +36,40 @@ import numpy as np
 from data import SIZES
 from pgm import marginal, total
 
-ORDINAL = [0, 1, 2]                 # age, hours.per.week, education.num
+# The axes carrying a threshold policy: age, hours.per.week, education.num,
+# fnlwgt, capital.gain, capital.loss.  Only these have a notion of "nearby" for
+# a range query to sum over, and only these are what the transform is meant to
+# help.  The eight categorical axes are excluded because an interval on them
+# would mean nothing.
+ORDINAL = [0, 1, 2, 5, 6, 7]
 THREE_WAY = list(itertools.combinations(range(len(SIZES)), 3))
 
-# interval widths, in domain steps, for bucketing range-query error
+# interval widths, in domain steps, for bucketing range-query error.  The wider
+# bands are empty for the short axes -- capital.gain is 9 values, so it has no
+# interval wider than 8 -- and `range_by_stratum` drops bands it cannot fill.
 BANDS = [("1-2", 1, 2), ("3-5", 3, 5), ("6-10", 6, 10),
          ("11-20", 11, 20), (">20", 21, 10 ** 9)]
+
+# The true marginals are the same in all 100 runs of a sweep, and at fourteen
+# attributes there are 364 of them in the workload alone.  Memoised against the
+# identity of the dataset, holding a strong reference so the identity cannot be
+# recycled under us.  Nothing here is a privacy question: this is the scoring
+# side, which sees ground truth by construction.
+_MEMO = {"data": None, "marg": {}}
+
+
+def _true(true, S):
+    if _MEMO["data"] is not true:
+        _MEMO.update(data=true, marg={})
+    if S not in _MEMO["marg"]:
+        _MEMO["marg"][S] = marginal(true, S)
+    return _MEMO["marg"][S]
 
 
 def workload_error(true, est):
     """Mean L1 error over all 3-way marginals, normalised by n."""
     n = total(true)
-    e = [np.abs(marginal(true, S) - marginal(est, S)).sum() / n
+    e = [np.abs(_true(true, S) - marginal(est, S)).sum() / n
          for S in THREE_WAY]
     return float(np.mean(e))
 
@@ -59,7 +81,7 @@ def range_errors(true, est, axis):
     so all k(k+1)/2 intervals come out of one cumsum.
     """
     d = np.concatenate([[0.0], np.cumsum(marginal(est, (axis,))
-                                         - marginal(true, (axis,)))])
+                                         - _true(true, (axis,)))])
     lo, hi = np.triu_indices(len(d), k=1)
     return np.abs(d[hi] - d[lo]), hi - lo
 

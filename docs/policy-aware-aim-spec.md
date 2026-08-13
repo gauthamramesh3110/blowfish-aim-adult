@@ -63,40 +63,76 @@ the third, and fixes the round count instead of pacing adaptively.**
 
 ## 3. Data and preprocessing
 
-Source: `dataset/adult.csv`, 32,561 records. **Five attributes are used**, and
-preprocessing is deterministic and identical across all four arms.
+Source: `dataset/adult.csv`, 32,561 records. **All fourteen attributes are
+used**, and preprocessing is deterministic and identical across all four arms.
 
-| attribute | meaning | domain | policy |
-|---|---|---|---|
-| `age` | age in years at census time | 73 (17–90) | threshold θ=7 |
-| `hours.per.week` | hours worked per week | 94 (1–99) | threshold θ=8 |
-| `education.num` | education level, ordinal (1=Preschool … 16=Doctorate) | 16 (1–16) | threshold θ=2 |
-| `workclass` | type of employer | 9 | partition ×4 |
-| `income` | whether income exceeds $50K/yr | 2 | full |
+The CSV has fifteen columns. One is dropped: `education`, which is exactly 1:1
+with `education.num` — each of the sixteen labels maps to a single number and
+back, verified on the data. Keeping both would add an axis that is a relabelled
+copy of another, so every marginal touching the pair is degenerate and the 3-way
+workload fills with entries that measure nothing. `education.num` is kept
+because it is ordinal, which is what a threshold graph needs.
 
-The implied joint is `73 × 94 × 16 × 9 × 2 = 1,976,256` cells, but it is never
-formed: the data is held as records and the model as a graphical model over the
-measured cliques, and both answer marginal queries directly. **Inference runs
-to convergence** — checked, not assumed: the fit is unchanged between 1,000 and
-3,000 mirror-descent iterations (§12) — so nothing in the comparison is
-confounded by optimisation error.
+| # | attribute | meaning | domain | policy |
+|---|---|---|---|---|
+| 0 | `age` | age in years at census time | 73 (17–90) | threshold θ=7 |
+| 1 | `hours.per.week` | hours worked per week | 94 (1–99) | threshold θ=8 |
+| 2 | `education.num` | education level, ordinal (1=Preschool … 16=Doctorate) | 16 | threshold θ=2 |
+| 3 | `workclass` | type of employer | 9 | partition ×4 |
+| 4 | `income` | whether income exceeds $50K/yr | 2 | full |
+| 5 | `fnlwgt` | census sampling weight | 20 bins | threshold θ=2 |
+| 6 | `capital.gain` | capital gains, $/yr | 9 bins | threshold θ=2 |
+| 7 | `capital.loss` | capital losses, $/yr | 10 bins | threshold θ=2 |
+| 8 | `marital.status` | marital status | 7 | full |
+| 9 | `occupation` | occupation | 15 | partition ×5 |
+| 10 | `relationship` | role within the household | 6 | full |
+| 11 | `race` | race | 5 | full |
+| 12 | `sex` | sex | 2 | full |
+| 13 | `native.country` | country of birth | 42 | partition ×5 |
 
-**Inference no longer forces the reduced attribute set.** What still does is
-the policy transform, whose `Z` is cells × cells dense (§5.2) — now the only
-part of the mechanism that scales with the domain rather than with the data.
+The first five keep the indices they had in the five-attribute experiment
+(`docs/archive/`), so the policy table and the ordinal axis list extend rather
+than shift.
 
-`income` is fully protected, not treated as a public label.
+The implied joint is **9.41 × 10¹⁴ cells**. It is never formed anywhere: the
+data is held as records, the model as a graphical model over the measured
+cliques, and the policy transform as a Kronecker factorisation (§5.2) — all
+three answer marginal queries without materialising the product of the domain.
+**Inference runs to convergence** — checked, not assumed: the fit is unchanged
+between 1,000 and 3,000 mirror-descent iterations (§12) — so nothing in the
+comparison is confounded by optimisation error.
 
-**Ordinal attributes are indexed by rank among observed values, not by raw
-value.** `age` is missing 89 and `hours.per.week` is missing {69, 71, 79, 83,
-93}, all single rare points in the tail. Ranking keeps the domains gap-free at
-k = 73 and 94; the cost is that one index step is one *observed* value rather
-than one year or one hour, which differs only next to those gaps.
+**Nothing in the mechanism now scales with the domain product.** Inference
+carries potentials on the measured cliques; the transform is `O(E)` in the
+product graph's edge list. The attribute count is a scope decision.
 
-**`"?"` in `workclass` is a real category, not a missing value.** The 1,836
+`income` is fully protected, not treated as a public label. Neither are `sex`
+and `race`: all three carry complete graphs, which is standard-DP strength.
+
+**Ordinal attributes are indexed by rank or by bin, not by raw value.** `age` is
+missing 89 and `hours.per.week` is missing {69, 71, 79, 83, 93}, all single rare
+points in the tail; ranking keeps those domains gap-free at k = 73 and 94. The
+three genuinely continuous columns are binned by quantile. Either way one index
+step is one *observed* value or one equal-count bin, which is all a threshold
+graph asks: that the axis be ordered and adjacent values be close.
+
+**`capital.gain` and `capital.loss` are 91.7% and 95.3% zero.** Zero gets its
+own bin and the quantiles are taken over the non-zero part only. Pooling them
+would put every non-zero value into two or three bins and discard the axis —
+20 quantile bins over all of `capital.gain` collapse to three.
+
+**The bin edges and the observed-value ranks are read off the private data.**
+Both are unaccounted disclosures. They are small — quantiles of a 32,561-record
+table — but not zero, and a deployment would take them from public domain
+knowledge or pay budget for them. This is a property of the harness, not of the
+mechanism; it is listed again in §11.
+
+**`"?"` is a real category, not a missing value.** In `workclass`, the 1,836
 people carrying it work fewer hours (31.9 vs 40.9 average) and skew lower-income
-(89.6% vs 75.1% at ≤50K). That is genuine reduced labour-force attachment, not
-random missingness.
+(89.6% vs 75.1% at ≤50K) — genuine reduced labour-force attachment, not random
+missingness. It is grouped with `Without-pay` and `Never-worked` rather than left
+as a singleton block (§4.1). `occupation` and `native.country` carry `"?"` too
+and are treated the same way.
 
 ## 4. The policy
 
@@ -118,6 +154,21 @@ own graph.
 
 #### 4.1 Values used
 
+Which kind an attribute gets is decided by the attribute, not by taste:
+
+- **threshold** — the axis is ordered and "nearby" means something, so
+  protection can degrade with distance. This is the *only* kind that relaxes
+  anything, and the only one a range query can exploit.
+- **partition** — unordered, but with a coarsening that is safe to disclose.
+  The block is published exactly (§10); the detail inside it is not.
+- **full** — unordered with no safe coarsening, or small enough that any
+  coarsening is the whole domain. Complete graph, standard-DP strength: nothing
+  is relaxed and nothing is given up.
+
+The protected attributes — `sex`, `race`, `marital.status`, `relationship`,
+`income` — all take **full**. A partition on any of them would publish the
+block, and for these there is no block that is safe to publish.
+
 | attribute | type | parameter |
 |---|---|---|
 | `age` | threshold | θ = 7 — ages within 7 observed values indistinguishable |
@@ -125,13 +176,25 @@ own graph.
 | `education.num` | threshold | θ = 2 |
 | `workclass` | partition | 4 blocks, below |
 | `income` | full | `K₂` |
+| `fnlwgt` | threshold | θ = 2 — within 2 of 20 equal-count bins |
+| `capital.gain` | threshold | θ = 2 — within 2 of 9 bins |
+| `capital.loss` | threshold | θ = 2 — within 2 of 10 bins |
+| `marital.status` | full | `K₇` |
+| `occupation` | partition | 5 blocks, below |
+| `relationship` | full | `K₆` |
+| `race` | full | `K₅` |
+| `sex` | full | `K₂` |
+| `native.country` | partition | 5 regions, below |
 
 θ values lean wide rather than minimal: Blowfish range-query error scales as
 `log³θ`, so doubling θ costs about 2.3× error for up to 2× the protection
-width — not a 1:1 trade.
+width — not a 1:1 trade. The three binned axes take θ = 2 because their domains
+are short: θ = 2 on 9 bins already spans half the axis.
 
-**`workclass` blocks.** The domain is ordered so blocks are contiguous index
-ranges, which is what lets `policy.blocks_graph` take `(lo, hi)` pairs:
+**Blocks are contiguous index ranges**, which is what lets `policy.blocks_graph`
+take `(lo, hi)` pairs. The value orderings in `data.py` exist to make them so.
+
+**`workclass`, 4 blocks:**
 
 | block | indices | values | records |
 |---|---|---|---|
@@ -140,7 +203,33 @@ ranges, which is what lets `policy.blocks_graph` take `(lo, hi)` pairs:
 | Self-employed | `[4,6)` | Self-emp-not-inc (2,541), Self-emp-inc (1,116) | 3,657 |
 | NotClearlyEmployed | `[6,9)` | Without-pay (14), Never-worked (7), ? (1,836) | 1,857 |
 
-`"?"` is merged into NotClearlyEmployed on the evidence in Section 3.
+**`occupation`, 5 blocks** — by sector, so what is published is the sector:
+
+| block | indices | values | records |
+|---|---|---|---|
+| Professional | `[0,3)` | Prof-specialty, Exec-managerial, Tech-support | 9,134 |
+| AdminSales | `[3,5)` | Adm-clerical, Sales | 7,420 |
+| BlueCollar | `[5,10)` | Craft-repair, Machine-op-inspct, Transport-moving, Handlers-cleaners, Farming-fishing | 10,062 |
+| Service | `[10,13)` | Other-service, Priv-house-serv, Protective-serv | 4,093 |
+| Unclear | `[13,15)` | ? (1,843), Armed-Forces (9) | 1,852 |
+
+**`native.country`, 5 regions** — you may learn the region, not the country:
+
+| block | indices | values | records |
+|---|---|---|---|
+| NorthAmerica | `[0,2)` | United-States, Canada | 29,291 |
+| LatinAmerica | `[2,16)` | Mexico, Puerto-Rico, El-Salvador, Cuba, Jamaica, Dominican-Republic, Guatemala, Columbia, Haiti, Nicaragua, Peru, Ecuador, Trinadad&Tobago, Honduras | 1,401 |
+| Europe | `[16,28)` | Germany, England, Italy, Poland, Portugal, Greece, France, Ireland, Yugoslavia, Hungary, Scotland, Holand-Netherlands | 521 |
+| Asia | `[28,39)` | Philippines, India, China, Vietnam, Japan, Taiwan, Iran, Hong, Cambodia, Laos, Thailand | 671 |
+| Unclear | `[39,42)` | ? (583), South (80), Outlying-US (14) | 677 |
+
+**Singleton blocks are avoided where the data allows.** A block of one has no
+edges, so its member is distinguishable from everything and fully exposed. `"?"`
+is merged into an *Unclear* block in all three partitions for that reason, and
+`Armed-Forces` (9 records) and `South` (80, ambiguous — conventionally South
+Korea) go there rather than standing alone. `workclass`'s `Private` block is a
+genuine singleton at 22,696 records; §12 records the Δ₂ = 1.0000 that follows,
+and §10 explains why.
 
 ## 5. The mechanism: P_G
 
@@ -379,11 +468,11 @@ variance ratio explicitly.
 | **four arms** | a 2x2: {bounded, unbounded} DP x {stock, policy}. Identical preprocessing, workload, hyperparameters and seeds throughout. *Varying one factor at a time is what separates the release from the privacy definition.* |
 | **sweep rho** | five zCDP budget points, geometric ×4. *The gain is largest where noise dominates, so one mid-range rho can badly under- or over-sell it.* |
 | **5 seeds** | per arm per budget. Both arms run the same seeds, so **every comparison is paired**. *Run-to-run variance in AIM is high enough that single-run numbers carry little information.* |
-| **workload** | all 3-way marginals — 10 over 5 attributes, uniform weights. Matches AIM's own evaluation. |
-| **candidates** | all 2-way marginals — 10 of them. |
+| **workload** | all 3-way marginals — **364** over 14 attributes, uniform weights. Matches AIM's own evaluation. |
+| **candidates** | all 2-way marginals — **91** of them. Ten rounds reach at most 11% of the set; see §11. |
 | **scored on** | the fitted model, not sampled records. See Section 11. |
 
-4 arms × 5 budgets × 5 seeds = **100 runs**, about 20 minutes.
+4 arms × 5 budgets × 5 seeds = **100 runs**, about 3.5 hours.
 
 #### 8.1 Budget points
 
@@ -405,7 +494,7 @@ Identical across both arms.
 | estimator | Private-PGM, mirror descent (`mbi.estimation.mirror_descent`) |
 | fit iterations | 1,000 per round, 5,000 for the final fit — see §12 |
 | step size | chosen by mbi's Armijo line search, not tuned here |
-| warm start | all five 1-way marginals plus `n`; each round re-fits from the previous round's potentials |
+| warm start | all fourteen 1-way marginals plus `n`; each round re-fits from the previous round's potentials |
 | budget split | Section 6.4 |
 | seeds | 0–4 |
 
@@ -418,7 +507,7 @@ cannot detect what a threshold policy changes either way.
 
 | metric | definition | source |
 |---|---|---|
-| **Workload error** | mean over all ten 3-way marginals of `‖x_S − x̂_S‖₁ / n` | **AIM** (McKenna et al., VLDB 2022) — its native metric, same 3-way workload |
+| **Workload error** | mean over all 364 3-way marginals of `‖x_S − x̂_S‖₁ / n` | **AIM** (McKenna et al., VLDB 2022) — its native metric, same 3-way workload |
 | **Range error, by width** | `D = cumsum(x̂_a − x_a)`; error of `[lo,hi)` is `|D[hi] − D[lo]|`; averaged within width bands, over every interval on each ordinal attribute | **Blowfish Design paper** (Haney, Machanavajjhala, Ding, 2015) — range queries under threshold policies are its motivating workload |
 
 Neither is invented for this project. AIM supplies the cell-level metric and
@@ -487,10 +576,19 @@ why a width threshold should exist at all.
 
 #### 9.3 Diagnostic
 
-Per-run count of distinct marginals SELECT chose. Not a utility metric — it
-exists because the generalised penalty is larger for threshold marginals, so
-the two arms may not be exploring the same candidates, which would confound the
-workload-error comparison.
+Per-run count of distinct marginals SELECT chose, and the marginals themselves.
+Not a utility metric — it exists because the generalised penalty is larger for
+threshold marginals, so the two arms may not be exploring the same candidates,
+which would confound the workload-error comparison.
+
+**The count saturated when the schema widened.** With 91 candidates and 10
+rounds SELECT cannot repeat, so every arm at every budget reads exactly 10 and
+the column carries no information — where at five attributes it ran 2 to 8 and
+caught a real convergence failure (§12). What replaced it as the useful reading
+is the recorded `picked` list itself: which marginals are chosen, and whether
+they touch an ordinal axis. On the fourteen-attribute sweep only 24 of the 91
+candidates are ever chosen, and 63% of picks are purely categorical against a
+31% share of the candidate set — see `experiment-results.md` §6.
 
 ## 10. Disclosure
 
@@ -513,28 +611,41 @@ not an infinite one. Block totals cost budget like any other measurement.
 | marginal | components without `⊥` | components with `⊥` |
 |---|---|---|
 | `workclass` | 4 | **1** |
-| `workclass × income` | 4 | **1** |
+| `occupation × native.country` | 25 | **1** |
 | `age` | 1 | **1** |
 
 **Bounded — it does happen.** `n` is public, so a record cannot appear or
 vanish and the ground edges are not neighbour moves; `policy.Graph` excludes
 them from `Δ₂` for exactly that reason. The neighbour relation is then the
-policy edges alone, and those leave `workclass` in **4 components** with no
-path between them. Block membership is disclosed exactly. Five of the fifteen
-measured marginals are affected — every one that includes `workclass`:
+policy edges alone, and those leave every partition axis split with no path
+between the blocks. Block membership is disclosed exactly.
 
-| marginal | components under bounded DP |
-|---|---|
-| `workclass` | 4 |
-| `age × workclass` | 4 |
-| `hours.per.week × workclass` | 4 |
-| `education.num × workclass` | 4 |
-| `workclass × income` | 4 |
+**Three attributes carry a partition — `workclass` (4 blocks), `occupation`
+(5) and `native.country` (5) — and 39 of the 105 measured marginals are
+affected**, against 5 of 15 in the five-attribute experiment. What is disclosed
+is: employer sector, occupation sector, and region of birth.
 
-All ten remaining marginals are connected, so only the `workclass` partition
-carries this cost. It is a property of pairing a partition policy with bounded
-DP, not of the implementation, and it cannot be mitigated by spending more
-budget.
+| marginal shape | count | components under bounded DP |
+|---|---|---|
+| partition axis alone | 3 | 4, 5, 5 |
+| partition × non-partition | 33 | 4 or 5 |
+| `workclass × occupation` | 1 | **20** |
+| `workclass × native.country` | 1 | **20** |
+| `occupation × native.country` | 1 | **25** |
+
+**Two partitions in one marginal multiply.** The Cartesian product of two
+partition graphs has one component per pair of blocks, so a marginal over two
+partitioned attributes discloses the *joint* block membership — which sector
+*and* which region — exactly and for free. This is the sharpest form of the
+disclosure and it is new at this width; the five-attribute experiment had only
+one partitioned attribute and so could not exhibit it.
+
+The remaining 66 marginals are connected. This is a property of pairing a
+partition policy with bounded DP, not of the implementation, and it cannot be
+mitigated by spending more budget. **If that disclosure is unacceptable, the
+fix is at the policy layer, not the mechanism**: use a complete graph instead of
+a partition (§4.1 already does this for the five protected attributes), or run
+the unbounded relation, where `⊥` reconnects everything.
 
 **Residual risk.** The policy still declines to protect *coarse* location on
 threshold attributes — that is what it is for. An adversary learns age to
@@ -557,7 +668,7 @@ compresses such differences by roughly 3×.
 **The workload never reaches the mechanism.** `metrics.THREE_WAY` appears only
 in `evaluation/`; nothing in `mechanism/` imports it. AIM's score is
 `q_r = w_r(…)`, where `w_r` weights a candidate by its workload relevance —
-here every `w_r` is 1, and the candidate set is hardcoded to all ten 2-way
+here every `w_r` is 1, and the candidate set is all 91 2-way
 marginals. So SELECT measures whatever the model currently explains worst, with
 no channel through which "these are the queries I care about" could reach it.
 
@@ -569,14 +680,23 @@ range-query benefit even in principle. Fixing it properly requires workloads of
 general linear queries — an open problem in the AIM paper. Section 9.3's
 diagnostic records per-run marginal counts so the effect can be checked.
 
-**The transform is applied where it cannot help.** `use_policy` builds a graph
-for *every* measured marginal, including `workclass`, `income` and
-`workclass × income` — none of which is ordinal, so no range query is ever
-asked of them. Those three cost 1.52× in cell accuracy for no possible return.
+**The transform is applied where it cannot help, and widening the schema made
+this much worse.** `use_policy` builds a graph for *every* measured marginal,
+including ones with no ordinal axis at all — `race × sex`, `occupation ×
+native.country`, `income` — where no range query is ever asked and the extra
+released numbers buy nothing. Six of the fourteen attributes are ordinal, so
+**36 of the 105 measured marginals (8 one-way + 28 two-way) are purely
+categorical**, against 3 of 15 in the five-attribute experiment. Those three
+cost 1.52× in cell accuracy there for no possible return; the same argument now
+applies to a third of the candidate set.
+
 `pgm.fit` already mixes transformed and untransformed measurements (a missing
 `graphs[S]` leaves the query as the identity), so restricting the transform to
-marginals touching an ordinal attribute needs only a change in `aim.run`. Not
-done here.
+marginals touching an ordinal attribute needs only a change in `aim.run` — one
+line, `graphs = {S: … for S in … if set(S) & ORDINAL}`. It is the single
+highest-value change left, and it is **not done here**: the arms are meant to
+differ in exactly one thing, and "policy everywhere" is the clean statement of
+that. It should be the next experiment, not a silent edit to this one.
 
 **Width strata are absolute, not θ-normalised.** The bands are the same for all
 three ordinal attributes, but θ is 7, 8 and 2, so the predicted crossover falls
@@ -592,14 +712,34 @@ both source papers. Per-marginal strategies are used.
 **Not measured.** Downstream utility (TSTR) and the attack / inference gap of
 Section 10 were not run.
 
-**Scale.** The five-attribute set is no longer a memory limit anywhere in the
-mechanism. Private-PGM carries potentials on the measured cliques rather than
+**Scale is no longer a memory question, but the round budget is a real
+constraint.** Private-PGM carries potentials on the measured cliques rather than
 the joint; nothing forms the joint at all; and §5.2's structured `L⁻¹` removed
 the last cells × cells object. What remains is `O(E)`, the edge list and the
-released vector — one number per edge — which is 36M for all five attributes
-at once. The reduced attribute set is now a *scope* decision (the policy in §4
-is written per attribute, and the reported experiment is the 2×2), not a
-memory one.
+released vector — one number per edge — 419,243 across the 105 graphs the
+sweep builds. That is why all fourteen attributes now run.
+
+What did not scale with it is the number of rounds. There are **91 candidate
+2-way marginals and 10 rounds**, so SELECT measures at most 11% of the candidate
+set, against 100% in the five-attribute experiment. Budget is not annealed here
+(§2), so raising `rounds` divides the same `rho` more ways rather than buying
+coverage — the fix is AIM's adaptive pacing, which this implementation does not
+have. Absolute errors should therefore be read as a floor on what AIM proper
+would achieve at this width; the 2×2 comparison, which holds rounds fixed across
+all four arms, is unaffected.
+
+A second limit sits behind that one. Private-PGM's cost is the junction tree
+over the measured cliques, and a dense enough set triangulates into something
+far larger than its parts: at 10 measured 2-way cliques the tree is 0.5 MB, at
+20 the median is 2.2 MB, at 28 it is 26 MB. Real AIM guards this with a
+`max_model_size` filter over candidates, which is not implemented here.
+
+**Fitting is compile-bound, not compute-bound.** At 14 attributes each
+projection is an XLA program that is never reused, because the clique set
+changes every round. `pgm.py` fixes this with a persistent compilation cache and
+eager projections — 1,758 s → 99 s per run, with no change to any number. It is
+recorded here because it is the reason the sweep is hours rather than a day, and
+because it is the kind of thing that would otherwise look like a result.
 
 ## 12. Appendix: reference values
 
@@ -609,36 +749,63 @@ Unit tests and regression checks. All values reproduce exactly.
 
 ```
 n                = 32561
-joint shape      = (73, 94, 16, 9, 2) = 1,976,256 cells
+domain           = (73, 94, 16, 9, 2, 20, 9, 10, 7, 15, 6, 5, 2, 42)
+                 = 9.413e14 cells                  # never formed
 income           = [24720, 7841]                    # <=50K, >50K
 workclass        = [960, 1298, 2093, 22696, 2541, 1116, 14, 7, 1836]
+every attribute  : observed distinct values == declared domain size
 age              : 73 distinct, 17..90 (89 absent), quartiles 28 / 37 / 48
 hours.per.week   : 94 distinct,  1..99 ({69,71,79,83,93} absent), quartiles 40 / 40 / 45
 education.num    : 16 distinct,  1..16, quartiles 9 / 10 / 12
+capital.gain     : bin 0 holds 29,849 of 32,561 (91.7%); bins 1-8 hold 294..608
+capital.loss     : bin 0 holds 31,042 of 32,561 (95.3%); bins 1-9 hold 137..221
+fnlwgt           : 20 bins, 1,625..1,631 records each
 ```
 
 #### Policy graphs — `policy.py` self-test
 
-```
-                    k    edges   Delta2   penalty
-age                73      556   0.4604     274.7
-hours.per.week     94      810   0.4376     377.9
-education.num      16       45   0.6802      34.3
-workclass           9       16   1.0000      14.2
-income              2        3   0.8165       2.8
+The five original attributes reproduce their five-attribute values exactly;
+widening the attribute set cannot move them, because a 1-way graph depends only
+on that attribute's own policy.
 
-# 2-way candidates
-(0,1) age x hours       6862 cells  104532 edges  Delta2 0.3444
-(0,2) age x edu         1168        11013        0.4367
-(0,3) age x workclass    657         5515        0.4759
-(0,4) age x income       146         1185        0.4759
-(1,2) hours x edu       1504        15686        0.4191
-(1,3) hours x workclass  846         7948        0.4541
-(1,4) hours x income     188         1714        0.4541
-(2,3) edu x workclass    144          517        0.6802
-(2,4) edu x income        32          106        0.6591
-(3,4) workclass x income  18           41        0.8165
 ```
+                    k    edges   D2 unb   D2 bnd   penalty
+age                73      556   0.4604   0.4872     274.7
+hours.per.week     94      810   0.4376   0.4604     377.9
+education.num      16       45   0.6802   0.7862      34.3
+workclass           9       16   1.0000   1.0000      14.2
+income              2        3   0.8165   1.0000       2.8
+fnlwgt             20       57   0.6802   0.7862      43.2
+capital.gain        9       24   0.6802   0.7862      18.6
+capital.loss       10       27   0.6802   0.7862      20.9
+marital.status      7       28   0.5000   0.5345      18.5
+occupation         15       33   0.8165   1.0000      27.2
+relationship        6       21   0.5345   0.5774      14.7
+race                5       15   0.5774   0.6325      11.2
+sex                 2        3   0.8165   1.0000       2.8
+native.country     42      258   0.8165   1.0000     138.5
+
+# 2-way candidates: 91 of them.  Largest and smallest by cell count.
+(0,1)   age x hours.per.week          6862 cells  104532 edges  D2 0.3444 / 0.3557
+(1,13)  hours x native.country        3948         54324           0.4541 / 0.4893
+(0,13)  age x native.country          3066         39120           0.4759 / 0.5157
+(1,5)   hours x fnlwgt                1880         19678           0.4191 / 0.4436
+(1,2)   hours x education.num         1504         15686           0.4191 / 0.4436
+(0,2)   age x education.num           1168         11013           0.4367 / 0.4642
+...
+(11,12) race x sex                      10            35           0.5774 / 0.6547
+(4,12)  income x sex                     4             8           0.7303 / 0.8660
+```
+
+**Every partition graph reaches Δ₂ = 1 under bounded DP**, and `workclass`
+reaches it under both. This is the tree rule (below) applied per block. Δ₂ is a
+max over edges, so the *weakest* block sets it: bounded DP grounds one vertex
+per connected component, so a block of two values is a `K₂` plus one ground
+edge — a tree — and gives exactly 1. `occupation` and `native.country` each
+have a two-value block; `workclass` has a one-value block (`Private`), which is
+a bridge to `⊥` under unbounded DP as well. **A partition buys a sensitivity
+reduction only as far as its smallest block allows**, which is a design
+constraint on the blocks, not a property of the transform.
 
 #### Invariants
 
@@ -660,20 +827,20 @@ Mirror descent is run to convergence rather than stopped early, so the
 comparison is not confounded by optimisation error. **1,000 iterations per
 round**; 3,000 changes nothing.
 
-| iters | arm | age-1way | (0,2,4) | distinct |
-|---|---|---|---|---|
-| 300 | bounded-stock | 0.0221 | 0.2804 | 6 |
-| 300 | **bounded-policy** | 0.0304 | **0.4521** | **1** |
-| 300 | unbounded-stock | 0.0146 | 0.1645 | 8 |
-| 300 | unbounded-policy | 0.0276 | 0.2834 | 5 |
-| **1000** | bounded-stock | 0.0228 | 0.2809 | 6 |
-| **1000** | **bounded-policy** | **0.0268** | **0.2866** | **5** |
-| **1000** | unbounded-stock | 0.0161 | 0.1883 | 8 |
-| **1000** | unbounded-policy | 0.0284 | 0.2848 | 5 |
-| 3000 | bounded-stock | 0.0228 | 0.2809 | 6 |
-| 3000 | bounded-policy | 0.0272 | 0.2872 | 5 |
-| 3000 | unbounded-stock | 0.0161 | 0.1919 | 8 |
-| 3000 | unbounded-policy | 0.0285 | 0.2849 | 5 |
+| iters | arm | age-1way | (0,2,4) | workload | distinct |
+|---|---|---|---|---|---|
+| 300 | bounded-stock | 0.0324 | 0.3268 | 0.1887 | 10 |
+| 300 | **bounded-policy** | 0.0425 | **0.4564** | **0.2977** | **5** |
+| 300 | unbounded-stock | 0.0233 | 0.3240 | 0.1853 | 10 |
+| 300 | unbounded-policy | 0.0400 | 0.3180 | 0.1900 | 10 |
+| **1000** | bounded-stock | 0.0381 | 0.3279 | 0.1895 | 10 |
+| **1000** | **bounded-policy** | **0.0331** | **0.3276** | **0.1888** | **10** |
+| **1000** | unbounded-stock | 0.0245 | 0.3245 | 0.1856 | 10 |
+| **1000** | unbounded-policy | 0.0423 | 0.3192 | 0.1924 | 10 |
+| 3000 | bounded-stock | 0.0382 | 0.3280 | 0.1895 | 10 |
+| 3000 | bounded-policy | 0.0352 | 0.3289 | 0.1904 | 10 |
+| 3000 | unbounded-stock | 0.0246 | 0.3245 | 0.1856 | 10 |
+| 3000 | unbounded-policy | 0.0424 | 0.3192 | 0.1927 | 10 |
 
 **`bounded-policy` is the arm that sets the iteration count, and the reason is
 structural.** Under unbounded DP every cell carries its own bottom edge, so
@@ -684,20 +851,27 @@ cells through a single edge; `L` is then near-singular, `Z = L⁻¹` is
 ill-conditioned, and first-order mirror descent needs far more steps to fit
 that measurement.
 
-The failure is not quiet. At 300 iterations the model never fits
-`hours.per.week × income`, so SELECT re-picks it in **all 10 rounds of all 5
-seeds** and measures nothing else — `distinct = 1`, and the 3-way error is 58%
-worse than at convergence. §9.3's diagnostic is what surfaces this, which is
-the reason it is recorded.
+The failure is not quiet, but at fourteen attributes it is quieter than it was.
+With 91 candidates SELECT has plenty of alternatives, so `distinct` falls only
+from 10 to 5 rather than collapsing to 1 as it did on five attributes — the
+column that caught this last time is now nearly saturated (§9.3). What still
+shows it is the error: at 300 iterations `bounded-policy` reads **0.2977** on
+the workload against 0.1888 at 1,000, **58% worse**, while the other three arms
+move by less than 3%. The arm that needs the iterations is the same one for the
+same reason, and it is the only arm whose diagnosis requires looking past
+`distinct`.
 
 #### Regression check
 
-`rho = 0.04`, seed 0, stock arm:
+`rho = 0.04`, seed 0, `unbounded-stock`:
 
 ```
-aim.py smoke test        age-1way L1 = 0.0309   (0,2,4) L1 = 0.2892   distinct = 5
-metrics.workload_error   0.3252        # mean over all ten 3-way marginals
+aim.py smoke test        age-1way L1 = 0.0529   (0,2,4) L1 = 0.3302   distinct = 10
+metrics.workload_error   0.1961        # mean over all 364 3-way marginals
 ```
+
+`distinct = 10` is not a sign of health here: with 91 candidates and 10 rounds
+SELECT cannot repeat, so every arm reads 10. See §11.
 
 ---
 

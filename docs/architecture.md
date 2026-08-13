@@ -98,14 +98,14 @@ the same call the mechanism uses.
 
 | side | module | lines | responsibility |
 |---|---|---|---|
-| mechanism | `data.py` | 60 | Load Adult into integer-encoded records |
-| mechanism | `policy.py` | 482 | Blowfish policy graphs, the structured `L^-1`, sensitivity |
-| mechanism | `pgm.py` | 204 | Private-PGM adapter: clique names, the `P_G` query, the fit |
+| mechanism | `data.py` | 185 | Load Adult into integer-encoded records over all 14 attributes |
+| mechanism | `policy.py` | 516 | Blowfish policy graphs, the structured `L^-1`, sensitivity |
+| mechanism | `pgm.py` | 238 | Private-PGM adapter: clique names, the `P_G` query, the fit |
 | mechanism | `aim.py` | 200 | The AIM loop: warm start, then SELECT / MEASURE / refit |
-| evaluation | `metrics.py` | 69 | Two metrics: 3-way workload error, and range error by interval width |
-| evaluation | `analyze.py` | 122 | Turn `sweep.json` into tables, the 2x2 side by side |
-| evaluation | `figures.py` | 304 | Turn `sweep.json` into the report's SVGs |
-| harness | `run.py` | 79 | Sweep over budgets, arms and seeds; writes `sweep.json` |
+| evaluation | `metrics.py` | 97 | Two metrics: 3-way workload error, and range error by interval width |
+| evaluation | `analyze.py` | 124 | Turn `sweep.json` into tables, the 2x2 side by side |
+| evaluation | `figures.py` | 317 | Turn `sweep.json` into the report's SVGs |
+| harness | `run.py` | 110 | Sweep over budgets, arms and seeds; writes `sweep.json` |
 
 ---
 
@@ -116,13 +116,16 @@ domain** — one count per possible record, not one row per actual record:
 
 ```
 age(73) x hours(94) x education.num(16) x workclass(9) x income(2)
-  = 1,976,256 cells
+  x fnlwgt(20) x capital.gain(9) x capital.loss(10) x marital.status(7)
+  x occupation(15) x relationship(6) x race(5) x sex(2) x native.country(42)
+  = 9.413e14 cells
 ```
 
 That is what makes every counting query a **dot product**, marginals linear,
 and the estimation problem convex. It is also a product of the domain, so it
-grows multiplicatively in the attribute count — 14 attributes of Adult would be
-9.2e16 cells, or 683 million GB.
+grows multiplicatively in the attribute count: the five attributes this project
+started with came to 1,976,256 cells, and all fourteen come to 9.41e14 — 7.5
+million GB at 8 bytes a cell.
 
 **Nothing in this codebase ever forms it.** Every quantity anyone asks for is a
 *marginal*, and both sides can produce one without the joint:
@@ -149,10 +152,10 @@ end of this file.
 
 ```mermaid
 flowchart TD
-    A["zero potentials<br/>= the uniform joint"] --> B["warm start:<br/>5 one-way marginals<br/>(+ record count n if unbounded)<br/>10% of budget"]
+    A["zero potentials<br/>= the uniform joint"] --> B["warm start:<br/>14 one-way marginals<br/>(+ record count n if unbounded)<br/>10% of budget"]
     B --> C["pgm.fit, 1,000 iterations"]
     C --> D{"rounds left?"}
-    D -->|yes| E["SELECT<br/>exponential mechanism over<br/>10 candidate 2-way marginals"]
+    D -->|yes| E["SELECT<br/>exponential mechanism over<br/>91 candidate 2-way marginals"]
     E --> F["MEASURE<br/>Gaussian noise"]
     F --> G["pgm.fit, 1,000 iterations<br/>warm-started from the<br/>previous potentials"]
     G --> D
@@ -166,15 +169,15 @@ Tracked in zCDP throughout, because it composes by addition.
 
 | step | share | mechanism | cost |
 |---|---|---|---|
-| warm start | 10%, split **6** ways unbounded / **5** bounded | Gaussian, `sigma_warm` | `rho = 1/(2 sigma^2)` each |
+| warm start | 10%, split **15** ways unbounded / **14** bounded | Gaussian, `sigma_warm` | `rho = 1/(2 sigma^2)` each |
 | SELECT, per round | 45% / rounds | exponential, `eps` | `rho = eps^2/8` |
 | MEASURE, per round | 45% / rounds | Gaussian, `sigma_meas` | `rho = 1/(2 sigma^2)` |
 
-The warm start covers the 5 one-way marginals, **and the record count `n` under
+The warm start covers the 14 one-way marginals, **and the record count `n` under
 unbounded DP** — there `n` is exactly what differs between neighbours, so it is
 not public and has to be measured (sensitivity 1, since no other edge changes
 the total), and `pgm.fit` receives the noisy `n_hat` rather than `true.sum()`.
-Under bounded DP `n` is public, the warm start splits 5 ways instead of 6, and
+Under bounded DP `n` is public, the warm start splits 14 ways instead of 15, and
 the true total is used.
 
 Only these three touch the data. `pgm.fit` and everything downstream are
@@ -222,7 +225,7 @@ along a graph edge, which moves two cells.
 
 **The workload does not appear here.** AIM's score is `w_r × (…)`, weighting a
 candidate by its workload relevance; every `w_r` is 1 in this implementation and
-`CANDIDATES` is hardcoded to all ten 2-way marginals. `metrics.THREE_WAY` — the
+`CANDIDATES` is all 91 2-way marginals. `metrics.THREE_WAY` — the
 workload — lives in `evaluation/` and is never imported by `mechanism/`. So
 SELECT measures whatever the model currently explains worst, with no channel by
 which the queries you care about could influence it. See spec §11.
@@ -450,7 +453,7 @@ Expect `total 32561.0` and the income split above.
 Prints the sensitivity table, the 2-way candidates, a round-trip check, and two
 things that guard the structured `L^-1`: `Kron` against a materialised dense
 inverse for every marginal and both relations (agreeing to ~1e-13), and three
-marginals up to all five attributes at once, which no dense inverse could have
+marginals up to five attributes at once, which no dense inverse could have
 held. Building the graphs is now the fast part; the dense references in the
 test are what takes the time.
 
@@ -528,26 +531,51 @@ the path.
 
 **Nothing left scales with the domain.** Inference grows with the measured
 cliques; `data.load` and the scoring work marginal by marginal; and the policy
-transform holds `L^-1` in the Kronecker eigenbasis rather than densely. The
-**stock** arm runs on the full schema as it stands — 14 attributes of Adult,
-whose joint would be 9.2e16 cells, fit in **3.5 GB and 85 s** at `rho = 0.16`,
-10 rounds — and the **policy** arm now builds marginals that were flatly
-impossible:
+transform holds `L^-1` in the Kronecker eigenbasis rather than densely. All
+fourteen attributes are what the experiment now runs — the joint would be
+**9.41e14 cells** and is not formed at any point, in either arm.
+
+The 105 policy graphs the sweep needs (14 one-way + 91 two-way, in both
+neighbour relations) build in **3.5 s and 60 MB**, and their edge lists come to
+419,243 edges unbounded / 379,777 bounded. The transform also reaches marginals
+a dense inverse could never have held:
 
 | marginal | cells | edges | build | dense `Z` would have been |
 |---|---|---|---|---|
 | `age x hours` | 6,862 | 104,532 | 0.0s | 359 MB |
 | `age x hours x education.num` | 109,792 | 1,871,510 | 0.1s | 90 GB |
-| all five attributes | 1,976,256 | 36,212,396 | 2.8s | 29,099 GB |
+| the original five attributes | 1,976,256 | 36,212,396 | 2.8s | 29,099 GB |
 
 **What scales now is the edge list**, `O(E)` rather than `O(cells²)` — and it
 is not an implementation detail, since the released quantity is literally one
-number per edge. All five attributes at once is 36M edges, so the ceiling is
-real; it is just three orders of magnitude further out.
+number per edge.
 
-One caveat on raising `rounds` that far. Private-PGM's memory is the junction
-tree over the measured cliques, and a dense enough set of them triangulates
-into something much larger than the parts. On 14 attributes at 10 rounds this
-never bites; by 40 rounds a random selection exceeds 80 MB about 98% of the
-time. Real AIM guards this with a `max_model_size` filter over candidates,
-which this implementation does not have.
+### What the attribute count actually costs
+
+Not memory. **Compilation**, and the round budget.
+
+`pgm` is compile-bound at this width: the model is a few hundred KB of
+potentials, but SELECT projects 91 candidates a round and the scoring projects
+364, and the clique set changes every round, so each of those is an XLA program
+never seen before or again. Measured cold, one run was **703 s of which roughly
+500 s was compilation** — and the scoring another 1,055 s. Two settings in
+`pgm.py` fix it without touching a number: a persistent on-disk compilation
+cache (shapes recur even when whole programs do not) and running projections
+eagerly, so the work decomposes into primitives the cache can hit rather than
+fusing into one unreusable program. The fit keeps `jit`, because it runs one
+program a thousand times. Together: **1,758 s → 99 s** for a run and its
+scoring. The sweep is ~3.5 h.
+
+The round budget is the real constraint, and it is not one this code can
+optimise away. There are 91 candidate 2-way marginals and 10 rounds, so SELECT
+can measure at most 11% of them, and `rho` is divided among the rounds rather
+than annealed — raising `rounds` splits the same budget more ways. That is a
+property of the experiment to read off the `distinct` column, not a bug.
+
+One caveat if you do raise `rounds`. Private-PGM's memory is the junction tree
+over the measured cliques, and a dense enough set of them triangulates into
+something much larger than its parts: at 10 measured 2-way cliques the tree is
+0.5 MB and its widest clique holds 61,320 cells, but at 20 the median is 2.2 MB
+with a 4.4M-cell clique, and at 28 the median is 26 MB. Real AIM guards this
+with a `max_model_size` filter over candidates, which this implementation does
+not have.
