@@ -38,14 +38,9 @@ import numpy as np
 
 import pgm
 import policy
-from data import SIZES
 from pgm import marginal
 
 Cost = collections.namedtuple("Cost", "delta penalty")
-
-NDIM = len(SIZES)
-CANDIDATES = [(i, j) for i in range(NDIM) for j in range(i + 1, NDIM)]
-ONE_WAY = [(i,) for i in range(NDIM)]
 
 def sensitivity(bounded):
     """L2 sensitivity of releasing a raw marginal.
@@ -56,8 +51,8 @@ def sensitivity(bounded):
     return np.sqrt(2.0) if bounded else 1.0
 
 
-def cells(S):
-    return int(np.prod([SIZES[i] for i in S]))
+def cells(S, sch):
+    return sch.cells(S)
 
 
 def score_sensitivity(graphs, bounded):
@@ -70,14 +65,14 @@ def score_sensitivity(graphs, bounded):
     return 2.0 if (graphs or bounded) else 1.0
 
 
-def cost(S, G, bounded):
+def cost(S, G, sch, bounded):
     """Noise multiplier, and expected L1 reconstruction error at unit sigma.
 
     Stock AIM releases the marginal itself: one noisy cell per cell.  Under a
     policy it releases x_G instead, so the multiplier is the policy sensitivity
     and the error term is spec 6.2's generalised penalty.
     """
-    return (Cost(sensitivity(bounded), cells(S)) if G is None
+    return (Cost(sensitivity(bounded), cells(S, sch)) if G is None
             else Cost(G.delta, G.penalty))
 
 
@@ -98,7 +93,7 @@ def measure(x, sigma, rng, G=None, bounded=False):
     return xg + rng.normal(0, sigma * G.delta, size=xg.shape)
 
 
-def select(true, model, sigma, eps, rng, graphs=None, bounded=False):
+def select(true, model, sch, sigma, eps, rng, graphs=None, bounded=False):
     """Exponential mechanism over the candidate marginals.
 
     AIM's quality score, equation (1):
@@ -111,17 +106,19 @@ def select(true, model, sigma, eps, rng, graphs=None, bounded=False):
     it discounts marginals that are large enough for the noise to swamp the
     gain.  All workload weights w_r are 1 here.
     """
+    cands = sch.candidates()
     q = []
-    for S in CANDIDATES:
-        c = cost(S, graphs.get(S) if graphs else None, bounded)
-        q.append(np.abs(marginal(true, S) - marginal(model, S)).sum()
+    for S in cands:
+        c = cost(S, graphs.get(S) if graphs else None, sch, bounded)
+        q.append(np.abs(marginal(true, S, sch) - marginal(model, S, sch)).sum()
                  - np.sqrt(2.0 / np.pi) * sigma * c.delta * c.penalty)
     q = np.array(q)
     p = np.exp(eps * (q - q.max()) / (2 * score_sensitivity(graphs, bounded)))
-    return CANDIDATES[rng.choice(len(CANDIDATES), p=p / p.sum())]
+    return cands[rng.choice(len(cands), p=p / p.sum())]
 
 
-def run(true, rho, seed, rounds=10, iters=1000, use_policy=False, bounded=False):
+def run(true, sch, rho, seed, rounds=10, iters=1000, use_policy=False,
+        bounded=False):
     """One AIM run.
 
     `true` is an mbi Dataset.  Returns the fitted model -- not a joint: it is
@@ -134,13 +131,14 @@ def run(true, rho, seed, rounds=10, iters=1000, use_policy=False, bounded=False)
 
     # The graphs cost no budget: they depend only on the policy, never the
     # data.  Cached, so a sweep in one process pays the build cost once.
-    graphs = ({S: policy.graph(S, bounded) for S in ONE_WAY + CANDIDATES}
+    one_way, cands = sch.one_way(), sch.candidates()
+    graphs = ({S: policy.graph(S, sch, bounded) for S in one_way + cands}
               if use_policy else None)
 
     # budget: 10% warm start, 90% split across rounds, each round half to
     # SELECT and half to MEASURE.  Under unbounded DP the warm start also pays
     # for `n`, so it is split one extra way.
-    releases = len(ONE_WAY) if bounded else len(ONE_WAY) + 1
+    releases = len(one_way) if bounded else len(one_way) + 1
     rho_warm = 0.10 * rho / releases
     rho_round = 0.90 * rho / rounds
     sigma_warm = 1.0 / np.sqrt(2 * rho_warm)
@@ -153,33 +151,35 @@ def run(true, rho, seed, rounds=10, iters=1000, use_policy=False, bounded=False)
     n_hat = n if bounded else n + rng.normal(0, sigma_warm)
 
     meas, scales, repeats = {}, {}, {}
-    for S in ONE_WAY:
+    for S in one_way:
         G = graphs.get(S) if graphs else None
-        meas[S] = measure(marginal(true, S), sigma_warm, rng, G, bounded)
-        scales[S] = sigma_warm * cost(S, G, bounded).delta
+        meas[S] = measure(marginal(true, S, sch), sigma_warm, rng, G, bounded)
+        scales[S] = sigma_warm * cost(S, G, sch, bounded).delta
         repeats[S] = 1
 
     # Mirror descent starts from zero potentials, i.e. the uniform joint --
     # the same start the dense fit was handed explicitly.
-    model = pgm.fit(meas, scales, n_hat, iters, graphs)
+    model = pgm.fit(meas, scales, n_hat, iters, sch, graphs)
 
     picked = []
     for t in range(rounds):
-        S = select(true, model, sigma_meas, eps_select, rng, graphs, bounded)
+        S = select(true, model, sch, sigma_meas, eps_select, rng, graphs,
+                   bounded)
         picked.append(S)
         G = graphs.get(S) if graphs else None
-        y = measure(marginal(true, S), sigma_meas, rng, G, bounded)
+        y = measure(marginal(true, S, sch), sigma_meas, rng, G, bounded)
         if S in meas:
             # averaging k equal-variance measurements divides the noise by sqrt(k)
             meas[S] = (meas[S] * repeats[S] + y) / (repeats[S] + 1)
             repeats[S] += 1
         else:
             meas[S], repeats[S] = y, 1
-        scales[S] = sigma_meas * cost(S, G, bounded).delta / np.sqrt(repeats[S])
-        model = pgm.fit(meas, scales, n_hat, iters, graphs,
+        scales[S] = (sigma_meas * cost(S, G, sch, bounded).delta
+                     / np.sqrt(repeats[S]))
+        model = pgm.fit(meas, scales, n_hat, iters, sch, graphs,
                         potentials=model.potentials)
 
-    return pgm.fit(meas, scales, n_hat, iters * 5, graphs,
+    return pgm.fit(meas, scales, n_hat, iters * 5, sch, graphs,
                    potentials=model.potentials), picked
 
 
@@ -187,14 +187,18 @@ if __name__ == "__main__":
     import time
 
     from data import load
+    from datasets import adult
 
-    true = pgm.dataset(load())
+    recs, sch = load(adult)
+    true = pgm.dataset(recs, sch)
     n = pgm.total(true)
     for rho in (0.01, 0.04):
         for pol in (False, True):
             t = time.time()
-            m, p = run(true, rho, 0, use_policy=pol)
-            e1 = np.abs(marginal(true, (0,)) - marginal(m, (0,))).sum() / n
-            e3 = np.abs(marginal(true, (0, 2, 4)) - marginal(m, (0, 2, 4))).sum() / n
+            m, p = run(true, sch, rho, 0, use_policy=pol)
+            e1 = np.abs(marginal(true, (0,), sch)
+                        - marginal(m, (0,), sch)).sum() / n
+            e3 = np.abs(marginal(true, (0, 2, 4), sch)
+                        - marginal(m, (0, 2, 4), sch)).sum() / n
             print(f"rho={rho:<7} policy={str(pol):<6} {time.time()-t:5.1f}s  "
                   f"age-1way L1={e1:.4f}  3way L1={e3:.4f}  distinct={len(set(p))}")

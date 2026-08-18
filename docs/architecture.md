@@ -2,8 +2,13 @@
 
 A minimal AIM on the Adult census data, in four arms: a 2x2 over the privacy
 definition (bounded / unbounded DP) and what is released (the marginal, or
-weights on a Blowfish policy graph). Eight modules, `numpy` for everything
+weights on a Blowfish policy graph). Ten modules, `numpy` for everything
 except inference, which is [Private-PGM](https://github.com/ryan112358/mbi).
+
+**The attribute set and the policy are arguments, not globals.** A dataset is a
+spec in `mechanism/datasets/`; `data.load` turns it into records plus a
+`Schema`, and every mechanism function takes that schema. Adding a dataset means
+adding a file, not editing the mechanism.
 
 Two neighbour relations are supported: **unbounded** (a record is added or
 removed, as in AIM) and **bounded** (`n` is fixed and public, and a record
@@ -23,8 +28,10 @@ docs/
   figures/                 SVGs, written by figures.py
   papers/                  the source papers
 experiment/
-  mechanism/               the DP algorithm -- data.py, policy.py, pgm.py, aim.py
-  evaluation/              scoring -- metrics.py, analyze.py, figures.py
+  mechanism/               the DP algorithm -- schema.py, data.py, policy.py,
+                           pgm.py, aim.py, and datasets/ (one spec per dataset)
+  evaluation/              scoring -- metrics.py, analyze.py, figures.py,
+                           results.py
   run.py                   the harness, the only thing importing both
   results/                 sweep.json, written by run.py
 ```
@@ -41,8 +48,10 @@ checkable, and the mechanism runs with `evaluation/` off the path entirely:
 ```bash
 PYTHONPATH=experiment/mechanism .venv/bin/python -c "
 import aim, data, pgm
-true = pgm.dataset(data.load())
-est, picked = aim.run(true, 0.16, 0, use_policy=True)"
+from datasets import adult
+recs, sch = data.load(adult)
+true = pgm.dataset(recs, sch)
+est, picked = aim.run(true, sch, 0.16, 0, use_policy=True)"
 ```
 
 Everything runs from the **project root**, with
@@ -69,6 +78,8 @@ graph TD
         pgm["pgm.py<br/>Private-PGM adapter"]
         policy["policy.py<br/>Blowfish policy graphs"]
         data["data.py<br/>CSV -> integer records"]
+        schema["schema.py<br/>Schema, Attribute, graph kinds"]
+        datasets["datasets/<br/>one spec per dataset"]
     end
 
     subgraph evaluation["evaluation/ -- post-processing, sees ground truth"]
@@ -81,30 +92,36 @@ graph TD
     run --> metrics
     aim --> pgm
     aim --> policy
-    aim --> data
-    pgm --> data
-    policy --> data
-    metrics --> data
+    pgm --> schema
+    policy --> schema
+    data --> schema
+    datasets --> data
+    run --> datasets
+    metrics --> pgm
 ```
 
 Every arrow crossing the boundary points **into** `mechanism/`, never out.
 
-`data.py` has no internal dependencies and no `mbi` — it stops at the integer
-encoding. Everything mbi-shaped lives in `pgm.py`: the domain, the clique
-naming, the marginal accessor and the estimator. That is why
+`schema.py` sits at the bottom with no dependencies at all — not `mbi`, not
+`jax`, not even a CSV reader. `data.py` adds the encoders and stops at the
+integer encoding. Everything mbi-shaped lives in `pgm.py`: the domain, the
+clique naming, the marginal accessor and the estimator. That is why
 `evaluation/metrics.py` reaches into `mechanism/` — scoring has to speak the
 same coordinates the mechanism produced, and it gets them from `pgm.marginal`,
 the same call the mechanism uses.
 
 | side | module | lines | responsibility |
 |---|---|---|---|
-| mechanism | `data.py` | 185 | Load Adult into integer-encoded records over all 14 attributes |
+| mechanism | `schema.py` | 205 | `Schema`, `Attribute`, the three graph kinds. No `mbi`, `jax` or CSV |
+| mechanism | `data.py` | 190 | CSV -> integer records + a `Schema`. Encoders only; knows no dataset |
+| mechanism | `datasets/` | 2 files | One module per dataset: a CSV path and a column list |
 | mechanism | `policy.py` | 516 | Blowfish policy graphs, the structured `L^-1`, sensitivity |
 | mechanism | `pgm.py` | 238 | Private-PGM adapter: clique names, the `P_G` query, the fit |
 | mechanism | `aim.py` | 200 | The AIM loop: warm start, then SELECT / MEASURE / refit |
 | evaluation | `metrics.py` | 97 | Two metrics: 3-way workload error, and range error by interval width |
 | evaluation | `analyze.py` | 124 | Turn `sweep.json` into tables, the 2x2 side by side |
-| evaluation | `figures.py` | 317 | Turn `sweep.json` into the report's SVGs |
+| evaluation | `figures.py` | 320 | Turn `sweep.json` into the report's SVGs |
+| evaluation | `results.py` | 41 | Read a sweep file and its schema block. JSON only |
 | harness | `run.py` | 110 | Sweep over budgets, arms and seeds; writes `sweep.json` |
 
 ---
@@ -136,7 +153,7 @@ million GB at 8 bytes a cell.
 | `aim.select` | `M_r(model)` | variable elimination over the junction tree |
 | `metrics` | 3-way and 1-way marginals of both | the same two calls |
 
-`pgm.marginal(p, S)` is the single accessor, and `p` is either the true
+`pgm.marginal(p, S, sch)` is the single accessor, and `p` is either the true
 `mbi.Dataset` or the fitted model — mbi gives both the same `project`
 interface. So `select`'s two terms are literally the same call against
 different arguments, and `aim.run` returns the **model**, not a joint.

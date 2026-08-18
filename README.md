@@ -84,9 +84,15 @@ it. Everything else is `numpy`.
 export PYTHONPATH=experiment/mechanism:experiment/evaluation
 
 python experiment/run.py                    # the sweep -- 100 runs, ~2.8 h
+python experiment/run.py --dataset adult5   # a different schema, same code
 python experiment/evaluation/analyze.py     # tables
 python experiment/evaluation/figures.py     # figures -> docs/figures/
 ```
+
+The attribute set and the policy are **arguments**. A dataset is a spec in
+`experiment/mechanism/datasets/` — a CSV path and a column list declaring each
+attribute's encoding and its Blowfish graph — and no mechanism code changes to
+add one.
 
 The sweep writes a JAX compilation cache to `.jaxcache/` (gitignored; it grows
 to a few hundred MB). It is worth roughly 5× on a cold machine and is why the
@@ -112,7 +118,9 @@ python experiment/mechanism/aim.py       # end-to-end smoke test
 dataset/adult.csv          32,561 records
 experiment/
   mechanism/               the DP algorithm -- sees real data, spends budget
-    data.py                load Adult into integer-encoded records, 14 attributes
+    schema.py              Schema, Attribute, and the three Blowfish graph kinds
+    data.py                CSV -> integer records + a Schema.  Encoders only
+    datasets/              one spec per dataset (adult.py, adult5.py)
     policy.py              Blowfish policy graphs: build, transform, sensitivity
     pgm.py                 Private-PGM adapter: cliques, the P_G query, the fit
     aim.py                 the SELECT / MEASURE / refit loop
@@ -120,6 +128,7 @@ experiment/
     metrics.py             workload error, range error by width
     analyze.py             sweep.json -> tables
     figures.py             sweep.json -> SVGs
+    results.py             read a sweep file and its schema block
   run.py                   the harness, the only module importing both sides
 ```
 

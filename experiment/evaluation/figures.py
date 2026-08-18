@@ -9,20 +9,18 @@ off the legend directly.
 
     python experiment/evaluation/figures.py     # from the project root
 """
-import json
+import sys
 
 import numpy as np
 
-RES = json.load(open("experiment/results/sweep.json"))
+import results
+
+PATH = sys.argv[1] if len(sys.argv) > 1 else "experiment/results/sweep.json"
+RES, ORD = results.load(PATH)          # ORD: ordinal axis -> (name, theta)
 OUT = "docs/figures/"
 
 RHOS = sorted({r["rho"] for r in RES})
 BANDS = ["1-2", "3-5", "6-10", "11-20", ">20"]
-
-# The six threshold-policy axes, keyed by the axis index the sweep recorded.
-# Categorical axes are absent: an interval on them would mean nothing.
-ORD = {"0": ("age", 7), "1": ("hours.per.week", 8), "2": ("education.num", 2),
-       "5": ("fnlwgt", 2), "6": ("capital.gain", 2), "7": ("capital.loss", 2)}
 
 # Two categorical slots, and deliberately only two: every figure here encodes
 # the privacy definition by colour and everything else by position, dash or
@@ -164,7 +162,7 @@ def fig_range(ax, rho, name):
     top = max(vals) * 1.12
     g = Plot(f"Range error on {attr}, by interval width",
              f"rho = {rho}, mean over 5 seeds, in records. Lower is better. "
-             f"Policy threshold theta = {theta}.",
+             f"Policy threshold theta = {results.theta(theta)}.",
              "interval width (number of adjacent values summed)",
              BANDS, top)
     for bounded, pol, lab, col, dash in ARMS:
@@ -224,7 +222,7 @@ def fig_ratio_facets(rho):
                 p.append(f'<text x="{left-14}" y="{py(r,1.0)+4:.1f}" class="lb"'
                          f' fill="var(--ink)" text-anchor="end">{attr}</text>')
                 p.append(f'<text x="{left-14}" y="{py(r,1.0)+20:.1f}" class="t"'
-                         f' text-anchor="end">theta = {theta}</text>')
+                         f' text-anchor="end">theta = {results.theta(theta)}</text>')
             pts, labels = [], []
             for j, b in enumerate(BANDS):
                 sv = mean(rho, bounded, False, ["range", ax, b])
@@ -297,7 +295,8 @@ def fig_heatmap():
                                               (False, "UNBOUNDED")]):
             x0 = left + col * (pw + colgap)
             p.append(f'<text x="{x0}" y="{y0-10}" class="lb"'
-                     f' fill="var(--ink)">{attr} (t={theta}) — {rel}</text>')
+                     f' fill="var(--ink)">{attr} (t={results.theta(theta)})'
+                     f' — {rel}</text>')
             for i, rho in enumerate(RHOS):
                 if col == 0:
                     p.append(f'<text x="{left-10}" y="{y0+i*ch+ch/2+4:.0f}"'

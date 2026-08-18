@@ -32,6 +32,8 @@ off the `distinct` column, not a bug.
 
     python experiment/run.py            # from the project root
 """
+import argparse
+import importlib
 import json
 import resource
 import time
@@ -71,26 +73,30 @@ def label(bounded, policy):
     return f"{'bounded' if bounded else 'unbounded'}-{'policy' if policy else 'stock'}"
 
 
-def evaluate(true, est):
+def evaluate(true, est, sch):
     """Both metrics for one fitted model, against the true data."""
     return {
-        "wl_mean": metrics.workload_error(true, est),
-        "range": {str(a): metrics.range_by_stratum(true, est, a)
-                  for a in metrics.ORDINAL},
+        "wl_mean": metrics.workload_error(true, est, sch),
+        "range": {str(a): metrics.range_by_stratum(true, est, a, sch)
+                  for a in sch.ordinal_axes},
     }
 
 
-def main():
-    true = pgm.dataset(load())
+def main(dataset="adult", out=OUT):
+    spec = importlib.import_module(f"datasets.{dataset}")
+    recs, sch = load(spec)
+    true = pgm.dataset(recs, sch)
+    print(f"{sch}: {len(sch.candidates())} candidates, "
+          f"{len(sch.three_way())} 3-way workload", flush=True)
     rows = []
     t0 = time.time()
 
     for rho in RHOS:
         for bounded, pol in ARMS:
             for seed in SEEDS:
-                est, picked = aim.run(true, rho, seed,
+                est, picked = aim.run(true, sch, rho, seed,
                                       use_policy=pol, bounded=bounded)
-                row = evaluate(true, est)
+                row = evaluate(true, est, sch)
                 row.update(rho=rho, seed=seed, policy=pol, bounded=bounded,
                            arm=label(bounded, pol),
                            distinct=len(set(picked)),
@@ -101,10 +107,20 @@ def main():
                       f"wl={row['wl_mean']:.4f} rss={rss_gb():.1f}G", flush=True)
                 if rss_gb() > RSS_LIMIT_GB:
                     jax.clear_caches()
-        json.dump(rows, open(OUT, "w"))
+        # The schema travels with the results.  It is what lets `analyze.py` and
+        # `figures.py` stay JSON-only across more than one dataset -- they read
+        # the attribute names, the thetas and which axes are ordinal from here
+        # instead of holding a literal -- and it makes an archived sweep
+        # self-describing.
+        json.dump({"schema": sch.describe(), "rows": rows}, open(out, "w"))
 
-    print(f"done in {time.time()-t0:.0f}s -> {OUT}")
+    print(f"done in {time.time()-t0:.0f}s -> {out}")
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--dataset", default="adult",
+                    help="module in mechanism/datasets/ (default: adult)")
+    ap.add_argument("--out", default=OUT)
+    a = ap.parse_args()
+    main(a.dataset, a.out)

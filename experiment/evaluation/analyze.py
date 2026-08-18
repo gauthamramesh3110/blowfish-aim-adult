@@ -17,20 +17,17 @@ Reads sweep.json and nothing else -- no import from mechanism/.
 
     python experiment/evaluation/analyze.py     # from the project root
 """
-import json
+import sys
 
 import numpy as np
 
-RES = json.load(open("experiment/results/sweep.json"))
+import results
+
+PATH = sys.argv[1] if len(sys.argv) > 1 else "experiment/results/sweep.json"
+RES, ORD = results.load(PATH)
 RHOS = sorted({r["rho"] for r in RES})
 BANDS = ["1-2", "3-5", "6-10", "11-20", ">20"]
 RELATIONS = [(True, "bounded"), (False, "unbounded")]
-
-# theta per ordinal attribute, mirroring policy.POLICY -- kept as a literal so
-# this module stays JSON-only and never imports from mechanism/.  The eight
-# categorical axes carry full or partition graphs and have no range queries.
-ORD = {"0": ("age", 7), "1": ("hours", 8), "2": ("education.num", 2),
-       "5": ("fnlwgt", 2), "6": ("capital.gain", 2), "7": ("capital.loss", 2)}
 
 
 def rows(rho, bounded, policy):
@@ -108,7 +105,7 @@ for ax, (name, theta) in ORD.items():
         if all(stat(rho, bd, False, ["range", ax, b]) != stat(rho, bd, False, ["range", ax, b])
                for rho in RHOS for bd, _ in RELATIONS):
             continue                       # band absent for this attribute
-        block(f"{name} (theta={theta}), interval width {b}",
+        block(f"{name} (theta={results.theta(theta)}), interval width {b}",
               ["range", ax, b], "{:.1f}")
 
 print("\n" + "=" * 96)
@@ -120,5 +117,7 @@ for rho in RHOS:
           + "".join(f"{stat(rho, bd, pol, ['distinct']):>10.1f}"
                     for bd, _ in RELATIONS for pol in (False, True)))
 
-print("\nfor scale -- resampling 32,561 records from the TRUE distribution, no DP:")
-print("  3-way workload error 0.0777  (sd 0.0010 over 5 draws)")
+print(f"\nread {PATH}")
+print("for scale -- resampling n records from the TRUE distribution, no DP:")
+print("  3-way workload error 0.0777 on Adult's fourteen attributes"
+      "  (sd 0.0010 over 5 draws)")

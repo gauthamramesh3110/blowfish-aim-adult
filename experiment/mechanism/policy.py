@@ -41,88 +41,9 @@ rather than O(cells^2).
 """
 import numpy as np
 
-from data import SIZES
-
-NDIM = len(SIZES)
-
-
-# ---- per-attribute graphs (spec section 4) ---------------------------------
-
-def complete(k):
-    """Full protection: every pair indistinguishable, standard-DP strength."""
-    return [(i, j) for i in range(k) for j in range(i + 1, k)]
-
-
-def threshold(k, theta):
-    """Values within theta of each other are indistinguishable."""
-    return [(i, j) for i in range(k) for j in range(i + 1, min(i + theta + 1, k))]
-
-
-def blocks_graph(blocks):
-    """Partition: complete inside each block, nothing across it."""
-    return [(i, j) for lo, hi in blocks
-            for i in range(lo, hi) for j in range(i + 1, hi)]
-
-
-# One entry per attribute of data.ATTRS, matching spec section 4.
-#
-# The three kinds are not interchangeable, and which one an attribute gets is
-# decided by the attribute, not by taste:
-#
-#   threshold   the axis is ordered and "nearby" means something, so protection
-#               can degrade with distance.  This is the only kind that relaxes
-#               anything, and the only one a range query can exploit.
-#   partition   unordered, but with a coarsening that is safe to disclose.  The
-#               block is revealed exactly (section 10); the detail inside is not.
-#   full        unordered with no safe coarsening, or small enough that any
-#               coarsening is the whole domain.  Complete graph = standard-DP
-#               strength on that axis: nothing is relaxed, nothing is given up.
-#
-# The protected attributes -- sex, race, marital.status, relationship, income --
-# all take `full`.  A partition on any of them would publish the block, and for
-# these there is no block that is safe to publish.
-
-WORKCLASS_BLOCKS = [(0, 3), (3, 4), (4, 6), (6, 9)]   # gov / private / self / unclear
-
-# professional / admin-sales / blue-collar / service / unclear
-OCCUPATION_BLOCKS = [(0, 3), (3, 5), (5, 10), (10, 13), (13, 15)]
-
-# north-america / latin-america / europe / asia / unclear
-COUNTRY_BLOCKS = [(0, 2), (2, 16), (16, 28), (28, 39), (39, 42)]
-
-POLICY = [
-    ("threshold", 7),                 # age            -- within 7 years
-    ("threshold", 8),                 # hours.per.week -- within 8 hours
-    ("threshold", 2),                 # education.num  -- within 2 levels
-    ("partition", WORKCLASS_BLOCKS),  # workclass      -- 4 blocks
-    ("full", None),                   # income         -- complete graph K_2
-    ("threshold", 2),                 # fnlwgt         -- within 2 bins
-    ("threshold", 2),                 # capital.gain   -- within 2 bins
-    ("threshold", 2),                 # capital.loss   -- within 2 bins
-    ("full", None),                   # marital.status -- K_7
-    ("partition", OCCUPATION_BLOCKS),  # occupation    -- 5 blocks
-    ("full", None),                   # relationship   -- K_6
-    ("full", None),                   # race           -- K_5
-    ("full", None),                   # sex            -- K_2
-    ("partition", COUNTRY_BLOCKS),    # native.country -- 5 regions
-]
-
-assert len(POLICY) == NDIM, "one policy entry per attribute"
-
-
-def axis_edges(a):
-    """The policy graph on attribute a, as an edge list."""
-    kind, arg = POLICY[a]
-    if kind == "threshold":
-        return threshold(SIZES[a], arg)
-    if kind == "partition":
-        return blocks_graph(arg)
-    return complete(SIZES[a])
-
-
 # ---- the policy graph of one marginal --------------------------------------
 
-def product_edges(S):
+def product_edges(S, sch):
     """Edges of the Cartesian product graph, as two arrays of cell indices.
 
     Two cells are joined iff they differ on exactly one axis, and that axis's
@@ -132,21 +53,21 @@ def product_edges(S):
 
     The product is enumerated directly rather than factored per axis.
     """
-    shape = [SIZES[i] for i in S]
+    shape = [sch.attrs[i].size for i in S]
     idx = np.arange(int(np.prod(shape))).reshape(shape)
     U, V = [], []
     for ax, a in enumerate(S):
-        for u, v in axis_edges(a):
+        for u, v in sch.axis_edges(a):
             U.append(np.take(idx, u, axis=ax).ravel())
             V.append(np.take(idx, v, axis=ax).ravel())
     return np.concatenate(U), np.concatenate(V)
 
 
-def axis_laplacian(a):
+def axis_laplacian(a, sch):
     """L_a, the Laplacian of attribute a's own policy graph.  k_a x k_a."""
-    k = SIZES[a]
+    k = sch.attrs[a].size
     L = np.zeros((k, k))
-    for u, v in axis_edges(a):
+    for u, v in sch.axis_edges(a):
         L[u, u] += 1
         L[v, v] += 1
         L[u, v] -= 1
@@ -192,10 +113,10 @@ class Kron:
     against the per-axis eigenvectors.
     """
 
-    def __init__(self, shape, axes, ground_coords, tol=1e-8):
+    def __init__(self, shape, axes, sch, ground_coords, tol=1e-8):
         self.shape = list(shape)
         self.k = int(np.prod(shape)) if shape else 1
-        pairs = [np.linalg.eigh(axis_laplacian(a)) for a in axes]
+        pairs = [np.linalg.eigh(axis_laplacian(a, sch)) for a in axes]
         self.lams = [w for w, _ in pairs]
         self.Qs = [Q for _, Q in pairs]
 
@@ -338,16 +259,17 @@ class Graph:
                  and with no per-cell shortcut the levels do accumulate.
     """
 
-    def __init__(self, S, bounded=False):
+    def __init__(self, S, sch, bounded=False):
         self.S = S
         self.bounded = bounded
-        self.shape = [SIZES[i] for i in S]
+        self.sch = sch
+        self.shape = [sch.attrs[i].size for i in S]
         self.k = k = int(np.prod(self.shape))
         self.bottom = k                 # one extra vertex, pinned at level 0
 
         # the policy edges, plus the bottom edges.  `to_bottom` splits the two
         # kinds thereafter.
-        gu, gv = product_edges(S)
+        gu, gv = product_edges(S, sch)
         if bounded:
             # one ground per component: enough to make L positive definite,
             # and no more.  The component totals are what is held fixed.
@@ -368,7 +290,7 @@ class Graph:
                + np.bincount(v, minlength=k)[:k])
         coords = ([np.unravel_index(int(g), tuple(self.shape)) for g in ground]
                   if bounded else [])
-        self.kron = Kron(self.shape, S, coords)
+        self.kron = Kron(self.shape, S, sch, coords)
         self._packed = self.kron.pack(np)
 
         # Delta_2 = max column L2 norm of P_G^-1 P_G.  Expanding one column,
@@ -382,7 +304,7 @@ class Graph:
         # adversary can do -- and including them would force Delta_2 = 1, since
         # a lone ground edge is a bridge.
         worst = [self.kron.resistances(ax, e).max()
-                 for ax, a in enumerate(S) if (e := axis_edges(a))]
+                 for ax, a in enumerate(S) if (e := sch.axis_edges(a))]
         if not bounded:
             worst.append(self.kron.diagonal().max())
         self.delta = float(np.sqrt(max(worst)))
@@ -423,15 +345,15 @@ class Graph:
 _CACHE = {}
 
 
-def graph(S, bounded=False):
+def graph(S, sch, bounded=False):
     """Policy graph for marginal S, built once and reused.
 
     Data independent -- it depends only on the policy, so building it costs no
     privacy budget and it can be cached freely.
     """
-    key = (S, bounded)
+    key = (sch, S, bounded)
     if key not in _CACHE:
-        _CACHE[key] = Graph(S, bounded)
+        _CACHE[key] = Graph(S, sch, bounded)
     return _CACHE[key]
 
 
@@ -439,13 +361,17 @@ if __name__ == "__main__":
     import itertools
     import time
 
-    from data import ATTRS, load
+    from data import load
+    from datasets import adult
     from pgm import dataset, marginal
+
+    recs, sch = load(adult)
+    NDIM = sch.ndim
 
     print("--- 1-way marginals ---")
     print(f"{'attr':<16}{'k':>5}{'edges':>8}{'Delta2':>10}{'penalty':>10}")
-    for a, name in enumerate(ATTRS):
-        g = graph((a,))
+    for a, name in enumerate(sch.names):
+        g = graph((a,), sch)
         print(f"{name:<16}{g.k:>5}{len(g.U):>8}{g.delta:>10.4f}{g.penalty:>10.1f}")
 
     print("\n--- 2-way candidates ---")
@@ -453,15 +379,15 @@ if __name__ == "__main__":
     for i in range(NDIM):
         for j in range(i + 1, NDIM):
             t = time.time()
-            g = graph((i, j))
+            g = graph((i, j), sch)
             print(f"{str((i,j)):<10}{g.k:>8}{len(g.U):>9}"
                   f"{g.delta:>10.4f}{time.time()-t:>8.1f}s")
 
     print("\n--- round trip: P_G x_G must return every cell, not just some ---")
-    true = dataset(load())
+    true = dataset(recs, sch)
     for S in [(0,), (3,), (2, 4), (0, 3)]:
-        g = graph(S)
-        x = marginal(true, S)
+        g = graph(S, sch)
+        x = marginal(true, S, sch)
         xg = g.transform(x)
         back = (np.bincount(g.U, weights=xg, minlength=g.k + 1)
                 - np.bincount(g.V, weights=xg, minlength=g.k + 1))[:g.k]
@@ -471,7 +397,7 @@ if __name__ == "__main__":
     print("\n--- a tree must give exactly 1 (Design paper, Lemma 4.9) ---")
     # a path with bottom attached to one end only is a tree; our graphs attach
     # bottom to every cell, so this checks the machinery, not the policy.
-    g = graph((4,))
+    g = graph((4,), sch)
     print(f"  income (K_2 + 2 bottom edges): Delta2 = {g.delta:.4f}")
 
     print("\n--- Kron against a dense inv(L), every marginal, both relations ---")
@@ -483,7 +409,7 @@ if __name__ == "__main__":
     for r in (1, 2):
         for S in itertools.combinations(range(NDIM), r):
             for bounded in (False, True):
-                g = graph(S, bounded)
+                g = graph(S, sch, bounded)
                 Zd = g.kron.dense()
                 v = rng.normal(size=g.k)
                 worst["Z v"] = max(worst["Z v"], np.abs(g.solve(v) - Zd @ v).max())
@@ -491,7 +417,7 @@ if __name__ == "__main__":
                                       np.abs(g.kron.diagonal() - np.diag(Zd)).max())
                 idx = np.arange(g.k).reshape(g.shape)
                 for ax, a in enumerate(S):
-                    if not (ed := axis_edges(a)):
+                    if not (ed := sch.axis_edges(a)):
                         continue
                     got = g.kron.resistances(ax, ed)
                     for j, (p, q) in enumerate(ed):
@@ -509,8 +435,21 @@ if __name__ == "__main__":
           f"{'dense Z would be':>19}")
     for S in [(0, 1), (0, 1, 2), (0, 1, 2, 3, 4)]:
         t = time.time()
-        g = graph(S)
+        g = graph(S, sch)
         dense = g.k ** 2 * 8
         unit = f"{dense/2**30:,.0f} GB" if dense > 2**30 else f"{dense/2**20:.0f} MB"
         print(f"{str(S):<12}{g.k:>10,}{len(g.U):>12,}{g.delta:>9.4f}"
               f"{time.time()-t:>7.1f}s{unit:>19}")
+
+    print("\n--- two schemas in one process must not share a cache entry ---")
+    # The cache used to be keyed by (S, bounded) alone, so a second schema would
+    # have been handed the first one's graph -- wrong numbers, no error.
+    from schema import Attribute, Schema, threshold
+    other = Schema("other", (Attribute("a", 5, threshold(1), True),
+                             Attribute("b", 4, threshold(1), True)))
+    a, b = graph((0, 1), sch), graph((0, 1), other)
+    print(f"  adult (0,1): k={a.k:>6}  Delta2={a.delta:.4f}")
+    print(f"  other (0,1): k={b.k:>6}  Delta2={b.delta:.4f}")
+    assert a is not b and a.k != b.k, "cache collision across schemas"
+    assert graph((0, 1), sch) is a, "cache should still hit within a schema"
+    print("  distinct graphs, and each schema still hits its own entry")

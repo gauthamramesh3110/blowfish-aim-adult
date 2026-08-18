@@ -21,16 +21,21 @@ to it. `.vscode/settings.json` sets the same two paths for the editor.
 
 ```bash
 .venv/bin/python experiment/run.py                    # the sweep: 100 runs, ~2.8 h
+.venv/bin/python experiment/run.py --dataset adult5   # a different schema
 .venv/bin/python experiment/evaluation/analyze.py     # sweep.json -> tables
 .venv/bin/python experiment/evaluation/figures.py     # sweep.json -> docs/figures/*.svg
 ```
+
+`analyze.py` and `figures.py` take an optional sweep path, so an archived run
+can be re-read without moving files.
 
 **There is no test framework.** Each module's `__main__` is its self-test, and
 they are the regression suite — run the one for whatever you touched:
 
 ```bash
+.venv/bin/python experiment/mechanism/schema.py   # partition blocks, edge lists, hashing
 .venv/bin/python experiment/mechanism/data.py     # domain sizes, every value observed
-.venv/bin/python experiment/mechanism/policy.py   # Delta_2 table, round-trip, Kron vs dense inv(L)
+.venv/bin/python experiment/mechanism/policy.py   # Delta_2, Kron vs dense inv(L), cache isolation
 .venv/bin/python experiment/mechanism/pgm.py      # axis alignment, the P_G query, its adjoint
 .venv/bin/python experiment/mechanism/aim.py      # end-to-end smoke test, 4 configs
 ```
@@ -56,17 +61,26 @@ grep -rn -e "import metrics" -e "import analyze" -e "import figures" experiment/
 
 ## Architecture
 
-Four mechanism modules, in dependency order:
+Mechanism modules, in dependency order:
 
 | module | role |
 |---|---|
-| `data.py` | Adult CSV → integer records over 14 attributes. No `mbi`, no `jax`. |
+| `schema.py` | `Schema`, `Attribute`, the three graph kinds. No `mbi`, `jax` or CSV. |
+| `data.py` | CSV → integer records + a `Schema`. Encoders only; knows no dataset. |
+| `datasets/` | one module per dataset: a CSV path and a column list, nothing else |
 | `policy.py` | Blowfish policy graphs: `P_G`, the structured `L⁻¹`, sensitivity |
 | `pgm.py` | Private-PGM (`mbi`) adapter: clique naming, the `P_G` query, the fit |
 | `aim.py` | the SELECT / MEASURE / refit loop |
 
-Three things about the design are load-bearing and not obvious from any single
+Four things about the design are load-bearing and not obvious from any single
 file:
+
+**The schema is an argument, not a global.** Everything that needs the attribute
+set takes one: `policy.graph(S, sch, bounded)`, `pgm.marginal(p, S, sch)`,
+`aim.run(true, sch, rho, seed, ...)`. Adding a dataset is adding a file to
+`datasets/`; no mechanism code changes. Both caches key on `(schema, …)`, and
+they must — keyed by `(S, bounded)` alone, a second schema would silently be
+handed the first one's graph.
 
 **Nothing ever forms the joint.** The 14-attribute domain is 9.41e14 cells. The
 data stays as records, the model is a graphical model over measured cliques, and
@@ -75,7 +89,7 @@ quantity anyone asks for is a marginal. Adding an attribute is a scope decision,
 never a memory one — do not reintroduce anything that materialises the domain
 product.
 
-**`pgm.marginal(p, S)` is the single accessor**, and `p` is *either* the true
+**`pgm.marginal(p, S, sch)` is the single accessor**, and `p` is *either* the true
 `mbi.Dataset` or a fitted model — `mbi` gives both the same `project` interface.
 That is why `aim.select`'s two terms are the same call with different arguments,
 and why `aim.run` returns the model rather than a joint.
@@ -89,20 +103,22 @@ hand. This is the entire integration point — there is no fork of upstream `mbi
 ### Coordinate conventions
 
 The codebase names marginals by **axis-index tuple** — `(0, 3)` — because
-`policy` and the scoring index into `data.SIZES`. `mbi` names them by
+`policy` and the scoring index into the schema. `mbi` names them by
 **attribute** — `("age", "workclass")`. `pgm.clique` converts, and **order
 matters**: `mbi`'s `project` is order-sensitive and `policy.product_edges` lays
 cells out in C order over `S`. A mismatch would be silently wrong rather than
 fatal, which is why `pgm.py`'s self-test checks it directly.
 
-`data.SIZES` is hardcoded, not derived. `data.py`'s self-test asserts every
-declared domain size equals the observed distinct count — if you change the
-encoding, that assert is what catches it.
+**Domain sizes are discovered, not declared.** Quantile ties can merge bins, so
+an encoder returns the size it achieved and `data.load` builds the `Schema` from
+that. `load` then asserts every domain value is observed — an unused value would
+be an isolated vertex in the policy graph.
 
-Attributes carrying a **partition** policy must list their values with the
-blocks as contiguous index ranges (`policy.blocks_graph` takes `(lo, hi)`
-pairs). That is why the categorical orderings in `data.py` are grouped rather
-than alphabetical.
+**A partition is declared as named groups, never as index ranges.**
+`Partition.blocks()` derives the `(lo, hi)` pairs from the group lengths and the
+loader derives the value ordering from the same groups, so the two cannot
+disagree. They used to be separate literals in `data.py` and `policy.py`;
+reordering one would have moved `Δ₂` with nothing to catch it.
 
 ## Things that will bite you
 

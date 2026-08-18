@@ -16,7 +16,7 @@ This module is the adapter, and it is deliberately thin.  Three things have to
 be translated at the boundary:
 
   cliques     the rest of this codebase names marginals by axis index -- (0, 3)
-              -- because `policy` and the scoring code index into SIZES.  mbi
+              -- because `policy` and the scoring index into the schema.  mbi
               names them by attribute -- ("age", "workclass").  `clique`
               converts, and the *order* matters: mbi's `project` is
               order-sensitive, and policy.product_edges lays cells out in C
@@ -78,22 +78,27 @@ import jax.numpy as jnp                                     # noqa: E402
 import numpy as np                                          # noqa: E402
 from mbi import Dataset, Domain, Factor, LinearMeasurement, estimation  # noqa: E402
 
-from data import ATTRS, SIZES                               # noqa: E402
-
-DOMAIN = Domain(ATTRS, SIZES)
+_DOMAINS = {}
 
 
-def clique(S):
+def domain(sch):
+    """mbi's Domain for a schema, built once and reused."""
+    if sch not in _DOMAINS:
+        _DOMAINS[sch] = Domain(sch.names, sch.sizes)
+    return _DOMAINS[sch]
+
+
+def clique(S, sch):
     """Axis-index tuple -> mbi's attribute-name tuple, order preserved."""
-    return tuple(ATTRS[i] for i in S)
+    return tuple(sch.attrs[i].name for i in S)
 
 
-def dataset(recs):
+def dataset(recs, sch):
     """The true data as something marginals can be projected out of."""
-    return Dataset(recs, DOMAIN)
+    return Dataset(recs, domain(sch))
 
 
-def marginal(p, S):
+def marginal(p, S, sch):
     """Sum `p` down to the axes in S.
 
     `p` is anything mbi can project -- the true `Dataset` or a fitted model --
@@ -105,8 +110,8 @@ def marginal(p, S):
     read side; `fit` is the write side and stays jitted.
     """
     with jax.disable_jit():
-        return np.asarray(p.project(clique(S)).datavector()).reshape(
-            [SIZES[i] for i in S])
+        return np.asarray(p.project(clique(S, sch)).datavector()).reshape(
+            [sch.attrs[i].size for i in S])
 
 
 def total(p):
@@ -148,14 +153,18 @@ _CACHE = {}
 
 
 def transform(G):
-    """The query for one policy graph, built once and reused."""
-    key = (G.S, G.bounded)
+    """The query for one policy graph, built once and reused.
+
+    Keyed by the graph's own schema too: two schemas can name the same axis
+    tuple and mean different things.
+    """
+    key = (G.sch, G.S, G.bounded)
     if key not in _CACHE:
         _CACHE[key] = Transform(G)
     return _CACHE[key]
 
 
-def fit(meas, scales, n, iters, graphs=None, potentials=None):
+def fit(meas, scales, n, iters, sch, graphs=None, potentials=None):
     """Fit a graphical model to the measurements so far.
 
     `scales[S]` already carries the policy sensitivity and the 1/sqrt(k) of
@@ -172,10 +181,10 @@ def fit(meas, scales, n, iters, graphs=None, potentials=None):
     # `meas[S]` keeps the marginal's natural shape in the stock arm and is
     # already flat in edge space, so ravel covers both.
     ms = [LinearMeasurement(
-              np.asarray(y).ravel(), clique(S), stddev=float(scales[S]),
+              np.asarray(y).ravel(), clique(S, sch), stddev=float(scales[S]),
               query=transform(graphs[S]) if S in graphs else Factor.datavector)
           for S, y in meas.items()]
-    return estimation.mirror_descent(DOMAIN, ms, known_total=float(n),
+    return estimation.mirror_descent(domain(sch), ms, known_total=float(n),
                                      potentials=potentials, iters=iters)
 
 
@@ -186,8 +195,10 @@ if __name__ == "__main__":
 
     import policy
     from data import load
+    from datasets import adult
 
-    true = dataset(load())
+    recs, sch = load(adult)
+    true = dataset(recs, sch)
     rng = np.random.default_rng(0)
 
     # 1. Axis alignment.  mbi flattens a marginal in the same C order that
@@ -195,12 +206,13 @@ if __name__ == "__main__":
     # silently wrong rather than broken, so check it directly: project a Factor
     # built from one marginal down to every sub-clique.
     bad = 0
-    for S in itertools.combinations(range(len(SIZES)), 3):
-        f = Factor(DOMAIN.project(clique(S)), jnp.asarray(marginal(true, S)))
+    for S in sch.three_way():
+        f = Factor(domain(sch).project(clique(S, sch)),
+                   jnp.asarray(marginal(true, S, sch)))
         for r in (1, 2):
             for T in itertools.combinations(S, r):
-                bad += np.abs(np.asarray(f.project(clique(T)).datavector())
-                              - marginal(true, T).ravel()).max() > 1e-6
+                bad += np.abs(np.asarray(f.project(clique(T, sch)).datavector())
+                              - marginal(true, T, sch).ravel()).max() > 1e-6
     print(f"axis alignment: {bad} mismatched sub-clique projections")
     assert bad == 0
 
@@ -210,9 +222,9 @@ if __name__ == "__main__":
           f"{'|autodiff - back|':>20}")
     for S in [(0,), (3,), (4,), (2, 4), (0, 3), (3, 4)]:
         for bounded in (False, True):
-            G = policy.graph(S, bounded)
-            q, x = transform(G), marginal(true, S)
-            f = Factor(DOMAIN.project(clique(S)), jnp.asarray(x))
+            G = policy.graph(S, sch, bounded)
+            q, x = transform(G), marginal(true, S, sch)
+            f = Factor(domain(sch).project(clique(S, sch)), jnp.asarray(x))
             e_fwd = np.abs(np.asarray(q(f)) - G.transform(x)).max()
 
             y = G.transform(x) + rng.normal(0, 5.0, size=len(G.U))
@@ -227,12 +239,12 @@ if __name__ == "__main__":
 
     # 3. A fit honours the total it was given, stays non-negative, and is
     # projectable by exactly the same call as the true data.
-    meas = {S: marginal(true, S) for S in [(0,), (2,), (4,), (0, 2)]}
-    m = fit(meas, dict.fromkeys(meas, 1.0), 32561.0, 100)
+    meas = {S: marginal(true, S, sch) for S in [(0,), (2,), (4,), (0, 2)]}
+    m = fit(meas, dict.fromkeys(meas, 1.0), 32561.0, 100, sch)
     print(f"\nfit: total {total(m):.1f} (asked 32561.0), "
           f"true total {total(true):.1f}")
     assert abs(total(m) - 32561.0) < 1.0
     for S in [(0,), (1, 3), (0, 2, 4)]:
-        assert marginal(m, S).shape == marginal(true, S).shape
-        assert marginal(m, S).min() >= 0
+        assert marginal(m, S, sch).shape == marginal(true, S, sch).shape
+        assert marginal(m, S, sch).min() >= 0
     print("model and data project alike on 1-, 2- and 3-way cliques")

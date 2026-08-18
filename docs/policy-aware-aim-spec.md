@@ -66,6 +66,14 @@ the third, and fixes the round count instead of pacing adaptively.**
 Source: `dataset/adult.csv`, 32,561 records. **All fourteen attributes are
 used**, and preprocessing is deterministic and identical across all four arms.
 
+**The attribute set below is a specification, not a property of the mechanism.**
+It lives in `mechanism/datasets/adult.py` as a column list; `data.load` turns
+that into records plus a `Schema`, and every mechanism function takes the schema
+as an argument. What follows is therefore the *reported instance* — the dataset
+these results were measured on — rather than something the code is built around.
+`datasets/adult5.py` is the archived five-attribute instance, kept as a
+regression test.
+
 The CSV has fifteen columns. One is dropped: `education`, which is exactly 1:1
 with `education.num` — each of the sixteen labels maps to a single number and
 back, verified on the data. Keeping both would add an axis that is a relabelled
@@ -154,6 +162,12 @@ own graph.
 
 #### 4.1 Values used
 
+The policy is declared per attribute alongside the encoding, in the dataset
+spec. A partition is written as **named groups**, and both the value ordering
+and the block boundaries are derived from them — they used to be two separate
+literals that had to agree, and reordering one would have moved `Δ₂` with
+nothing to catch it.
+
 Which kind an attribute gets is decided by the attribute, not by taste:
 
 - **threshold** — the axis is ordered and "nearby" means something, so
@@ -191,8 +205,9 @@ block, and for these there is no block that is safe to publish.
 width — not a 1:1 trade. The three binned axes take θ = 2 because their domains
 are short: θ = 2 on 9 bins already spans half the axis.
 
-**Blocks are contiguous index ranges**, which is what lets `policy.blocks_graph`
-take `(lo, hi)` pairs. The value orderings in `data.py` exist to make them so.
+**Blocks are contiguous index ranges**, which is what makes `Partition.blocks()`
+derivable from the group lengths. The ordering is the concatenation of the
+groups, so declaring the groups is the only thing needed.
 
 **`workclass`, 4 blocks:**
 
