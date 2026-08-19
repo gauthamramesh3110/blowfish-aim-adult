@@ -1,7 +1,7 @@
 # Code walkthrough
 
 This document explains enough of the code to present the experiment. It avoids
-the linear-algebra details inside `policy.py`; those details support the
+the linear-algebra details isolated in `_kron.py`; those details support the
 implementation but are not the research question.
 
 ## The whole program in one picture
@@ -11,6 +11,7 @@ run.py
  ├─ data.py + datasets/adult.py    load and encode Adult
  ├─ aim.py                         run one AIM configuration
  │   ├─ policy.py                  apply Blowfish when requested
+ │   │   └─ _kron.py               internal structured matrix solver
  │   └─ pgm.py                     fit a Private-PGM model
  └─ metrics.py                     compare model with real data
       ↓
@@ -33,6 +34,7 @@ you need implementation details.
 | `experiment/mechanism/data.py` | Reads the CSV and converts values to integer codes. |
 | `experiment/mechanism/schema.py` | Stores attribute names, sizes, and graph types. |
 | `experiment/mechanism/policy.py` | Builds and applies the Blowfish graph transform. |
+| `experiment/mechanism/_kron.py` | Internal exact matrix solver used by `policy.py`. |
 | `experiment/mechanism/pgm.py` | Connects this project to Private-PGM. |
 | `experiment/evaluation/metrics.py` | Computes three-way and range-query error. |
 | `experiment/evaluation/analyze.py` | Prints tables from the saved JSON. |
@@ -116,7 +118,7 @@ For a presentation, this is enough:
 > to change the representation before adding noise. The rest of AIM still
 > selects marginals and fits a model in the same loop.
 
-The `Kron` class in `policy.py` is a memory-efficient way to calculate this
+The `Kron` class in `_kron.py` is a memory-efficient way to calculate this
 transform. It is implementation detail, not a separate experimental idea.
 
 ## Evaluation
@@ -169,7 +171,14 @@ export PYTHONPATH=experiment/mechanism:experiment/evaluation
 .venv/bin/python experiment/mechanism/aim.py        # slower end-to-end smoke test
 ```
 
-The full sweep is intentionally separate because it takes hours:
+For a shorter end-to-end check of all four configurations:
+
+```bash
+.venv/bin/python experiment/run.py --quick
+```
+
+This writes `experiment/results/quick.json`. The full sweep is intentionally
+separate because it takes hours:
 
 ```bash
 .venv/bin/python experiment/run.py

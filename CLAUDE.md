@@ -21,6 +21,7 @@ to it. `.vscode/settings.json` sets the same two paths for the editor.
 
 ```bash
 .venv/bin/python experiment/run.py                    # the sweep: 100 runs, ~2.8 h
+.venv/bin/python experiment/run.py --quick            # 4-run check -> quick.json
 .venv/bin/python experiment/run.py --dataset adult5   # a different schema
 .venv/bin/python experiment/evaluation/analyze.py     # sweep.json -> headline summary
 .venv/bin/python experiment/evaluation/analyze.py --full  # complete tables
@@ -69,7 +70,8 @@ Mechanism modules, in dependency order:
 | `schema.py` | `Schema`, `Attribute`, the three graph kinds. No `mbi`, `jax` or CSV. |
 | `data.py` | CSV → integer records + a `Schema`. Encoders only; knows no dataset. |
 | `datasets/` | one module per dataset: a CSV path and a column list, nothing else |
-| `policy.py` | Blowfish policy graphs: `P_G`, the structured `L⁻¹`, sensitivity |
+| `_kron.py` | internal structured `L⁻¹` implementation used by `policy.py` |
+| `policy.py` | Blowfish policy graphs: `P_G`, transforms, sensitivity |
 | `pgm.py` | Private-PGM (`mbi`) adapter: clique naming, the `P_G` query, the fit |
 | `aim.py` | the SELECT / MEASURE / refit loop |
 
@@ -85,7 +87,7 @@ handed the first one's graph.
 
 **Nothing ever forms the joint.** The 14-attribute domain is 9.41e14 cells. The
 data stays as records, the model is a graphical model over measured cliques, and
-`policy.Kron` holds `L⁻¹` in the Kronecker eigenbasis rather than densely. Every
+`_kron.Kron` holds `L⁻¹` in the Kronecker eigenbasis rather than densely. Every
 quantity anyone asks for is a marginal. Adding an attribute is a scope decision,
 never a memory one — do not reintroduce anything that materialises the domain
 product.
@@ -136,7 +138,7 @@ ground per connected component, so `L` is near-singular and mirror descent needs
 the steps. At 300 the `bounded-policy` arm is 58% worse on the workload while
 the other three move by <3% (spec §12). Lowering it silently breaks one arm only.
 
-**`Δ₂` is a privacy parameter and must be exact.** That is why `policy.Kron`
+**`Δ₂` is a privacy parameter and must be exact.** That is why `_kron.Kron`
 computes effective resistances in closed form rather than using a sparse
 factorisation or a randomised sketch. Do not substitute an approximation.
 
@@ -154,7 +156,7 @@ Read these before changing behaviour; they are current and detailed.
 | `docs/architecture.md` | module layout, the privacy boundary, mechanics of the transform |
 | `docs/experiment-results.md` | readings, figures, tables — the measurements only |
 | `docs/conclusions.md` | what the readings support, and next steps |
-| `docs/kronecker-sum.md` | the Kronecker sum: what it is, why `policy.Kron` uses one |
+| `docs/kronecker-sum.md` | the Kronecker sum: what it is, why `_kron.Kron` uses one |
 | `docs/archive/` | superseded runs, frozen — never edited |
 | `docs/papers/` | the six source papers |
 

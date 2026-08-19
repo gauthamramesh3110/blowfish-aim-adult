@@ -324,7 +324,7 @@ rank `2c`.
 Either way `Z` is `diag(d) + G Hᵀ` in the eigenbasis, held in
 `O(k·c + Σₐ kₐ²)` instead of `k²`. Applying `Z`, taking its diagonal, and
 computing the effective resistances are all contractions against the per-axis
-eigenvectors. `Kron` in `policy.py` is checked against a materialised `L⁻¹` for
+eigenvectors. `Kron` in `_kron.py` is checked against a materialised `L⁻¹` for
 every marginal and both relations, agreeing to ~1e-13.
 
 What remains is `O(E)`: the edge list, and the released vector, are one number

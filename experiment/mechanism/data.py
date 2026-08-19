@@ -41,55 +41,37 @@ def zero_inflated_codes(v, k):
     return codes, 1 + m
 
 
-@dataclass(frozen=True)
-class Rank:
-    def encode(self, raw, graph):
-        return rank_codes(np.asarray([float(x) for x in raw]))
-
-
-@dataclass(frozen=True)
-class Bins:
-    k: int
-
-    def encode(self, raw, graph):
-        return quantile_codes(np.asarray([float(x) for x in raw]), self.k)
-
-
-@dataclass(frozen=True)
-class ZeroBins:
-    k: int
-
-    def encode(self, raw, graph):
-        return zero_inflated_codes(np.asarray([float(x) for x in raw]), self.k)
-
-
-@dataclass(frozen=True)
-class Nominal:
-    """Index into the value order the attribute's own graph declares.
-
-    The order comes from the graph rather than from a separate list, so a
-    partition's blocks and its encoding can never disagree.
-    """
-
-    def encode(self, raw, graph):
-        order = graph.order()
-        assert order, "a nominal column needs values: full([...]) or partition({...})"
-        at = {v: i for i, v in enumerate(order)}
-        missing = sorted(set(raw) - set(at))
-        assert not missing, f"values in the data but not in the spec: {missing}"
-        return np.array([at[x] for x in raw]), len(order)
-
-
 def rank():
-    return Rank()
+    """Encoder for an ordered column using observed-value ranks."""
+    def encode(raw, _graph):
+        return rank_codes(np.asarray([float(x) for x in raw]))
+    return encode
 
 
 def bins(k):
-    return Bins(k)
+    """Encoder for an ordered column using at most ``k`` quantile bins."""
+    def encode(raw, _graph):
+        values = np.asarray([float(x) for x in raw])
+        return quantile_codes(values, k)
+    return encode
 
 
 def zero_bins(k):
-    return ZeroBins(k)
+    """Quantile encoder that keeps zero in a separate first bin."""
+    def encode(raw, _graph):
+        values = np.asarray([float(x) for x in raw])
+        return zero_inflated_codes(values, k)
+    return encode
+
+
+def nominal_codes(raw, graph):
+    """Encode categories in the order declared by their policy graph."""
+    order = graph.order()
+    assert order, "a nominal column needs values: full([...]) or partition({...})"
+    at = {v: i for i, v in enumerate(order)}
+    missing = sorted(set(raw) - set(at))
+    assert not missing, f"values in the data but not in the spec: {missing}"
+    return np.array([at[x] for x in raw]), len(order)
 
 
 # ---- column specs ----------------------------------------------------------
@@ -97,20 +79,20 @@ def zero_bins(k):
 @dataclass(frozen=True)
 class Column:
     name: str
-    encode: object
+    encoder: object
     graph: object
     ordinal: bool
     source: str
 
 
-def ordinal(name, encode, graph, source=None):
+def ordinal(name, encoder, graph, source=None):
     """An ordered attribute: range queries can be asked of it."""
-    return Column(name, encode, graph, True, source or name)
+    return Column(name, encoder, graph, True, source or name)
 
 
 def nominal(name, graph, source=None):
     """An unordered attribute: no interval on it would mean anything."""
-    return Column(name, Nominal(), graph, False, source or name)
+    return Column(name, nominal_codes, graph, False, source or name)
 
 
 # ---- the loader ------------------------------------------------------------
@@ -121,13 +103,14 @@ def load(spec):
     `records` is an (n, d) array of integer codes, one column per attribute in
     spec order.  The schema carries the sizes the encoders actually achieved.
     """
-    rows = list(csv.DictReader(open(spec.CSV)))
+    with open(spec.CSV) as f:
+        rows = list(csv.DictReader(f))
     assert rows, f"{spec.CSV} is empty"
 
     codes, attrs = [], []
     for col in spec.COLUMNS:
         raw = [r[col.source] for r in rows]
-        c, size = col.encode.encode(raw, col.graph)
+        c, size = col.encoder(raw, col.graph)
         codes.append(np.asarray(c, dtype=np.int64))
         attrs.append(Attribute(col.name, int(size), col.graph, col.ordinal))
 

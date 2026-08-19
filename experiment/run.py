@@ -10,10 +10,7 @@ evaluation code. See the project README for the experiment in plain language.
 import argparse
 import importlib
 import json
-import resource
 import time
-
-import jax
 
 import aim
 import metrics
@@ -30,24 +27,7 @@ ARMS = [
     (False, True),    # unbounded-policy
 ]
 OUT = "experiment/results/sweep.json"
-
-# JAX keeps every compiled program it has ever seen.  Across 100 runs that is
-# the largest thing in the process, and it plateaus around 5 GB -- close enough
-# to this machine's headroom to be worth bounding.  Dropping the in-memory cache
-# is nearly free because `pgm` writes a persistent one to disk: what is thrown
-# away here is re-read rather than recompiled.
-RSS_LIMIT_GB = 6.0
-
-
-def rss_gb():
-    """Resident set *now*, in GB.
-
-    Not `ru_maxrss`, which is a high-water mark: it never falls, so a guard
-    reading it would latch on and clear the cache every round thereafter.
-    """
-    with open("/proc/self/statm") as f:
-        pages = int(f.read().split()[1])
-    return pages * resource.getpagesize() / 1e9
+QUICK_OUT = "experiment/results/quick.json"
 
 
 def label(bounded, policy):
@@ -63,18 +43,23 @@ def evaluate(true, est, sch):
     }
 
 
-def main(dataset="adult", out=OUT):
+def main(dataset="adult", out=OUT, quick=False):
     spec = importlib.import_module(f"datasets.{dataset}")
     recs, sch = load(spec)
     true = pgm.dataset(recs, sch)
+    rhos = [max(RHOS)] if quick else RHOS
+    seeds = [SEEDS[0]] if quick else SEEDS
     print(f"{sch}: {len(sch.candidates())} candidates, "
           f"{len(sch.three_way())} 3-way workload", flush=True)
+    if quick:
+        print(f"quick run: rho={rhos[0]}, seed={seeds[0]}, four configurations",
+              flush=True)
     rows = []
     t0 = time.time()
 
-    for rho in RHOS:
+    for rho in rhos:
         for bounded, pol in ARMS:
-            for seed in SEEDS:
+            for seed in seeds:
                 est, picked = aim.run(true, sch, rho, seed,
                                       use_policy=pol, bounded=bounded)
                 row = evaluate(true, est, sch)
@@ -85,15 +70,14 @@ def main(dataset="adult", out=OUT):
                 rows.append(row)
                 print(f"[{time.time()-t0:6.0f}s] rho={rho:<9} "
                       f"{label(bounded, pol):<18} seed={seed} "
-                      f"wl={row['wl_mean']:.4f} rss={rss_gb():.1f}G", flush=True)
-                if rss_gb() > RSS_LIMIT_GB:
-                    jax.clear_caches()
+                      f"wl={row['wl_mean']:.4f}", flush=True)
         # The schema travels with the results.  It is what lets `analyze.py` and
         # `figures.py` stay JSON-only across more than one dataset -- they read
         # the attribute names, the thetas and which axes are ordinal from here
         # instead of holding a literal -- and it makes an archived sweep
         # self-describing.
-        json.dump({"schema": sch.describe(), "rows": rows}, open(out, "w"))
+        with open(out, "w") as f:
+            json.dump({"schema": sch.describe(), "rows": rows}, f)
 
     print(f"done in {time.time()-t0:.0f}s -> {out}")
 
@@ -102,6 +86,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dataset", default="adult",
                     help="module in mechanism/datasets/ (default: adult)")
-    ap.add_argument("--out", default=OUT)
+    ap.add_argument("--out", help="result JSON path")
+    ap.add_argument("--quick", action="store_true",
+                    help="run rho=0.16, seed=0 for all four configurations")
     a = ap.parse_args()
-    main(a.dataset, a.out)
+    out = a.out or (QUICK_OUT if a.quick else OUT)
+    main(a.dataset, out, a.quick)

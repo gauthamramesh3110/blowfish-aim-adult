@@ -1,6 +1,6 @@
 # The Kronecker sum, and why the policy transform needs one
 
-> **Advanced implementation note.** This material explains how `policy.py`
+> **Advanced implementation note.** This material explains how `_kron.py`
 > avoids constructing an enormous matrix. It is not necessary for explaining
 > the 2 × 2 experiment or its result; use it only when studying or modifying
 > the graph-transform implementation.
@@ -18,7 +18,7 @@ The short version: **the Cartesian product of graphs has a Laplacian that is a
 Kronecker sum of the per-attribute Laplacians, exactly**, and a Kronecker sum
 diagonalises in the product of the per-attribute eigenbases. Everything the
 mechanism asks of `L⁻¹` becomes a contraction against a handful of small
-matrices. `policy.Kron` is that idea, and nothing else.
+matrices. `_kron.Kron` is that idea, and nothing else.
 
 ---
 
@@ -244,7 +244,7 @@ contraction. `Kron.resistances`.
 ## 5. A worked example, end to end
 
 The same toy, now as an actual policy graph, with every number below produced by
-the code in `policy.py`.
+the code in `_kron.py`.
 
 **The schema.** `band` is ordinal with a threshold graph at θ=1 — so only
 adjacent values are indistinguishable, giving the path `0—1—2`. `flag` is
@@ -382,9 +382,9 @@ just some — at ~1e-11, driven by `cond(L)` rather than by the method.
 
 | | |
 |---|---|
-| `policy.axis_laplacian(a, sch)` | `L_a` for one attribute, `k_a × k_a` |
-| `policy._rotate` | apply `⊗_a M_a` to a tensor, one `tensordot` per axis |
-| `policy.Kron` | the factorisation: `pack`, `solve`, `diagonal`, `resistances` |
+| `_kron.axis_laplacian(a, sch)` | `L_a` for one attribute, `k_a × k_a` |
+| `_kron._rotate` | apply `⊗_a M_a` to a tensor, one `tensordot` per axis |
+| `_kron.Kron` | the factorisation: `pack`, `solve`, `diagonal`, `resistances` |
 | `policy.Graph` | the edge list, `Δ₂`, the SELECT penalty, `transform`/`back` |
 | `pgm.Transform` | the same solve in `jnp`, so `mbi` can differentiate it |
 

@@ -102,9 +102,9 @@ Read these files in this order:
 4. [`experiment/evaluation/metrics.py`](experiment/evaluation/metrics.py) — the
    two accuracy measures.
 5. [`experiment/mechanism/policy.py`](experiment/mechanism/policy.py) — the
-   advanced graph transform. You only need its public `graph` and `transform`
-   ideas to explain the experiment; the matrix implementation is technical
-   support code.
+   graph transform. You only need its public `graph` and `transform` ideas to
+   explain the experiment. The advanced matrix implementation is isolated in
+   `experiment/mechanism/_kron.py`.
 
 For a short walkthrough of how the files connect, read
 [`docs/architecture.md`](docs/architecture.md).
@@ -125,6 +125,14 @@ To regenerate the figures:
 
 ```bash
 .venv/bin/python experiment/evaluation/figures.py
+```
+
+For a shorter end-to-end check, run one budget and one seed across all four
+configurations. It writes a separate file so it cannot overwrite the full
+results:
+
+```bash
+.venv/bin/python experiment/run.py --quick  # -> experiment/results/quick.json
 ```
 
 To rerun all 100 experiments (about 2.8 hours on the machine used for this
