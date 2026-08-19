@@ -23,8 +23,11 @@ README.md                  the gist and the headline result
 dataset/adult.csv          32,561 records, the only input
 docs/
   architecture.md          this file
-  experiment-results.md    readings, conclusions and next steps
+  experiment-results.md    the readings, the figures and the tables
+  conclusions.md           what those readings support, and next steps
+  kronecker-sum.md         the structured L^-1 the policy transform rests on
   policy-aware-aim-spec.md the specification
+  archive/                 the superseded five-attribute experiment, frozen
   figures/                 SVGs, written by figures.py
   papers/                  the source papers
 experiment/
@@ -361,6 +364,10 @@ unbounded, a rank-`c` term under bounded (spec §5.2). `Kron` holds `Z` as
 `diag(d) + G H^T` in that basis — `O(k*c + sum_a k_a^2)` rather than `k^2` —
 and applying it is a contraction against the per-axis eigenvectors. The
 transform is then two steps:
+
+Full treatment — what a Kronecker sum is, why the product graph has one, and
+what it costs against a dense inverse — in
+[`kronecker-sum.md`](kronecker-sum.md).
 
 ```
 z    = Z @ x        levels

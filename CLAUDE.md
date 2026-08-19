@@ -151,7 +151,9 @@ Read these before changing behaviour; they are current and detailed.
 |---|---|
 | `docs/policy-aware-aim-spec.md` | data, policy, the `P_G` transform, sensitivity, protocol, metrics, disclosure, limitations, reference values |
 | `docs/architecture.md` | module layout, the privacy boundary, mechanics of the transform |
-| `docs/experiment-results.md` | readings, figures, conclusions, next steps |
+| `docs/experiment-results.md` | readings, figures, tables — the measurements only |
+| `docs/conclusions.md` | what the readings support, and next steps |
+| `docs/kronecker-sum.md` | the Kronecker sum: what it is, why `policy.Kron` uses one |
 | `docs/archive/` | superseded runs, frozen — never edited |
 | `docs/papers/` | the six source papers |
 

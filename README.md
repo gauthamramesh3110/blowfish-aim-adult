@@ -61,14 +61,17 @@ in [docs/archive/](docs/archive).
 attribute. Below the dashed line the policy arm has the lower error. Under
 bounded DP all six cross below 1.0; under unbounded DP only three ever do.*
 
-Figures, tables, the full budget × width grid, what follows from them, and the
-next steps are all in **[experiment-results.md](docs/experiment-results.md)**.
+Figures, tables and the full budget × width grid are in
+**[experiment-results.md](docs/experiment-results.md)**; what follows from them
+and the next steps are in **[conclusions.md](docs/conclusions.md)**.
 
 ## Docs
 
 | | |
 |---|---|
-| **[experiment-results.md](docs/experiment-results.md)** | Readings, figures, the full grid, conclusions and next steps |
+| **[experiment-results.md](docs/experiment-results.md)** | Readings, figures and the full grid — the measurements themselves |
+| **[conclusions.md](docs/conclusions.md)** | What those readings support, and what they do not |
+| **[kronecker-sum.md](docs/kronecker-sum.md)** | What a Kronecker sum is, and why the policy transform needs one |
 | **[policy-aware-aim-spec.md](docs/policy-aware-aim-spec.md)** | The specification: data, policy, the `P_G` transform, sensitivity, protocol, metrics, reference values |
 | **[architecture.md](docs/architecture.md)** | Module layout, the privacy boundary, and the mechanics of the transform |
 | **[docs/archive/](docs/archive)** | The superseded five-attribute experiment, frozen |

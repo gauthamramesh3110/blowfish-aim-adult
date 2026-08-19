@@ -37,7 +37,7 @@ reported.
 Whether an equal-`rho` comparison is symmetric depends on the baseline the
 policy is measured against, which is why the experiment runs both bounded and
 unbounded DP (Section 8). Readings are in `experiment-results.md`; what they
-mean is in `conclusion.md`.
+mean is in `conclusions.md`.
 
 ## 2. Background: AIM in one page
 
@@ -320,6 +320,11 @@ every marginal and both relations, agreeing to ~1e-13.
 
 What remains is `O(E)`: the edge list, and the released vector, are one number
 per edge.
+
+The condensed statement above is what the specification needs. **What a
+Kronecker sum is, why the Cartesian product produces one, and why a sparse
+factorisation or a randomised sketch is not an acceptable substitute** are in
+[`kronecker-sum.md`](kronecker-sum.md).
 
 Graphs are **data independent**: they depend only on the policy, so building
 them costs no privacy budget and they can be cached freely.
