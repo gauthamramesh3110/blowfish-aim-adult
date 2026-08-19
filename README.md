@@ -1,114 +1,161 @@
-# Policy-Aware AIM on Adult
+# Blowfish-Aware AIM on the Adult Dataset
 
-What happens to a state-of-the-art DP synthetic data mechanism when you swap
-its privacy definition for a more specific one?
+This is a small research experiment about **differentially private synthetic
+data**. It compares ordinary AIM with a version of AIM that uses a Blowfish
+privacy policy.
 
-This runs [AIM](docs/papers) — an adaptive select–measure–fit mechanism for
-differentially private synthetic data — under a **Blowfish policy** instead of
-standard differential privacy, and measures what that buys and what it costs on
-the Adult census dataset.
+The main question is:
 
-## The idea in one paragraph
+> Can a Blowfish policy improve the accuracy of the queries it is designed for,
+> and what accuracy is lost elsewhere?
 
-Standard DP promises that *any* two neighbouring databases look alike. A
-Blowfish policy says which pairs actually need to: it is a graph per attribute,
-where an edge between two values is a promise that those values stay
-indistinguishable. Put a **threshold graph** on `age` — every pair within 7
-years joined — and you have declined to hide whether someone is 30 or 34, while
-still hiding whether they are 30 or 60. The hypothesis under test is that
-queries spanning many ages get cheaper, because the mechanism no longer has to
-protect distinctions inside that band.
+The experiment uses the Adult census dataset and has four configurations.
 
-The mechanism releases weights on the policy graph's **edges** rather than
-counts on its **cells** (`x_G = P_G⁻¹x`, from the Design paper). Noise goes
-there, where it stays isotropic, and is never reconstructed back.
-
-## What is measured
-
-Two metrics, both taken from the literature rather than invented here:
-
-- **Workload error** — the mean L1 error over all ten 3-way marginals,
-  normalised by `n`. AIM's own metric; it measures *cell-level* accuracy.
-- **Range error** — the error of every interval query on an ordinal attribute
-  ("how many people are aged 30–45?"), in records, grouped by the interval's
-  **width**: how many adjacent values it spans. Reported per width band, never
-  pooled.
-
-## What is run
-
-A 2×2 over the two things that vary — the privacy definition, and what the
-mechanism releases:
-
-| | stock — release the marginal | policy — release `x_G` |
+| Neighbouring-dataset rule | Standard AIM | Blowfish-aware AIM |
 |---|---|---|
-| **bounded DP** | `bounded-stock` | `bounded-policy` |
-| **unbounded DP** | `unbounded-stock` | `unbounded-policy` |
+| **Bounded**: replace one person's row | `bounded-stock` | `bounded-policy` |
+| **Unbounded**: add or remove one person's row | `unbounded-stock` | `unbounded-policy` |
 
-**100 runs** — 5 zCDP budgets × 4 arms × 5 seeds, all arms on the same seeds so
-every comparison is paired.
+This is the project's **2 × 2 experiment**. Each comparison uses the same
+privacy budget and random seeds.
 
-![Range error ratio, policy / stock, within each privacy definition](docs/figures/range-ratio-2x2.svg)
+## The idea in plain language
 
-*Range error ratio, policy ÷ stock, within each privacy definition, at
-`rho = 0.16`. Below the dashed line the policy arm has the lower error.*
+Standard differential privacy tries to hide every allowed change to one
+person's record. Blowfish lets us describe more specific protection using a
+graph.
 
-Figures, tables, the full budget × width grid, what follows from them, and the
-next steps are all in **[experiment-results.md](docs/experiment-results.md)**.
+For example, the age policy connects values within seven encoded age steps
+(roughly seven years). An edge means: "the mechanism must make these two values
+difficult to distinguish." The policy-aware mechanism adds noise using this
+graph instead of treating all age values in exactly the same way.
 
-## Docs
+This creates a trade-off:
 
-| | |
-|---|---|
-| **[experiment-results.md](docs/experiment-results.md)** | Readings, figures, the full grid, conclusions and next steps |
-| **[policy-aware-aim-spec.md](docs/policy-aware-aim-spec.md)** | The specification: data, policy, the `P_G` transform, sensitivity, protocol, metrics, reference values |
-| **[architecture.md](docs/architecture.md)** | Module layout, the privacy boundary, and the mechanics of the transform |
-| **[docs/papers/](docs/papers)** | The six source papers |
+- it can answer **wide interval questions** such as “how many people are aged
+  30–60?” more accurately;
+- it may be less accurate for individual histogram cells or unrelated queries.
 
-## Running it
+That trade-off—not “Blowfish is always better”—is what the experiment tests.
 
-Inference is [Private-PGM](https://github.com/ryan112358/mbi), so `pip install
--r requirements.txt` — that pulls `jax`, `optax`, `networkx` and `scipy` behind
-it. Everything else is `numpy`.
+## What one run does
+
+```text
+Adult CSV
+   ↓
+encode the 14 attributes as integers
+   ↓
+measure every one-way marginal with noise
+   ↓
+repeat 10 times:
+    choose a useful two-way marginal (SELECT)
+    measure it with noise (MEASURE)
+    refit the probabilistic model
+   ↓
+fitted synthetic-data model
+   ↓
+compare its marginals with the real data
+```
+
+The policy version changes how measurements are represented and noised. The
+selection and fitting loop remains the same.
+
+## Main result
+
+The result is a trade-off, with the clearest benefit under bounded DP:
+
+- For general three-way marginals, the Blowfish version had about **5% more
+  error under bounded DP** and **15% more under unbounded DP**, averaged across
+  the five privacy budgets.
+- For range queries, the Blowfish version was better in **63% of the bounded
+  comparisons**, but only **27% of the unbounded comparisons**.
+- At the largest privacy budget, the widest age queries had **32.0 records of
+  error** with bounded Blowfish, compared with **113.4** for bounded standard
+  AIM.
+
+So the simple conclusion is:
+
+> The Blowfish policy helps the wide range queries it was designed for,
+> especially with bounded neighbours, but it does not improve overall accuracy.
+
+See [the results](docs/experiment-results.md) for the small set of supporting
+tables and [the conclusion](docs/conclusions.md) for the interpretation.
+
+## Important scope note
+
+The experiment currently evaluates the **fitted probabilistic model**, which is
+the main output of the AIM algorithm. It does not save a sampled synthetic CSV.
+Private-PGM can sample records from the model, but sampling adds another source
+of random error. The current measurements therefore isolate the mechanism more
+cleanly, but the repository should not be described as delivering a final
+synthetic Adult CSV.
+
+## Where to start in the code
+
+Read these files in this order:
+
+1. [`experiment/run.py`](experiment/run.py) — runs the four configurations.
+2. [`experiment/mechanism/aim.py`](experiment/mechanism/aim.py) — the
+   select–measure–fit loop.
+3. [`experiment/mechanism/datasets/adult.py`](experiment/mechanism/datasets/adult.py)
+   — the Adult attributes and their policy graphs.
+4. [`experiment/evaluation/metrics.py`](experiment/evaluation/metrics.py) — the
+   two accuracy measures.
+5. [`experiment/mechanism/policy.py`](experiment/mechanism/policy.py) — the
+   graph transform. You only need its public `graph` and `transform` ideas to
+   explain the experiment. The direct matrix implementation is isolated in
+   `experiment/mechanism/_dense_solver.py`.
+
+For a short walkthrough of how the files connect, read
+[`docs/architecture.md`](docs/architecture.md).
+
+## Reproduce the saved results
+
+The existing result file can be analysed without rerunning the experiment:
 
 ```bash
 export PYTHONPATH=experiment/mechanism:experiment/evaluation
-
-python experiment/run.py                    # the sweep -- 100 runs, ~20 min
-python experiment/evaluation/analyze.py     # tables
-python experiment/evaluation/figures.py     # figures -> docs/figures/
+.venv/bin/python experiment/evaluation/analyze.py
 ```
 
-`run.py` writes `experiment/results/sweep.json` after each budget block, so
-partial results survive an interrupt. The committed `sweep.json` is what the
-results doc reports, so `analyze.py` and `figures.py` work without re-running.
+This prints the headline findings. Add `--full` for every
+budget-by-attribute table.
 
-Each module has a self-test:
+To regenerate the figures:
 
 ```bash
-python experiment/mechanism/data.py      # dataset invariants
-python experiment/mechanism/policy.py    # graph sizes, sensitivity, round-trip
-python experiment/mechanism/pgm.py       # axis alignment, the P_G query, its adjoint
-python experiment/mechanism/aim.py       # end-to-end smoke test
+.venv/bin/python experiment/evaluation/figures.py
 ```
 
-## Layout
+For a shorter end-to-end check, run one budget and one seed across all four
+configurations. It writes a separate file so it cannot overwrite the full
+results:
 
-```
-dataset/adult.csv          32,561 records
-experiment/
-  mechanism/               the DP algorithm -- sees real data, spends budget
-    data.py                load Adult into integer-encoded records
-    policy.py              Blowfish policy graphs: build, transform, sensitivity
-    pgm.py                 Private-PGM adapter: cliques, the P_G query, the fit
-    aim.py                 the SELECT / MEASURE / refit loop
-  evaluation/              scoring -- post-processing, sees ground truth
-    metrics.py             workload error, range error by width
-    analyze.py             sweep.json -> tables
-    figures.py             sweep.json -> SVGs
-  run.py                   the harness, the only module importing both sides
+```bash
+.venv/bin/python experiment/run.py --quick  # -> experiment/results/quick.json
 ```
 
-The `mechanism/` / `evaluation/` split is the **privacy boundary**, not just
-tidiness: `mechanism/` is what would ship, `evaluation/` reads ground truth to
-score the output — something you could not do in a real deployment. Nothing in
-`mechanism/` imports `evaluation/`, and that is checkable.
+To rerun all 100 experiments (about 2.8 hours on the machine used for this
+project):
+
+```bash
+.venv/bin/python experiment/run.py
+```
+
+The sweep is:
+
+```text
+5 privacy budgets × 4 configurations × 5 random seeds = 100 runs
+```
+
+All commands must be run from the project root with `PYTHONPATH` set as shown.
+
+## Documentation levels
+
+- [Architecture](docs/architecture.md): short code walkthrough.
+- [Results](docs/experiment-results.md): essential measurements only.
+- [Conclusions](docs/conclusions.md): what can and cannot be claimed.
+- [Technical specification](docs/policy-aware-aim-spec.md): detailed formulas,
+  privacy accounting, and regression values. This is reference material.
+
+The older five-attribute experiment is frozen in [`docs/archive/`](docs/archive/).

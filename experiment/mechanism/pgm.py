@@ -1,78 +1,86 @@
-"""Inference: Private-PGM (`mbi`) fitted to the noisy measurements.
+"""Small adapter between the experiment and Private-PGM (``mbi``).
 
-Every measurement is a linear function of one marginal, so a set of them is one
-over-determined system in one unknown -- the data distribution.  Private-PGM
-minimises
+``marginal`` asks either the real data or a fitted model for the same marginal.
+``fit`` combines all noisy measurements into a graphical model without forming
+the full joint distribution. ``Transform`` lets a Blowfish edge-space
+measurement participate in the same fit as a standard count measurement.
 
-    sum_r  || (Q_r M_r(model) - y_r) / scale_r ||^2
-
-by mirror descent over the *marginal polytope*, representing the model as a
-graphical model over the measured cliques rather than as a dense joint.  The
-model class is the same log-linear family the old dense fit reached; what
-changes is that the junction tree is built explicitly instead of the whole
-joint being held in memory.
-
-This module is the adapter, and it is deliberately thin.  Three things have to
-be translated at the boundary:
-
-  cliques     the rest of this codebase names marginals by axis index -- (0, 3)
-              -- because `policy` and the scoring code index into SIZES.  mbi
-              names them by attribute -- ("age", "workclass").  `clique`
-              converts, and the *order* matters: mbi's `project` is
-              order-sensitive, and policy.product_edges lays cells out in C
-              order over S.
-
-  marginals   `marginal` works on the true `Dataset` and on a fitted model
-              alike, because mbi gives both the same `project` interface.  No
-              caller ever holds the joint: that is what decouples the number of
-              attributes from memory.
-
-  the policy  mbi's LinearMeasurement carries a `query` -- any linear function
-              of the marginal -- and its loss is ||query(mu) - y||^2/stddev^2.
-              That is exactly the Blowfish transform's slot: `Transform` below
-              is P_G^-1, so the residual is taken in edge space where the noise
-              is isotropic, and mbi's autodiff supplies the adjoint that used
-              to be written by hand as `Graph.back`.
-
-  the total   mirror descent takes `known_total` rather than renormalising each
-              iteration.  It must be passed explicitly here: mbi can infer it
-              from the measurements, but only from *identity* ones, and in the
-              policy arm every measurement lives on the edges instead.
+The rest of this file handles axis-name conversion, JAX configuration, and the
+known record total required by Private-PGM.
 """
+import os
+
 import jax
 
 # mbi stalls or diverges in float32; the counts here run to 32,561.
 jax.config.update("jax_enable_x64", True)
 
+# At fourteen attributes this module is compile-bound, not compute-bound.  The
+# model is small -- a few hundred KB of potentials, junction-tree cliques in the
+# tens of thousands of cells -- but SELECT projects 91 candidates per round and
+# the scoring projects 364, and *the clique set changes every round*, so every
+# one of those is a program XLA has never seen and will never see again.
+# Measured cold, one run was 703s of which roughly 500s was compilation.
+#
+# Two settings turn that around.  Neither touches a number: a projection is the
+# same variable elimination either way, and the sweep's workload error agrees to
+# every digit printed.
+#
+#   persistent cache    compilation is keyed by shape, and the shapes recur
+#                       across rounds, seeds and arms even when whole programs
+#                       do not.  Paying once for the sweep instead of once per
+#                       run is a 4-5x saving on its own.
+#   eager projections   jit fuses a projection into a single program unique to
+#                       (clique set, query shape), which the cache can never
+#                       reuse.  Run loose, the same work decomposes into
+#                       primitives the cache hits constantly.  `fit` keeps jit,
+#                       because it runs one program a thousand times over --
+#                       which is what jit is actually for.
+#
+# Together: 1758s -> 99s for one run and its scoring.
+CACHE = os.environ.get("BLOWFISH_JAX_CACHE", ".jaxcache")
+jax.config.update("jax_compilation_cache_dir", CACHE)
+jax.config.update("jax_persistent_cache_min_entry_size_bytes", 0)
+jax.config.update("jax_persistent_cache_min_compile_time_secs", 0.0)
+
 import jax.numpy as jnp                                     # noqa: E402
 import numpy as np                                          # noqa: E402
 from mbi import Dataset, Domain, Factor, LinearMeasurement, estimation  # noqa: E402
 
-from data import ATTRS, SIZES                               # noqa: E402
-
-DOMAIN = Domain(ATTRS, SIZES)
+_DOMAINS = {}
 
 
-def clique(S):
+def domain(sch):
+    """mbi's Domain for a schema, built once and reused."""
+    if sch not in _DOMAINS:
+        _DOMAINS[sch] = Domain(sch.names, sch.sizes)
+    return _DOMAINS[sch]
+
+
+def clique(S, sch):
     """Axis-index tuple -> mbi's attribute-name tuple, order preserved."""
-    return tuple(ATTRS[i] for i in S)
+    return tuple(sch.attrs[i].name for i in S)
 
 
-def dataset(recs):
+def dataset(recs, sch):
     """The true data as something marginals can be projected out of."""
-    return Dataset(recs, DOMAIN)
+    return Dataset(recs, domain(sch))
 
 
-def marginal(p, S):
+def marginal(p, S, sch):
     """Sum `p` down to the axes in S.
 
     `p` is anything mbi can project -- the true `Dataset` or a fitted model --
     which is why `select` and the scoring can treat the two alike.  Neither
     path forms the joint: a Dataset counts records into the clique's cells, and
     a model runs variable elimination over the junction tree.
+
+    Run eagerly, for the reason given at the top of the module.  This is the
+    read side; `fit` is the write side and stays jitted.
     """
-    return np.asarray(p.project(clique(S)).datavector()).reshape(
-        [SIZES[i] for i in S])
+    with jax.disable_jit():
+        return np.asarray(p.project(clique(S, sch)).datavector()).reshape(
+            [sch.attrs[i].size for i in S])
 
 
 def total(p):
@@ -95,13 +103,14 @@ class Transform:
 
     def __init__(self, G):
         self.G = G
-        self.Z = jnp.asarray(G.Z)
-        self.U = jnp.asarray(G.U)
-        self.V = jnp.asarray(G.V)
+        self.inverse = jnp.asarray(G.solver.inverse)
+        self.source = jnp.asarray(G.source)
+        self.target = jnp.asarray(G.target)
 
     def __call__(self, f):
-        z = jnp.concatenate([self.Z @ f.datavector(), jnp.zeros(1)])
-        return z[self.U] - z[self.V]
+        z = jnp.concatenate([self.inverse @ f.datavector().reshape(-1),
+                             jnp.zeros(1)])
+        return z[self.source] - z[self.target]
 
     __hash__ = object.__hash__
 
@@ -113,14 +122,18 @@ _CACHE = {}
 
 
 def transform(G):
-    """The query for one policy graph, built once and reused."""
-    key = (G.S, G.bounded)
+    """The query for one policy graph, built once and reused.
+
+    Keyed by the graph's own schema too: two schemas can name the same axis
+    tuple and mean different things.
+    """
+    key = (G.sch, G.S, G.bounded)
     if key not in _CACHE:
         _CACHE[key] = Transform(G)
     return _CACHE[key]
 
 
-def fit(meas, scales, n, iters, graphs=None, potentials=None):
+def fit(meas, scales, n, iters, sch, graphs=None, potentials=None):
     """Fit a graphical model to the measurements so far.
 
     `scales[S]` already carries the policy sensitivity and the 1/sqrt(k) of
@@ -137,10 +150,10 @@ def fit(meas, scales, n, iters, graphs=None, potentials=None):
     # `meas[S]` keeps the marginal's natural shape in the stock arm and is
     # already flat in edge space, so ravel covers both.
     ms = [LinearMeasurement(
-              np.asarray(y).ravel(), clique(S), stddev=float(scales[S]),
+              np.asarray(y).ravel(), clique(S, sch), stddev=float(scales[S]),
               query=transform(graphs[S]) if S in graphs else Factor.datavector)
           for S, y in meas.items()]
-    return estimation.mirror_descent(DOMAIN, ms, known_total=float(n),
+    return estimation.mirror_descent(domain(sch), ms, known_total=float(n),
                                      potentials=potentials, iters=iters)
 
 
@@ -151,8 +164,10 @@ if __name__ == "__main__":
 
     import policy
     from data import load
+    from datasets import adult
 
-    true = dataset(load())
+    recs, sch = load(adult)
+    true = dataset(recs, sch)
     rng = np.random.default_rng(0)
 
     # 1. Axis alignment.  mbi flattens a marginal in the same C order that
@@ -160,12 +175,13 @@ if __name__ == "__main__":
     # silently wrong rather than broken, so check it directly: project a Factor
     # built from one marginal down to every sub-clique.
     bad = 0
-    for S in itertools.combinations(range(len(SIZES)), 3):
-        f = Factor(DOMAIN.project(clique(S)), jnp.asarray(marginal(true, S)))
+    for S in sch.three_way():
+        f = Factor(domain(sch).project(clique(S, sch)),
+                   jnp.asarray(marginal(true, S, sch)))
         for r in (1, 2):
             for T in itertools.combinations(S, r):
-                bad += np.abs(np.asarray(f.project(clique(T)).datavector())
-                              - marginal(true, T).ravel()).max() > 1e-6
+                bad += np.abs(np.asarray(f.project(clique(T, sch)).datavector())
+                              - marginal(true, T, sch).ravel()).max() > 1e-6
     print(f"axis alignment: {bad} mismatched sub-clique projections")
     assert bad == 0
 
@@ -175,12 +191,12 @@ if __name__ == "__main__":
           f"{'|autodiff - back|':>20}")
     for S in [(0,), (3,), (4,), (2, 4), (0, 3), (3, 4)]:
         for bounded in (False, True):
-            G = policy.graph(S, bounded)
-            q, x = transform(G), marginal(true, S)
-            f = Factor(DOMAIN.project(clique(S)), jnp.asarray(x))
+            G = policy.graph(S, sch, bounded)
+            q, x = transform(G), marginal(true, S, sch)
+            f = Factor(domain(sch).project(clique(S, sch)), jnp.asarray(x))
             e_fwd = np.abs(np.asarray(q(f)) - G.transform(x)).max()
 
-            y = G.transform(x) + rng.normal(0, 5.0, size=len(G.U))
+            y = G.transform(x) + rng.normal(0, 5.0, size=len(G.source))
             loss = lambda v: 0.5 * jnp.sum(                    # noqa: E731
                 (q(Factor(f.domain, v)) - jnp.asarray(y)) ** 2)
             e_adj = np.abs(np.asarray(jax.grad(loss)(jnp.asarray(x))
@@ -192,12 +208,12 @@ if __name__ == "__main__":
 
     # 3. A fit honours the total it was given, stays non-negative, and is
     # projectable by exactly the same call as the true data.
-    meas = {S: marginal(true, S) for S in [(0,), (2,), (4,), (0, 2)]}
-    m = fit(meas, dict.fromkeys(meas, 1.0), 32561.0, 100)
+    meas = {S: marginal(true, S, sch) for S in [(0,), (2,), (4,), (0, 2)]}
+    m = fit(meas, dict.fromkeys(meas, 1.0), 32561.0, 100, sch)
     print(f"\nfit: total {total(m):.1f} (asked 32561.0), "
           f"true total {total(true):.1f}")
     assert abs(total(m) - 32561.0) < 1.0
     for S in [(0,), (1, 3), (0, 2, 4)]:
-        assert marginal(m, S).shape == marginal(true, S).shape
-        assert marginal(m, S).min() >= 0
+        assert marginal(m, S, sch).shape == marginal(true, S, sch).shape
+        assert marginal(m, S, sch).min() >= 0
     print("model and data project alike on 1-, 2- and 3-way cliques")

@@ -1,30 +1,14 @@
-"""Run the sweep.  Writes experiment/results/sweep.json.
+"""Run the 2 x 2 experiment and write ``experiment/results/sweep.json``.
 
-The harness, and the only module that imports from both sides:
+The two choices are the neighbour rule (bounded or unbounded) and the
+measurement (standard marginal counts or the Blowfish graph transform). Five
+privacy budgets x four configurations x five seeds gives 100 runs.
 
-    mechanism/   the DP algorithm.  Sees the real data, spends the budget.
-    evaluation/  scores its output against ground truth.  Post-processing
-                 only, and something you could not do in a real deployment.
-
-Four arms at every budget -- a 2x2 over the two things the experiment varies:
-
-                     |  stock (release the marginal)  |  policy (release x_G)
-    -----------------+--------------------------------+----------------------
-    bounded DP       |  bounded-stock                 |  bounded-policy
-    unbounded DP     |  unbounded-stock               |  unbounded-policy
-
-The columns isolate the **mechanism**: what the P_G transform does, holding the
-privacy definition fixed.  The rows isolate the **relaxation**: what a Blowfish
-policy is worth, and that depends entirely on the baseline.  Bounded DP must
-protect every substitution in one step, so a threshold policy excuses it from
-most of them.  Unbounded DP never protected substitutions cheaply to begin
-with, so there is nothing there to relax.
-
-Five zCDP budgets x four arms x five seeds = 100 runs, all on the same seeds so
-every comparison is paired.
-
-    python experiment/run.py            # from the project root
+This is the only module that imports both the private mechanism and the
+evaluation code. See the project README for the experiment in plain language.
 """
+import argparse
+import importlib
 import json
 import time
 
@@ -35,34 +19,50 @@ from data import load
 
 RHOS = [0.000625, 0.0025, 0.01, 0.04, 0.16]
 SEEDS = list(range(5))
-ARMS = [(b, p) for b in (True, False) for p in (False, True)]
+# (bounded, use_policy), in the same order used by the results tables.
+ARMS = [
+    (True, False),    # bounded-stock
+    (True, True),     # bounded-policy
+    (False, False),   # unbounded-stock
+    (False, True),    # unbounded-policy
+]
 OUT = "experiment/results/sweep.json"
+QUICK_OUT = "experiment/results/quick.json"
 
 
 def label(bounded, policy):
     return f"{'bounded' if bounded else 'unbounded'}-{'policy' if policy else 'stock'}"
 
 
-def evaluate(true, est):
+def evaluate(true, est, sch):
     """Both metrics for one fitted model, against the true data."""
     return {
-        "wl_mean": metrics.workload_error(true, est),
-        "range": {str(a): metrics.range_by_stratum(true, est, a)
-                  for a in metrics.ORDINAL},
+        "wl_mean": metrics.workload_error(true, est, sch),
+        "range": {str(a): metrics.range_by_stratum(true, est, a, sch)
+                  for a in sch.ordinal_axes},
     }
 
 
-def main():
-    true = pgm.dataset(load())
+def main(dataset="adult", out=OUT, quick=False):
+    spec = importlib.import_module(f"datasets.{dataset}")
+    recs, sch = load(spec)
+    true = pgm.dataset(recs, sch)
+    rhos = [max(RHOS)] if quick else RHOS
+    seeds = [SEEDS[0]] if quick else SEEDS
+    print(f"{sch}: {len(sch.candidates())} candidates, "
+          f"{len(sch.three_way())} 3-way workload", flush=True)
+    if quick:
+        print(f"quick run: rho={rhos[0]}, seed={seeds[0]}, four configurations",
+              flush=True)
     rows = []
     t0 = time.time()
 
-    for rho in RHOS:
+    for rho in rhos:
         for bounded, pol in ARMS:
-            for seed in SEEDS:
-                est, picked = aim.run(true, rho, seed,
+            for seed in seeds:
+                est, picked = aim.run(true, sch, rho, seed,
                                       use_policy=pol, bounded=bounded)
-                row = evaluate(true, est)
+                row = evaluate(true, est, sch)
                 row.update(rho=rho, seed=seed, policy=pol, bounded=bounded,
                            arm=label(bounded, pol),
                            distinct=len(set(picked)),
@@ -71,10 +71,24 @@ def main():
                 print(f"[{time.time()-t0:6.0f}s] rho={rho:<9} "
                       f"{label(bounded, pol):<18} seed={seed} "
                       f"wl={row['wl_mean']:.4f}", flush=True)
-        json.dump(rows, open(OUT, "w"))
+        # The schema travels with the results.  It is what lets `analyze.py` and
+        # `figures.py` stay JSON-only across more than one dataset -- they read
+        # the attribute names, the thetas and which axes are ordinal from here
+        # instead of holding a literal -- and it makes an archived sweep
+        # self-describing.
+        with open(out, "w") as f:
+            json.dump({"schema": sch.describe(), "rows": rows}, f)
 
-    print(f"done in {time.time()-t0:.0f}s -> {OUT}")
+    print(f"done in {time.time()-t0:.0f}s -> {out}")
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--dataset", default="adult",
+                    help="module in mechanism/datasets/ (default: adult)")
+    ap.add_argument("--out", help="result JSON path")
+    ap.add_argument("--quick", action="store_true",
+                    help="run rho=0.16, seed=0 for all four configurations")
+    a = ap.parse_args()
+    out = a.out or (QUICK_OUT if a.quick else OUT)
+    main(a.dataset, out, a.quick)

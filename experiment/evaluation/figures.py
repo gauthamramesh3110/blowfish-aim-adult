@@ -9,16 +9,25 @@ off the legend directly.
 
     python experiment/evaluation/figures.py     # from the project root
 """
-import json
+import sys
 
 import numpy as np
 
-RES = json.load(open("experiment/results/sweep.json"))
+import results
+
+PATH = sys.argv[1] if len(sys.argv) > 1 else "experiment/results/sweep.json"
+RES, ORD = results.load(PATH)          # ORD: ordinal axis -> (name, theta)
 OUT = "docs/figures/"
 
 RHOS = sorted({r["rho"] for r in RES})
 BANDS = ["1-2", "3-5", "6-10", "11-20", ">20"]
-ORD = {"0": ("age", 7), "1": ("hours.per.week", 8), "2": ("education.num", 2)}
+
+# Two categorical slots, and deliberately only two: every figure here encodes
+# the privacy definition by colour and everything else by position, dash or
+# panel.  Six ordinal attributes were tried as six hues and rejected -- on the
+# all-pairs list (six lines crossing in one axes) the green/orange pair falls to
+# CVD dE 3.2, and those two carried opposite readings.  Slots 1-2 clear every
+# check on the all-pairs list in both modes.
 
 # (bounded, policy) -> (label, colour, dashed)
 ARMS = [(True, False, "bounded stock", "s1", True),
@@ -30,10 +39,10 @@ W, H = 680, 380
 L, RGT, TOP, BOT = 66, 150, 66, 52          # margins: plot box is what's left
 
 CSS = (":root{--sf:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--mut:#898781;"
-       "--gr:#e1e0d9;--ax:#c3c2b7;--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;}"
+       "--gr:#e1e0d9;--ax:#c3c2b7;--s1:#2a78d6;--s2:#eb6834;}"
        "@media (prefers-color-scheme:dark){:root{--sf:#1a1a19;--ink:#ffffff;"
        "--ink2:#c3c2b7;--mut:#898781;--gr:#2c2c2a;--ax:#383835;--s1:#3987e5;"
-       "--s2:#d95926;--s3:#199e70;}}"
+       "--s2:#d95926;}}"
        ".t{font:13px system-ui,sans-serif;fill:var(--ink2)}"
        ".ti{font:600 15px system-ui,sans-serif;fill:var(--ink)}"
        ".sub{font:12px system-ui,sans-serif;fill:var(--mut)}"
@@ -126,11 +135,13 @@ class Plot:
 
 def fig_workload():
     """AIM's own metric across the budget sweep, all four arms."""
+    top = max(mean(r, b, p, ["wl_mean"]) for r in RHOS
+              for b, p, _, _, _ in ARMS) * 1.15
     g = Plot("3-way workload error, all four arms",
              "3-way workload error, AIM's native metric. Mean over 5 seeds. "
              "Lower is better.",
              "zCDP budget rho (geometric, x4 per step)",
-             [str(r) for r in RHOS], 0.80, 0.0, "{:.2f}")
+             [str(r) for r in RHOS], top, 0.0, "{:.2f}")
     for bounded, pol, lab, col, dash in ARMS:
         g.line([mean(r, bounded, pol, ["wl_mean"]) for r in RHOS], col, dash)
     g.legend([(l, c, d) for _, _, l, c, d in ARMS])
@@ -142,10 +153,16 @@ def fig_range(ax, rho, name):
     attr, theta = ORD[ax]
     series = {(b, p): [mean(rho, b, p, ["range", ax, w]) for w in BANDS]
               for b, p, _, _, _ in ARMS}
-    top = max(v for s in series.values() for v in s if v == v) * 1.12
+    # An axis absent from this sweep -- an older results file, or one whose
+    # bands are all narrower than the first band -- has nothing to draw.
+    vals = [v for s in series.values() for v in s if v == v]
+    if not vals:
+        print(f"skipped {name}: no data for axis {ax}")
+        return
+    top = max(vals) * 1.12
     g = Plot(f"Range error on {attr}, by interval width",
              f"rho = {rho}, mean over 5 seeds, in records. Lower is better. "
-             f"Policy threshold theta = {theta}.",
+             f"Policy threshold theta = {results.theta(theta)}.",
              "interval width (number of adjacent values summed)",
              BANDS, top)
     for bounded, pol, lab, col, dash in ARMS:
@@ -154,70 +171,92 @@ def fig_range(ax, rho, name):
     g.save(name)
 
 
-def fig_ratio_2x2(rho):
-    """policy / stock against width, one panel per privacy definition."""
-    pw, ph, gap, top, left = 250, 210, 60, 92, 62
-    W2, H2 = left + 2 * pw + gap + 120, top + ph + 66
-    ymax = 2.2
+def fig_ratio_facets(rho):
+    """policy / stock against width: one small panel per ordinal x relation.
+
+    Faceted rather than six lines in two axes.  Six overlapping series need six
+    categorical hues, and six hues do not separate on the all-pairs list -- the
+    green/orange pair sits at CVD dE 3.2, and those two carry opposite readings
+    here.  One series per panel removes the question: identity comes from the
+    row label, and colour is left to carry the one thing it separates cleanly,
+    which is the privacy definition.
+    """
+    pw, ph = 210, 74                       # one panel
+    left, top, cgap, rgap = 132, 96, 54, 30
+    W2 = left + 2 * pw + cgap + 30
+    H2 = top + len(ORD) * (ph + rgap) + 34
+    ymax = 2.4
 
     def px(i, j):
-        return left + i * (pw + gap) + pw * j / (len(BANDS) - 1)
+        return left + i * (pw + cgap) + pw * j / (len(BANDS) - 1)
 
-    def py(v):
-        return top + ph - (min(v, ymax) / ymax) * ph
+    def py(r, v):
+        y0 = top + r * (ph + rgap)
+        return y0 + ph - (min(v, ymax) / ymax) * ph
 
     p = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W2} {H2}"'
          f' width="{W2}" height="{H2}" role="img"'
-         f' aria-label="Range error ratio, bounded vs unbounded">',
+         f' aria-label="Range error ratio by attribute and privacy definition">',
          f"<style>{CSS}</style>",
          f'<rect width="{W2}" height="{H2}" fill="var(--sf)"/>',
-         f'<text x="26" y="28" class="ti">Range error ratio, policy / stock,'
-         f' within each privacy definition</text>',
-         f'<text x="26" y="48" class="sub">Range error ratio, policy / stock,'
-         f' within each privacy definition. rho = {rho}. Below the dashed line'
-         f' the transform wins.</text>']
+         f'<text x="26" y="30" class="ti">Range error ratio, policy / stock,'
+         f' by attribute</text>',
+         f'<text x="26" y="50" class="sub">rho = {rho}. Below the dashed line at'
+         f' 1.0 the transform wins. Blue: bounded DP. Orange: unbounded.</text>']
 
-    for i, (bounded, rel) in enumerate([(True, "BOUNDED"), (False, "UNBOUNDED")]):
-        for gl in range(5):
-            v = ymax * gl / 4
-            p.append(f'<line x1="{px(i,0):.1f}" y1="{py(v):.1f}"'
-                     f' x2="{px(i,4):.1f}" y2="{py(v):.1f}"'
-                     f' stroke="var(--gr)" stroke-width="1"/>')
+    for i, (bounded, rel, col) in enumerate([(True, "BOUNDED", "s1"),
+                                             (False, "UNBOUNDED", "s2")]):
+        p.append(f'<text x="{(px(i,0)+px(i,4))/2:.1f}" y="{top-30}" class="lb"'
+                 f' fill="var(--{col})" text-anchor="middle">{rel}</text>')
+        for r, ax in enumerate(ORD):
+            attr, theta = ORD[ax]
+            # frame: the 1.0 rule is the only gridline that means anything
+            p.append(f'<line x1="{px(i,0):.1f}" y1="{py(r,1.0):.1f}"'
+                     f' x2="{px(i,4):.1f}" y2="{py(r,1.0):.1f}"'
+                     f' stroke="var(--ink2)" stroke-width="1"'
+                     f' stroke-dasharray="4 3"/>')
+            p.append(f'<line x1="{px(i,0):.1f}" y1="{py(r,0.0):.1f}"'
+                     f' x2="{px(i,4):.1f}" y2="{py(r,0.0):.1f}"'
+                     f' stroke="var(--ax)" stroke-width="1"/>')
             if i == 0:
-                p.append(f'<text x="{left-10}" y="{py(v)+4:.1f}" class="t"'
-                         f' text-anchor="end">{v:.1f}</text>')
-        p.append(f'<line x1="{px(i,0):.1f}" y1="{py(1.0):.1f}"'
-                 f' x2="{px(i,4):.1f}" y2="{py(1.0):.1f}" stroke="var(--ink2)"'
-                 f' stroke-width="1" stroke-dasharray="4 3"/>')
-        p.append(f'<text x="{(px(i,0)+px(i,4))/2:.1f}" y="{top-14}" class="ti"'
-                 f' text-anchor="middle">{rel}</text>')
-        for j, b in enumerate(BANDS):
-            dy = 20 if j % 2 == 0 else 36
-            p.append(f'<text x="{px(i,j):.1f}" y="{top+ph+dy}" class="t"'
-                     f' text-anchor="middle">{b}</text>')
-        for ax, colour in zip(["0", "1", "2"], ["s1", "s2", "s3"]):
-            pts = []
+                p.append(f'<text x="{left-14}" y="{py(r,1.0)+4:.1f}" class="lb"'
+                         f' fill="var(--ink)" text-anchor="end">{attr}</text>')
+                p.append(f'<text x="{left-14}" y="{py(r,1.0)+20:.1f}" class="t"'
+                         f' text-anchor="end">theta = {results.theta(theta)}</text>')
+            pts, labels = [], []
             for j, b in enumerate(BANDS):
-                s = mean(rho, bounded, False, ["range", ax, b])
-                q = mean(rho, bounded, True, ["range", ax, b])
-                if s == s and q == q:
-                    pts.append((px(i, j), py(q / s)))
+                sv = mean(rho, bounded, False, ["range", ax, b])
+                qv = mean(rho, bounded, True, ["range", ax, b])
+                if sv == sv and qv == qv:
+                    pts.append((px(i, j), py(r, qv / sv)))
+                    labels.append((px(i, j), py(r, qv / sv), qv / sv))
+            if not pts:
+                continue
             d = " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
-            p.append(f'<path d="M{d}" fill="none" stroke="var(--{colour})"'
+            p.append(f'<path d="M{d}" fill="none" stroke="var(--{col})"'
                      f' stroke-width="2" stroke-linejoin="round"/>')
             for x, y in pts:
-                p.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4"'
-                         f' fill="var(--{colour})" stroke="var(--sf)"'
+                p.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.6"'
+                         f' fill="var(--{col})" stroke="var(--sf)"'
                          f' stroke-width="1.5"/>')
+            # The end points carry the reading; labelling every point is noise.
+            # Place each label on the far side of its point from the 1.0 rule,
+            # so a value near parity does not print on top of the rule.
+            # ...and anchored inward, so neither runs into the row label on the
+            # left nor off the panel on the right.
+            for (x, y, v), anc in ((labels[0], "start"), (labels[-1], "end")):
+                dy = -9 if v >= 1.0 else 17
+                p.append(f'<text x="{x:.1f}" y="{y+dy:.1f}" class="t"'
+                         f' text-anchor="{anc}">{v:.2f}</text>')
+            if r == len(ORD) - 1:
+                for j, b in enumerate(BANDS):
+                    p.append(f'<text x="{px(i,j):.1f}" y="{py(r,0.0)+18:.0f}"'
+                             f' class="t" text-anchor="middle">{b}</text>')
 
-    for n, (ax, colour) in enumerate(zip(["0", "1", "2"], ["s1", "s2", "s3"])):
-        attr, theta = ORD[ax]
-        p.append(f'<text x="{W2-112}" y="{top+18+n*20}" class="lb"'
-                 f' fill="var(--{colour})">{attr.split(".")[0]} (t={theta})</text>')
-    p.append(f'<text x="26" y="{H2-10}" class="sub">interval width '
+    p.append(f'<text x="26" y="{H2-8}" class="sub">interval width '
              f'(number of adjacent values summed)</text>')
-    open(OUT + "range-ratio-2x2.svg", "w").write("\n".join(p) + "\n</svg>")
-    print("wrote", OUT + "range-ratio-2x2.svg")
+    open(OUT + "range-ratio-by-attribute.svg", "w").write("\n".join(p) + "\n</svg>")
+    print("wrote", OUT + "range-ratio-by-attribute.svg")
 
 
 def fig_heatmap():
@@ -231,7 +270,7 @@ def fig_heatmap():
     pw, phh = cw * len(BANDS), ch * len(RHOS)
     left, top, colgap, rowgap = 84, 74, 46, 62
     W2 = left + 2 * pw + colgap + 96
-    H2 = top + 3 * (phh + rowgap) + 10
+    H2 = top + len(ORD) * (phh + rowgap) + 10
 
     def colour(r):
         """(css var, opacity) -- blue below parity, orange above."""
@@ -256,7 +295,8 @@ def fig_heatmap():
                                               (False, "UNBOUNDED")]):
             x0 = left + col * (pw + colgap)
             p.append(f'<text x="{x0}" y="{y0-10}" class="lb"'
-                     f' fill="var(--ink)">{attr} (t={theta}) — {rel}</text>')
+                     f' fill="var(--ink)">{attr} (t={results.theta(theta)})'
+                     f' — {rel}</text>')
             for i, rho in enumerate(RHOS):
                 if col == 0:
                     p.append(f'<text x="{left-10}" y="{y0+i*ch+ch/2+4:.0f}"'
@@ -300,5 +340,5 @@ if __name__ == "__main__":
     fig_workload()
     fig_range("0", 0.16, "range-age.svg")
     fig_range("1", 0.16, "range-hours.svg")
-    fig_ratio_2x2(0.16)
+    fig_ratio_facets(0.16)
     fig_heatmap()
