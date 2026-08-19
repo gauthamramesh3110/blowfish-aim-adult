@@ -74,7 +74,7 @@ def main(dataset="adult", out=OUT, quick=False):
         # The schema travels with the results.  It is what lets `analyze.py` and
         # `figures.py` stay JSON-only across more than one dataset -- they read
         # the attribute names, the thetas and which axes are ordinal from here
-        # instead of holding a literal -- and it makes an archived sweep
+        # instead of holding a literal -- and it makes a saved sweep
         # self-describing.
         with open(out, "w") as f:
             json.dump({"schema": sch.describe(), "rows": rows}, f)

@@ -115,7 +115,7 @@ def summary():
         won, total = range_score(bounded)
         print(f"  {name:<9} {won}/{total} ({100 * won / total:.0f}%)")
 
-    # Older archived sweeps store axis numbers but not attribute names. In that
+    # Older sweeps store axis numbers but not attribute names. In that
     # case axis 0 is the first ordinal attribute (age in the Adult experiments).
     age = next((ax for ax, (name, _) in ORD.items() if name == "age"),
                next(iter(ORD)))

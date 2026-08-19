@@ -157,5 +157,3 @@ All commands must be run from the project root with `PYTHONPATH` set as shown.
 - [Conclusions](docs/conclusions.md): what can and cannot be claimed.
 - [Technical specification](docs/policy-aware-aim-spec.md): detailed formulas,
   privacy accounting, and regression values. This is reference material.
-
-The older five-attribute experiment is frozen in [`docs/archive/`](docs/archive/).

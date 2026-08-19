@@ -1,14 +1,9 @@
-"""Adult, the original five attributes.
+"""Adult, reduced to the original five attributes.
 
-The experiment this project ran until the attribute set was widened; kept
-because it is the cheapest real test that the mechanism is schema-driven rather
-than Adult-driven.  It shares a CSV with `adult` and the first five columns are
-character-for-character the same, so any disagreement between the two is a bug
-in the threading, not in the spec.
-
-Its numbers are frozen in `docs/archive/five-attribute/` and
-`experiment/results/archive/sweep-5attr.json`, which makes it a regression test
-against a published artifact rather than against itself.
+This is kept because it is the cheapest real test that the mechanism is
+schema-driven rather than Adult-driven. It shares a CSV with `adult`, and the
+first five columns are character-for-character the same, so any disagreement
+between the two is a bug in the schema threading rather than in preprocessing.
 """
 from data import nominal, ordinal, rank
 from schema import full, partition, threshold

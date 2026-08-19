@@ -80,8 +80,8 @@ It lives in `mechanism/datasets/adult.py` as a column list; `data.load` turns
 that into records plus a `Schema`, and every mechanism function takes the schema
 as an argument. What follows is therefore the *reported instance* — the dataset
 these results were measured on — rather than something the code is built around.
-`datasets/adult5.py` is the archived five-attribute instance, kept as a
-regression test.
+`datasets/adult5.py` is a reduced five-attribute instance kept as a cheap test
+that the mechanism remains schema-driven.
 
 The CSV has fifteen columns. One is dropped: `education`, which is exactly 1:1
 with `education.num` — each of the sixteen labels maps to a single number and
@@ -107,9 +107,8 @@ because it is ordinal, which is what a threshold graph needs.
 | 12 | `sex` | sex | 2 | full |
 | 13 | `native.country` | country of birth | 42 | partition ×5 |
 
-The first five keep the indices they had in the five-attribute experiment
-(`docs/archive/`), so the policy table and the ordinal axis list extend rather
-than shift.
+The first five retain their historical indices, so the policy table and the
+ordinal axis list extend rather than shift.
 
 The implied joint is **9.41 × 10¹⁴ cells**. It is never formed anywhere: the
 data is held as records, the model as a graphical model over the measured

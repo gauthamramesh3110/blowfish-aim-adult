@@ -28,7 +28,7 @@ to it. `.vscode/settings.json` sets the same two paths for the editor.
 .venv/bin/python experiment/evaluation/figures.py     # sweep.json -> docs/figures/*.svg
 ```
 
-`analyze.py` and `figures.py` take an optional sweep path, so an archived run
+`analyze.py` and `figures.py` take an optional sweep path, so another saved run
 can be re-read without moving files.
 
 **There is no test framework.** Each module's `__main__` is its self-test, and
@@ -155,11 +155,7 @@ Read these before changing behaviour; they are current and detailed.
 | `docs/architecture.md` | module layout, the privacy boundary, mechanics of the transform |
 | `docs/experiment-results.md` | readings, figures, tables — the measurements only |
 | `docs/conclusions.md` | what the readings support, and next steps |
-| `docs/archive/` | superseded runs, frozen — never edited |
 | `docs/papers/` | the six source papers |
-
-Superseded sweeps live in `experiment/results/archive/sweep-<what>.json`; the
-convention is to archive before re-running, never to overwrite in place.
 
 **Results are load-bearing documentation.** Changing the mechanism invalidates
 every number in `experiment-results.md` and spec §12. Either re-run the sweep

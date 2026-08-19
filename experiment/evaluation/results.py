@@ -8,7 +8,7 @@ reads it back.
 Two shapes are accepted:
 
     {"schema": {...}, "rows": [...]}    written by run.py
-    [ ... ]                             pre-schema sweeps in results/archive/
+    [ ... ]                             legacy pre-schema sweeps
 
 For the older shape the axes are recovered from whichever keys the rows' `range`
 blocks carry, and labelled by index -- enough to plot, without inventing
