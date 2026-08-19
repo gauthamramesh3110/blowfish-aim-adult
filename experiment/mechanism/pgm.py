@@ -103,14 +103,14 @@ class Transform:
 
     def __init__(self, G):
         self.G = G
-        self.packed = G.kron.pack(jnp)      # eigenvectors and the rank-2c term
-        self.U = jnp.asarray(G.U)
-        self.V = jnp.asarray(G.V)
+        self.inverse = jnp.asarray(G.solver.inverse)
+        self.source = jnp.asarray(G.source)
+        self.target = jnp.asarray(G.target)
 
     def __call__(self, f):
-        z = jnp.concatenate([self.G.solve(f.datavector(), jnp, self.packed),
+        z = jnp.concatenate([self.inverse @ f.datavector().reshape(-1),
                              jnp.zeros(1)])
-        return z[self.U] - z[self.V]
+        return z[self.source] - z[self.target]
 
     __hash__ = object.__hash__
 
@@ -196,7 +196,7 @@ if __name__ == "__main__":
             f = Factor(domain(sch).project(clique(S, sch)), jnp.asarray(x))
             e_fwd = np.abs(np.asarray(q(f)) - G.transform(x)).max()
 
-            y = G.transform(x) + rng.normal(0, 5.0, size=len(G.U))
+            y = G.transform(x) + rng.normal(0, 5.0, size=len(G.source))
             loss = lambda v: 0.5 * jnp.sum(                    # noqa: E731
                 (q(Factor(f.domain, v)) - jnp.asarray(y)) ** 2)
             e_adj = np.abs(np.asarray(jax.grad(loss)(jnp.asarray(x))

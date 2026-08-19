@@ -113,15 +113,14 @@ than shift.
 
 The implied joint is **9.41 × 10¹⁴ cells**. It is never formed anywhere: the
 data is held as records, the model as a graphical model over the measured
-cliques, and the policy transform as a Kronecker factorisation (§5.2) — all
-three answer marginal queries without materialising the product of the domain.
+cliques, and the policy transform only builds matrices for the one- and two-way
+marginals that AIM can measure (§5.2).
 **Inference runs to convergence** — checked, not assumed: the fit is unchanged
 between 1,000 and 3,000 mirror-descent iterations (§12) — so nothing in the
 comparison is confounded by optimisation error.
 
-**Nothing in the mechanism now scales with the domain product.** Inference
-carries potentials on the measured cliques; the transform is `O(E)` in the
-product graph's edge list. The attribute count is a scope decision.
+Inference carries potentials on measured cliques rather than the full domain.
+The largest policy transform is `age × hours.per.week`, with 6,862 cells.
 
 `income` is fully protected, not treated as a public label. Neither are `sex`
 and `race`: all three carry complete graphs, which is standard-DP strength.
@@ -300,40 +299,40 @@ Then `L = I`, `Z = I`, `Δ₂ = 1`, and the SELECT penalty collapses to the cell
 count — the transform reduces to the identity exactly. This is the strongest
 available correctness test on the machinery.
 
-#### 5.2 Representation — an explicit edge list
+#### 5.2 Representation — direct dense solve
 
-The product graph is materialised as an **explicit edge list**. `P_G` itself is
-never built: every operation is a gather or scatter over the edge list, so
-`transform` is `z[U] − z[V]` and its adjoint is a pair of `bincount`s.
+The product graph is represented as an **edge list**. `P_G` itself is never
+built. The implementation reads directly as:
 
-**`L` is not built either, and neither is `L⁻¹`.** The Cartesian product's
-Laplacian is a Kronecker *sum* of the per-attribute Laplacians, so it
-diagonalises in the product of their eigenbases:
+> solve `L z = x`, then return `z[source] − z[target]`
 
-> `L_graph = (⊗ₐ Qₐ) · diag(Σₐ λₐ) · (⊗ₐ Qₐ)ᵀ`
+`DenseGraphSolver` constructs `L = P_G P_Gᵀ` directly from those edges,
+calculates `Z = L⁻¹` once, discards `L`, and caches `Z`. Applying the transform
+is then ordinary matrix multiplication followed by edge differences:
 
-and the bottom edges are the only thing added on top. Under **unbounded** that
-is `L = L_graph + I`: the spectrum shifts by one, `λ_min = 1` exactly, and
-`Z = L⁻¹` is diagonal in the same basis. Under **bounded** it is
-`L = L_graph + EEᵀ` with `E` holding one indicator column per connected
-component — diagonal plus rank `c` in the eigenbasis, where the diagonal is
-singular on exactly the `c` null modes, there being as many components as zero
-eigenvalues. Block-eliminating the invertible part returns it to diagonal plus
-rank `2c`.
+> `z = Z @ x` and `x_G = z[source] − z[target]`
 
-Either way `Z` is `diag(d) + G Hᵀ` in the eigenbasis, held in
-`O(k·c + Σₐ kₐ²)` instead of `k²`. Applying `Z`, taking its diagonal, and
-computing the effective resistances are all contractions against the per-axis
-eigenvectors. `Kron` in `_kron.py` is checked against a materialised `L⁻¹` for
-every marginal and both relations, agreeing to ~1e-13.
+The same cached `Z` gives the exact sensitivity terms directly:
 
-What remains is `O(E)`: the edge list, and the released vector, are one number
-per edge.
+> bottom resistance: `Z[u,u]`
+>
+> policy-edge resistance: `Z[u,u] + Z[v,v] − 2 Z[u,v]`
 
-The condensed statement above is what the specification needs. **What a
-Kronecker sum is, why the Cartesian product produces one, and why a sparse
-factorisation or a randomised sketch is not an acceptable substitute** are in
-[`kronecker-sum.md`](kronecker-sum.md).
+This approach is intentionally limited to at most 7,000 cells. AIM only builds
+one- and two-way transforms, whose maximum is 6,862 cells; evaluation may ask
+the fitted model for three-way marginals but does not construct policy graphs
+for them. The largest inverse is 359 MiB, and caching all 105 graphs under both
+neighbour definitions stores 1.38 GiB of inverse matrices. The full quick run
+peaked at 6.59 GiB including JAX and model fitting.
+
+The saved 100-run sweep predates this backend change. A four-arm check at
+`rho=0.16`, seed 0 selected exactly the same marginals, and workload errors
+differed by at most `5.3e-7`; the full sweep has not yet been regenerated on
+this experimental branch.
+
+The regression test reapplies `P_G P_Gᵀ` through the edge list and checks
+`L @ solve(v) = v` across every one- and two-way graph and both neighbour
+definitions; the maximum residual is `9.22e-12`.
 
 Graphs are **data independent**: they depend only on the policy, so building
 them costs no privacy budget and they can be cached freely.
@@ -741,12 +740,12 @@ both source papers. Per-marginal strategies are used.
 **Not measured.** Downstream utility (TSTR) and the attack / inference gap of
 Section 10 were not run.
 
-**Scale is no longer a memory question, but the round budget is a real
-constraint.** Private-PGM carries potentials on the measured cliques rather than
-the joint; nothing forms the joint at all; and §5.2's structured `L⁻¹` removed
-the last cells × cells object. What remains is `O(E)`, the edge list and the
-released vector — one number per edge — 419,243 across the 105 graphs the
-sweep builds. That is why all fourteen attributes now run.
+**Scale is bounded at the measured-marginal level.** Private-PGM carries
+potentials on measured cliques rather than the joint, so nothing forms the
+14-dimensional domain. The policy solver does store one cells × cells inverse
+per one- or two-way marginal, however. The current maximum is 6,862 cells and
+the solver rejects more than 7,000; a higher-cardinality dataset or a mechanism
+that measures three-way marginals would need a structured or sparse solver.
 
 What did not scale with it is the number of rounds. There are **91 candidate
 2-way marginals and 10 rounds**, so SELECT measures at most 11% of the candidate
@@ -841,7 +840,7 @@ constraint on the blocks, not a property of the transform.
 | invariant | where | why it matters |
 |---|---|---|
 | `P_G x_G` returns every cell, max abs error < 1e-10 | `policy.py` self-test | the transform is lossless |
-| unbounded `L` equals `L_graph + I`; bounded `L` equals `L_graph + EEᵀ` | `policy.py` dense comparison | bottom edges are represented correctly |
+| `L @ solve(v)` returns `v`, max abs error < 1e-8 | `policy.py` self-test | the cached dense inverse matches the edge-defined Laplacian |
 | bottom-edges-only reduces to `Δ₂ = 1`, penalty = `k` | Section 5.1 | the policy path reproduces stock exactly |
 | `income` (`K₂` + 2 bottom edges) gives `Δ₂ = 0.8165` | `policy.py` self-test | a non-tree is below 1; only a tree gives exactly 1 |
 | nothing in `mechanism/` imports `evaluation/` | `rg -n "import (metrics\|analyze\|figures)" experiment/mechanism/` | the privacy boundary holds |

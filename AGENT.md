@@ -54,7 +54,7 @@ they are the regression suite — run the one for whatever you touched:
 ```bash
 .venv/bin/python experiment/mechanism/schema.py   # partition blocks, edge lists, hashing
 .venv/bin/python experiment/mechanism/data.py     # domain sizes, every value observed
-.venv/bin/python experiment/mechanism/policy.py   # Delta_2, Kron vs dense inv(L), cache isolation
+.venv/bin/python experiment/mechanism/policy.py   # Delta_2, solver vs dense inv(L), cache isolation
 .venv/bin/python experiment/mechanism/pgm.py      # axis alignment, the P_G query, its adjoint
 .venv/bin/python experiment/mechanism/aim.py      # end-to-end smoke test, 4 configs
 ```
@@ -87,7 +87,7 @@ Mechanism modules, in dependency order:
 | `schema.py` | `Schema`, `Attribute`, the three graph kinds. No `mbi`, `jax` or CSV. |
 | `data.py` | CSV → integer records + a `Schema`. Encoders only; knows no dataset. |
 | `datasets/` | one module per dataset: a CSV path and a column list, nothing else |
-| `_kron.py` | internal structured `L⁻¹` implementation used by `policy.py` |
+| `_dense_solver.py` | builds and inverts `L = P_G P_Gᵀ` for `policy.py` |
 | `policy.py` | Blowfish policy graphs: `P_G`, transforms, sensitivity |
 | `pgm.py` | Private-PGM (`mbi`) adapter: clique naming, the `P_G` query, the fit |
 | `aim.py` | the SELECT / MEASURE / refit loop |
@@ -103,11 +103,10 @@ they must — keyed by `(S, bounded)` alone, a second schema would silently be
 handed the first one's graph.
 
 **Nothing ever forms the joint.** The 14-attribute domain is 9.41e14 cells. The
-data stays as records, the model is a graphical model over measured cliques, and
-`_kron.Kron` holds `L⁻¹` in the Kronecker eigenbasis rather than densely. Every
-quantity anyone asks for is a marginal. Adding an attribute is a scope decision,
-never a memory one — do not reintroduce anything that materialises the domain
-product.
+data stays as records and the model is a graphical model over measured cliques.
+The dense policy solver is limited to the one- and two-way marginals AIM
+measures, at most 6,862 cells here; it rejects more than 7,000 cells rather than
+risk an accidental allocation of a higher-dimensional transform.
 
 **`pgm.marginal(p, S, sch)` is the single accessor**, and `p` is *either* the
 true `mbi.Dataset` or a fitted model — `mbi` gives both the same `project`
@@ -156,9 +155,9 @@ ground per connected component, so `L` is near-singular and mirror descent needs
 the steps. At 300 the `bounded-policy` arm is 58% worse on the workload while
 the other three move by <3% (spec §12). Lowering it silently breaks one arm only.
 
-**`Δ₂` is a privacy parameter and must be exact.** That is why `_kron.Kron`
-computes effective resistances in closed form rather than using a sparse
-factorisation or a randomised sketch. Do not substitute an approximation.
+**`Δ₂` is a privacy parameter and must be exact.** `DenseGraphSolver` reads the
+needed diagonal and edge-resistance entries directly from `L⁻¹`. Do not
+substitute an approximation.
 
 **Budget accounting is zCDP throughout**: Gaussian costs `rho = 1/(2σ²)`,
 exponential costs `rho = ε²/8`. Under unbounded DP `n` is *not* public — it is
@@ -174,7 +173,6 @@ Read these before changing behaviour; they are current and detailed.
 | `docs/architecture.md` | module layout, the privacy boundary, mechanics of the transform |
 | `docs/experiment-results.md` | readings, figures, tables — the measurements only |
 | `docs/conclusions.md` | what the readings support, and next steps |
-| `docs/kronecker-sum.md` | the Kronecker sum: what it is, why `_kron.Kron` uses one |
 | `docs/archive/` | superseded runs, frozen — never edited |
 | `docs/papers/` | the six source papers |
 

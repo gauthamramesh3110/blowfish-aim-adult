@@ -1,5 +1,10 @@
 # Experiment results
 
+> **Experimental branch note:** The saved 100-run sweep predates the dense
+> solver. A four-arm check at `rho=0.16`, seed 0 selected the same marginals and
+> changed workload errors by at most `5.3e-7`, but the full sweep has not been
+> regenerated on this branch.
+
 ## Experiment setup
 
 The Adult dataset has 32,561 rows and 14 attributes. The experiment ran:

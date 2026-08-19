@@ -103,8 +103,8 @@ Read these files in this order:
    two accuracy measures.
 5. [`experiment/mechanism/policy.py`](experiment/mechanism/policy.py) — the
    graph transform. You only need its public `graph` and `transform` ideas to
-   explain the experiment. The advanced matrix implementation is isolated in
-   `experiment/mechanism/_kron.py`.
+   explain the experiment. The direct matrix implementation is isolated in
+   `experiment/mechanism/_dense_solver.py`.
 
 For a short walkthrough of how the files connect, read
 [`docs/architecture.md`](docs/architecture.md).
@@ -157,8 +157,5 @@ All commands must be run from the project root with `PYTHONPATH` set as shown.
 - [Conclusions](docs/conclusions.md): what can and cannot be claimed.
 - [Technical specification](docs/policy-aware-aim-spec.md): detailed formulas,
   privacy accounting, and regression values. This is reference material.
-- [Kronecker-sum note](docs/kronecker-sum.md): advanced implementation detail
-  used to make the graph transform fit in memory. It is not required to explain
-  the experiment.
 
 The older five-attribute experiment is frozen in [`docs/archive/`](docs/archive/).

@@ -193,26 +193,12 @@ The product graph is materialised as an **explicit edge list**. `P_G` itself is
 never built: every operation is a gather or scatter over the edge list, so
 `transform` is `z[U] − z[V]` and its adjoint is a pair of `bincount`s.
 
-**`L` is not built either, and neither is `L⁻¹`.** The Cartesian product's
-Laplacian is a Kronecker *sum* of the per-attribute Laplacians, so it
-diagonalises in the product of their eigenbases:
-
-> `L_graph = (⊗ₐ Qₐ) · diag(Σₐ λₐ) · (⊗ₐ Qₐ)ᵀ`
-
-and the bottom edges are the only thing added on top. Under **unbounded** that
-is `L = L_graph + I`: the spectrum shifts by one, `λ_min = 1` exactly, and
-`Z = L⁻¹` is diagonal in the same basis. Under **bounded** it is
-`L = L_graph + EEᵀ` with `E` holding one indicator column per connected
-component — diagonal plus rank `c` in the eigenbasis, where the diagonal is
-singular on exactly the `c` null modes, there being as many components as zero
-eigenvalues. Block-eliminating the invertible part returns it to diagonal plus
-rank `2c`.
-
-Either way `Z` is `diag(d) + G Hᵀ` in the eigenbasis, held in
-`O(k·c + Σₐ kₐ²)` instead of `k²`. Applying `Z`, taking its diagonal, and
-computing the effective resistances are all contractions against the per-axis
-eigenvectors. `Kron` in `policy.py` is checked against a materialised `L⁻¹` for
-every marginal and both relations, agreeing to ~1e-13.
+**`L` is not built either, and neither is `L⁻¹`.** The old implementation used
+an exact compact factorisation derived from the per-attribute graphs and the
+bottom edges. It held `O(k·c + Σₐ kₐ²)` values instead of `k²`, while still
+supporting multiplication by `L⁻¹`, its diagonal, and the effective
+resistances. The result was checked against a materialised `L⁻¹` for every
+marginal and both relations, agreeing to ~1e-13.
 
 What remains is `O(E)`: the edge list, and the released vector, are one number
 per edge.

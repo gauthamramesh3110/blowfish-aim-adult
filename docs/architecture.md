@@ -1,8 +1,7 @@
 # Code walkthrough
 
-This document explains enough of the code to present the experiment. It avoids
-the linear-algebra details isolated in `_kron.py`; those details support the
-implementation but are not the research question.
+This document explains enough of the code to present the experiment. The small
+amount of matrix code is isolated in `_dense_solver.py`.
 
 ## The whole program in one picture
 
@@ -11,7 +10,7 @@ run.py
  ├─ data.py + datasets/adult.py    load and encode Adult
  ├─ aim.py                         run one AIM configuration
  │   ├─ policy.py                  apply Blowfish when requested
- │   │   └─ _kron.py               internal structured matrix solver
+ │   │   └─ _dense_solver.py       direct matrix solver
  │   └─ pgm.py                     fit a Private-PGM model
  └─ metrics.py                     compare model with real data
       ↓
@@ -34,7 +33,7 @@ you need implementation details.
 | `experiment/mechanism/data.py` | Reads the CSV and converts values to integer codes. |
 | `experiment/mechanism/schema.py` | Stores attribute names, sizes, and graph types. |
 | `experiment/mechanism/policy.py` | Builds and applies the Blowfish graph transform. |
-| `experiment/mechanism/_kron.py` | Internal exact matrix solver used by `policy.py`. |
+| `experiment/mechanism/_dense_solver.py` | Builds and inverts the policy Laplacian. |
 | `experiment/mechanism/pgm.py` | Connects this project to Private-PGM. |
 | `experiment/evaluation/metrics.py` | Computes three-way and range-query error. |
 | `experiment/evaluation/analyze.py` | Prints tables from the saved JSON. |
@@ -108,9 +107,16 @@ A policy graph is attached to each attribute in `datasets/adult.py`.
 | Full | Protect every pair of values | sex or race |
 
 For a measured marginal, `policy.graph(...)` combines the relevant attribute
-graphs. `Graph.transform(...)` converts cell counts into weights on graph
-edges. Gaussian noise is added to those edge weights. `pgm.Transform` tells
-Private-PGM how predictions should be compared with that noisy measurement.
+graphs. `Graph.transform(x)` performs two operations:
+
+```text
+solve L z = x
+return the difference z[source] - z[target] for every policy edge
+```
+
+These differences are the transformed edge weights. Gaussian noise is added
+to them. `pgm.Transform` tells Private-PGM how predictions should be compared
+with that noisy measurement.
 
 For a presentation, this is enough:
 
@@ -118,8 +124,9 @@ For a presentation, this is enough:
 > to change the representation before adding noise. The rest of AIM still
 > selects marginals and fits a model in the same loop.
 
-The `Kron` class in `_kron.py` is a memory-efficient way to calculate this
-transform. It is implementation detail, not a separate experimental idea.
+`_dense_solver.py` builds `L`, calculates its inverse once, and reuses it. The
+largest inverse is 359 MiB; AIM never builds policy transforms for marginals
+above two dimensions.
 
 ## Evaluation
 

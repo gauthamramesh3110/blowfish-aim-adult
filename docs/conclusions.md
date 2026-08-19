@@ -1,5 +1,9 @@
 # Conclusion
 
+> **Experimental branch note:** These conclusions use the existing 100-run
+> sweep, which predates the dense solver. The new backend matched the four-arm
+> check, but the full sweep has not yet been regenerated on this branch.
+
 This experiment asked whether adding a Blowfish policy to AIM improves the
 queries targeted by that policy at the same privacy budget.
 

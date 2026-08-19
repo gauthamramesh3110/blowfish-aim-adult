@@ -334,13 +334,10 @@ operations:
 | `P_G r` | `bincount(U,r) - bincount(V,r)` (scatter) | O(edges) |
 
 `L = P_G P_G^T`, the grounded Laplacian, is **not built either** — nor its
-inverse `Z`, which would be cells x cells. The Cartesian product's Laplacian is
-a Kronecker sum of the per-attribute ones, so it diagonalises in the product of
-their eigenbases, and the bottom edges are all that is added on top: `+I` under
-unbounded, a rank-`c` term under bounded (spec §5.2). `Kron` holds `Z` as
-`diag(d) + G H^T` in that basis — `O(k*c + sum_a k_a^2)` rather than `k^2` —
-and applying it is a contraction against the per-axis eigenvectors. The
-transform is then two steps:
+inverse `Z`, which would be cells x cells. The old implementation stored an
+exact compact factorisation derived from the per-attribute graphs and the
+bottom edges, using `O(k*c + sum_a k_a^2)` rather than `k^2`. The transform is
+then two steps:
 
 ```
 z    = Z @ x        levels
@@ -448,11 +445,11 @@ Expect `total 32561.0` and the income split above.
 ```
 
 Prints the sensitivity table, the 2-way candidates, a round-trip check, and two
-things that guard the structured `L^-1`: `Kron` against a materialised dense
-inverse for every marginal and both relations (agreeing to ~1e-13), and three
-marginals up to all five attributes at once, which no dense inverse could have
-held. Building the graphs is now the fast part; the dense references in the
-test are what takes the time.
+things that guard the structured `L^-1`: comparison against a materialised
+dense inverse for every marginal and both relations (agreeing to ~1e-13), and
+three marginals up to all five attributes at once, which no dense inverse could
+have held. Building the graphs is now the fast part; the dense references in
+the test are what takes the time.
 
 ### 4. Inference self-test — under a minute
 
@@ -528,7 +525,7 @@ the path.
 
 **Nothing left scales with the domain.** Inference grows with the measured
 cliques; `data.load` and the scoring work marginal by marginal; and the policy
-transform holds `L^-1` in the Kronecker eigenbasis rather than densely. The
+transform holds `L^-1` in a compact structured form rather than densely. The
 **stock** arm runs on the full schema as it stands — 14 attributes of Adult,
 whose joint would be 9.2e16 cells, fit in **3.5 GB and 85 s** at `rho = 0.16`,
 10 rounds — and the **policy** arm now builds marginals that were flatly
