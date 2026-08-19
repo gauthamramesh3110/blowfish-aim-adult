@@ -30,6 +30,7 @@ cannot disagree.  They used to be two separate literals -- a value list in
 `data` and a `(lo, hi)` list in `policy` -- and reordering one would have
 changed Delta_2 with nothing to catch it.
 """
+import dataclasses
 import itertools
 from dataclasses import dataclass
 
@@ -192,6 +193,24 @@ class Schema:
                 f"{len(self.ordinal_axes)} ordinal)")
 
 
+def with_theta(sch, axis, theta):
+    """A copy of `sch` with one threshold axis re-parameterised.
+
+    For sweeping theta: the encoding does not depend on it -- theta changes the
+    graph, not the codes -- so the data is loaded once and the schema varied
+    afterwards.  The copy is a distinct `Schema`, so it hashes differently and
+    gets its own cache entries, which is exactly what stops one theta's graphs
+    being handed to another.
+    """
+    at = sch.attrs[axis]
+    assert isinstance(at.graph, Threshold), (
+        f"{at.name} carries {type(at.graph).__name__}, not a threshold graph")
+    attrs = list(sch.attrs)
+    attrs[axis] = dataclasses.replace(at, graph=Threshold(theta))
+    return dataclasses.replace(
+        sch, name=f"{sch.name}-{at.name}{theta}", attrs=tuple(attrs))
+
+
 if __name__ == "__main__":
     # The blocks a partition derives must equal the hand-written (lo, hi) lists
     # this replaces.  These three literals are the ones being deleted from
@@ -223,6 +242,13 @@ if __name__ == "__main__":
 
     s = Schema("toy", (Attribute("a", 4, Threshold(1), True),
                        Attribute("b", 3, Full(("x", "y", "z")), False)))
+    t = with_theta(s, 0, 3)
+    assert t.attrs[0].graph.theta == 3 and s.attrs[0].graph.theta == 1
+    assert t.attrs[1] == s.attrs[1] and hash(t) != hash(s)
+    assert len(t.axis_edges(0)) > len(s.axis_edges(0))
+    print(f"with_theta: {s.name} theta=1 -> {t.name} theta=3, "
+          f"{len(s.axis_edges(0))} -> {len(t.axis_edges(0))} edges, "
+          f"other axes untouched")
     assert hash(s) == hash(Schema("toy", s.attrs)), "must hash structurally"
     assert s.cells((0, 1)) == 12 and s.ordinal_axes == [0]
     assert s.candidates() == [(0, 1)] and s.one_way() == [(0,), (1,)]

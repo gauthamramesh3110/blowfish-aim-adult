@@ -21,8 +21,9 @@ whole finding -- which is why no third metric is needed to establish it.
 
 Nothing samples records.  Drawing n records from the *true* distribution already
 costs 3-way L1 0.078 on Adult's fourteen attributes, roughly 40% of what the DP
-mechanism loses at the top of the budget range -- so metrics computed on sampled records would spend much of
-their range measuring the sampler.  `MarkovRandomField.synthetic_data` is there
+mechanism loses at the top of the budget range -- so metrics on sampled records
+would spend much of their range measuring the sampler.
+`MarkovRandomField.synthetic_data` is there
 if synthetic records are wanted, it just is not what we score.
 
 Both arguments to every metric are *projectables* -- the true mbi Dataset and
@@ -89,4 +90,42 @@ def range_by_stratum(true, est, axis, sch):
         m = (w >= lo) & (w <= hi)
         if m.any():
             out[name] = float(err[m].mean())
+    return out
+
+
+def range_by_width(true, est, axis, sch):
+    """Mean interval error at *every* width, unbucketed.
+
+    The theta sweep has to compare the same curve against several thetas, and a
+    band that is fixed in absolute width means something different at each one --
+    which is why the crossover location could not previously be checked against
+    theta at all (spec section 11).  Storing the curve and bucketing at analysis
+    time removes the choice of banding from the measurement.
+
+    Small: one entry per width, so 72 numbers for `age`.
+    """
+    err, w = range_errors(true, est, axis, sch)
+    return {int(width): float(err[w == width].mean())
+            for width in np.unique(w)}
+
+
+# Bands in units of the axis's own theta.  `(theta, 2*theta]` is the first band
+# the transform is expected to win, because an interval wider than theta spans
+# more than one protected step.
+REL_BANDS = [("<=t/2", 0.0, 0.5), ("t/2-t", 0.5, 1.0), ("t-2t", 1.0, 2.0),
+             ("2t-4t", 2.0, 4.0), (">4t", 4.0, float("inf"))]
+
+
+def bucket_relative(curve, theta):
+    """A width curve -> mean error per theta-relative band.
+
+    `curve` maps width -> mean error, as `range_by_width` returns.  Each width
+    carries equal weight within a band, matching how `range_by_stratum` averages
+    over intervals of similar width.
+    """
+    out = {}
+    for name, lo, hi in REL_BANDS:
+        vals = [e for wd, e in curve.items() if lo < wd / theta <= hi]
+        if vals:
+            out[name] = float(np.mean(vals))
     return out
