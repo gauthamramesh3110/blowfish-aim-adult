@@ -37,8 +37,53 @@ several factors:
 L₁ ⊕ L₂ ⊕ … ⊕ L_d  =  Σ_a  I ⊗ … ⊗ L_a ⊗ … ⊗ I
 ```
 
-The property that matters is what it does to eigenvalues. If `L_a = Q_a Λ_a Q_aᵀ`
-for each factor, then
+### Why a change of basis is needed at all
+
+Applying a Kronecker sum needs no decomposition: `(⊕_a L_a) v` is just "apply
+each small `L_a` along its own axis and add". Cheap, and no eigenvectors in
+sight. The difficulty is that we need `L⁻¹`, not `L`.
+
+**A Kronecker sum's inverse does not factor.** A Kronecker *product*'s does —
+`(A ⊗ B)⁻¹ = A⁻¹ ⊗ B⁻¹`, which holds to 4.4e-16 numerically. The analogous
+wish for `⊕` is simply false:
+
+```
+| inv(A ⊗ B)  −  inv(A) ⊗ inv(B) |  =  4.44e-16     factors
+| inv(A ⊕ B)  −  inv(A) ⊕ inv(B) |  =  1.80e+00     does not
+```
+
+Not rounding error: the wishful answer carries 2.2 on the diagonal where the
+true inverse has 0.44, and zeros where the true inverse is dense. **There is no
+factored form of `L⁻¹` in the original basis.**
+
+So what *is* cheap to invert? A diagonal matrix. And the eigenbasis is exactly
+the coordinates in which a Kronecker sum becomes one: each `L_a` becomes
+`diag(λ_a)`, and a Kronecker sum *of diagonals is diagonal*, with entries
+`Σ_a λ_a`. On the toy above:
+
+```
+Qᵀ (A ⊕ B) Q   off-diagonal max = 5.9e-16
+               diagonal = {1, 3, 2, 4, 4, 6}   = the outer sum of eigenvalues
+```
+
+Invert element-wise, rotate back. That is the whole trick, and it is why
+eigenvectors appear: not because the spectrum is interesting, but because
+diagonal is the only shape in which a *sum* of operators is cheap to invert.
+
+`Q = ⊗_a Q_a` is never formed either — applying it is a sequence of small
+per-axis contractions (`policy._rotate`).
+
+If `Z v` were all that was needed, this could be avoided: conjugate gradient
+inverts iteratively and only needs `L` applied, which is already cheap. But the
+mechanism also needs `diag(Z)` and effective resistances, and those would cost
+one solve per entry or a stochastic estimator. `Δ₂` is a privacy parameter, so
+neither a solver tolerance nor a stochastic estimate is acceptable — see §7.
+**The eigendecomposition is what makes the diagonal and the resistances
+closed-form.** It is affordable only because the factors are at most 94 × 94.
+
+### The eigenvalue property
+
+If `L_a = Q_a Λ_a Q_aᵀ` for each factor, then
 
 ```
 ⊕_a L_a  =  (⊗_a Q_a) · diag( Σ_a λ_a )  · (⊗_a Q_a)ᵀ
@@ -290,9 +335,10 @@ orders of magnitude further out.
 
 ## 7. Why not a sparse solver, or a sketch
 
-`L` is sparse and positive definite, so a sparse Cholesky is the obvious
-alternative, and effective resistances have well-known randomised estimators
-(Spielman–Srivastava). Both are rejected for the same reason:
+`L` is sparse and positive definite, so a sparse Cholesky or a conjugate-gradient
+solve is the obvious alternative, and effective resistances have well-known
+randomised estimators (Spielman–Srivastava). All are rejected for the same
+reason:
 
 **`Δ₂` is a privacy parameter.** It sets the noise scale. An approximation that
 comes in low silently weakens the guarantee, and no test downstream would catch
