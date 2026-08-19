@@ -1,33 +1,11 @@
-"""How close is the fitted joint to the real one?
+"""The two accuracy metrics used by the experiment.
 
-Two metrics, and deliberately only two.
+``workload_error`` measures general cell-level accuracy over every three-way
+marginal. ``range_by_stratum`` measures interval-count error on ordered
+attributes and groups intervals by width.
 
-  workload error   mean L1 over the 3-way workload, normalised by n.  AIM's
-                   own metric (McKenna et al., VLDB 2022), same 3-way workload.
-  range error      L1 error of every interval on an ordinal attribute,
-                   bucketed by interval width.  Range queries under threshold
-                   policies are the motivating workload of the Blowfish Design
-                   paper (Haney, Machanavajjhala, Ding, 2015).
-
-The first is what the policy is expected to cost, the second what it buys.
-Neither is invented here: AIM supplies the cell-level metric and has none that
-can express what a threshold policy changes, so the range benchmark comes from
-the Blowfish line the transform itself is taken from.
-
-The range metric is stratified by width and never pooled.  The policy is worse
-on narrow intervals and better on wide ones, so a single pooled average lets
-the two cancel and reports nothing.  That sign flip, within one metric, is the
-whole finding -- which is why no third metric is needed to establish it.
-
-Nothing samples records.  Drawing n records from the *true* distribution already
-costs 3-way L1 0.078 on Adult's fourteen attributes, roughly 40% of what the DP
-mechanism loses at the top of the budget range -- so metrics computed on sampled records would spend much of
-their range measuring the sampler.  `MarkovRandomField.synthetic_data` is there
-if synthetic records are wanted, it just is not what we score.
-
-Both arguments to every metric are *projectables* -- the true mbi Dataset and
-the fitted model -- and `pgm.marginal` reads either.  Neither is a joint, so
-these metrics do not care how many attributes there are.
+Both compare the fitted model directly with the real data. Synthetic records
+are not sampled, so sampling error does not obscure the mechanism comparison.
 """
 import numpy as np
 

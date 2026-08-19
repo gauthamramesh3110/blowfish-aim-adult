@@ -1,34 +1,12 @@
-"""What the mechanism needs to know about a dataset, and nothing else.
+"""Dataset metadata and the three policy-graph types.
 
-A `Schema` is the attribute list -- names, domain sizes, the Blowfish graph on
-each axis, and whether the axis is ordered.  It is the only thing `policy`,
-`pgm`, `aim` and the scoring need in order to run; none of them knows what a CSV
-is, and adding a dataset means writing a spec, not editing them.
+A ``Schema`` stores each attribute's name, domain size, graph, and whether it
+is ordered. ``Threshold`` protects nearby ordered values, ``Partition``
+protects values inside named groups, and ``Full`` protects every pair.
 
-Everything here is a **frozen dataclass**, for one concrete reason: `policy` and
-`pgm` cache built graphs, and those caches have to be keyed by the schema as
-well as the marginal.  Two schemas in one process would otherwise share a cache
-entry and silently hand back the wrong graph -- the sort of bug that produces
-plausible numbers.  Frozen dataclasses over tuples hash structurally, so
-`(schema, S, bounded)` is a safe key.
-
-The three graph kinds are not interchangeable, and which one an attribute gets
-is decided by the attribute:
-
-  Threshold   the axis is ordered and "nearby" means something, so protection
-              can degrade with distance.  The only kind that relaxes anything,
-              and the only one a range query can exploit.
-  Partition   unordered, but with a coarsening that is safe to disclose.  The
-              block is published exactly (spec 10); the detail inside is not.
-  Full        unordered with no safe coarsening, or small enough that any
-              coarsening is the whole domain.  Complete graph, standard-DP
-              strength: nothing relaxed, nothing given up.
-
-**A partition is declared as named groups, not as index ranges.**  The block
-boundaries and the value ordering are both derived from the same groups, so they
-cannot disagree.  They used to be two separate literals -- a value list in
-`data` and a `(lo, hi)` list in `policy` -- and reordering one would have
-changed Delta_2 with nothing to catch it.
+The dataclasses are immutable because schemas are used as graph-cache keys.
+Partition value order and block boundaries come from the same declaration so
+they cannot silently disagree.
 """
 import itertools
 from dataclasses import dataclass

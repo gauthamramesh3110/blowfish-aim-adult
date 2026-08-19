@@ -1,27 +1,12 @@
-"""Adult census, all fourteen attributes.
+"""Adult dataset specification: 14 attributes and their policy graphs.
 
-The CSV has fifteen columns.  One is dropped: `education`, which is exactly 1:1
-with `education.num` -- each of the sixteen labels maps to a single number and
-back.  Keeping both would add an axis that is a relabelled copy of another, so
-every marginal touching the pair is degenerate and the 3-way workload fills with
-entries that measure nothing.  `education.num` is kept because it is ordinal,
-which is what a threshold graph needs.
+Ordered attributes use threshold graphs, some categorical attributes use named
+partitions, and sensitive categorical attributes use full graphs. ``education``
+is omitted because it duplicates ``education.num``. The value ``?`` is treated
+as an observed category and placed in an ``Unclear`` group where needed.
 
-Which graph an attribute gets is decided by the attribute, not by taste.  The
-protected ones -- `sex`, `race`, `marital.status`, `relationship`, `income` --
-all take complete graphs: a partition would publish the block, and for these
-there is no block that is safe to publish.
-
-`"?"` is a real category here, not a missing value.  In `workclass` the 1,836
-people carrying it work fewer hours (31.9 vs 40.9 average) and skew lower-income
-(89.6% vs 75.1% at <=50K) -- reduced labour-force attachment, not random
-missingness.  It goes in an `Unclear` block rather than a block of its own,
-because a singleton block has no edges and so is fully exposed.
-
-theta values lean wide rather than minimal: Blowfish range-query error scales as
-log^3(theta), so doubling theta costs about 2.3x error for up to 2x the
-protection width.  The three binned axes take theta = 2 because their domains
-are short -- theta = 2 on 9 bins already spans half the axis.
+These are experimental policy choices, not universal recommendations. Their
+privacy meaning must be justified when presenting the project.
 """
 from data import bins, nominal, ordinal, rank, zero_bins
 from schema import full, partition, threshold

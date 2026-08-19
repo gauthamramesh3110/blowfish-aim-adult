@@ -1,36 +1,12 @@
-"""Minimal AIM: the select-measure-generate loop, under standard DP.
+"""The AIM select-measure-fit loop used by all four configurations.
 
-  warm start   measure every 1-way marginal, fit
-  each round   SELECT a 2-way marginal by exponential mechanism
-               MEASURE it under Gaussian noise
-               refit the model on everything measured so far
-  finally      a longer fit, then sample synthetic records
+The warm start measures every one-way marginal. Each of ten rounds privately
+selects a two-way marginal, measures it with Gaussian noise, and refits a
+Private-PGM model. ``bounded`` chooses replace-one-row versus add/remove-one-row
+neighbours. ``use_policy`` chooses direct counts versus the Blowfish transform.
 
-Two neighbour relations are supported, selected by `bounded`:
-
-  unbounded  a record is added or removed, as in AIM.  A marginal has L2
-             sensitivity 1, and n is not public -- it is measured alongside
-             the 1-way marginals.
-  bounded    n is fixed and public, and a record moves between values.  A
-             marginal has L2 sensitivity sqrt(2), and nothing is spent on n.
-
-The relation matters because it decides what a Blowfish policy can relax.
-Against bounded DP, which protects every substitution in one step, a threshold
-policy removes most of those obligations.  Against unbounded DP it removes
-nothing -- see docs/experiment-results.md.
-
-Budget is tracked in zCDP throughout: the Gaussian mechanism with noise scale
-sigma costs rho = 1/(2 sigma^2), and the exponential mechanism with parameter
-eps costs rho = eps^2/8.
-
-Simplifications against the published algorithm: the round count is fixed with
-no budget annealing; candidates are all 2-way marginals and the workload is all
-3-way marginals.
-
-Inference is Private-PGM, via `pgm`.  The model is a graphical model over the
-measured cliques, and it is what `run` returns -- the joint is never formed,
-here or downstream.  Both the data and the model answer `pgm.marginal`, which
-is all SELECT and the scoring ever ask of either.
+``run`` returns the fitted probabilistic model and the selected marginals. It
+does not sample or save synthetic records. Budget is tracked in zCDP.
 """
 import collections
 

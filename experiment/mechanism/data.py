@@ -1,38 +1,12 @@
-"""CSV -> integer records over a declared schema.
+"""Load a declared CSV dataset and encode every value as an integer.
 
-This module is the loader and knows nothing about any particular dataset.  A
-dataset is a module in `datasets/` declaring a CSV path and a column list; this
-turns that pair into `(records, Schema)` and stops there.  It builds no
-histogram: the 14-attribute Adult domain alone is 9.4e14 cells, and nothing
-downstream needs the joint -- every count the mechanism or the scoring asks for
-is a marginal, read off the records in O(n + cells).
+Dataset-specific choices live in ``datasets/``. This module supplies rank,
+quantile-bin, zero-aware-bin, and categorical encoders and returns
+``(records, Schema)``. It never creates the enormous full joint histogram.
 
-Four encoders, which between them cover what a Blowfish policy can use:
-
-  rank()        ordinal column -> rank among observed values.  Gap-free by
-                construction, which matters because an unused value would be an
-                isolated vertex in the policy graph.
-  bins(k)       ordinal column -> k equal-count bins.
-  zero_bins(k)  ordinal column with a big zero mass -> bin 0 is the zeros, the
-                rest are k equal-count bins of the remainder.  Pooling a
-                zero-inflated column would put every non-zero value into two or
-                three bins and throw the axis away.
-  nominal       unordered column -> index into the order its graph declares.
-
-**Domain sizes are discovered, not declared.**  Ties can merge quantile bins, so
-an encoder returns the size it actually achieved and the `Schema` is built from
-that.  There is no `SIZES` literal to drift out of date.
-
-**Ordinal columns are indexed by rank or by bin, never by raw value.**  One
-index step is one *observed* value or one equal-count bin, which is all a
-threshold graph asks of an axis: that it be ordered and that adjacent values be
-close.
-
-**The bin edges and the observed-value ranks are read off the private data**,
-and so are unaccounted disclosures.  They are small -- quantiles of a table with
-tens of thousands of rows -- but not zero, and a deployment would take them from
-public domain knowledge or pay budget for them.  This is a property of the
-harness rather than of the mechanism; the spec records it under limitations.
+The encoders learn ranks and bin boundaries from the input data. That is
+acceptable for this experiment but is a documented disclosure limitation for
+a real deployment.
 """
 import csv
 from dataclasses import dataclass

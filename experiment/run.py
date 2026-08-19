@@ -1,36 +1,11 @@
-"""Run the sweep.  Writes experiment/results/sweep.json.
+"""Run the 2 x 2 experiment and write ``experiment/results/sweep.json``.
 
-The harness, and the only module that imports from both sides:
+The two choices are the neighbour rule (bounded or unbounded) and the
+measurement (standard marginal counts or the Blowfish graph transform). Five
+privacy budgets x four configurations x five seeds gives 100 runs.
 
-    mechanism/   the DP algorithm.  Sees the real data, spends the budget.
-    evaluation/  scores its output against ground truth.  Post-processing
-                 only, and something you could not do in a real deployment.
-
-Four arms at every budget -- a 2x2 over the two things the experiment varies:
-
-                     |  stock (release the marginal)  |  policy (release x_G)
-    -----------------+--------------------------------+----------------------
-    bounded DP       |  bounded-stock                 |  bounded-policy
-    unbounded DP     |  unbounded-stock               |  unbounded-policy
-
-The columns isolate the **mechanism**: what the P_G transform does, holding the
-privacy definition fixed.  The rows isolate the **relaxation**: what a Blowfish
-policy is worth, and that depends entirely on the baseline.  Bounded DP must
-protect every substitution in one step, so a threshold policy excuses it from
-most of them.  Unbounded DP never protected substitutions cheaply to begin
-with, so there is nothing there to relax.
-
-Five zCDP budgets x four arms x five seeds = 100 runs, all on the same seeds so
-every comparison is paired.
-
-All fourteen attributes are in play, so SELECT chooses from 91 candidate 2-way
-marginals and the workload is 364 3-way marginals.  The round count stays at 10,
-as it was on five attributes: budget is not annealed here, so more rounds would
-divide the same rho more ways rather than buy coverage.  What that means -- 10
-of 91 candidates ever measured -- is a property of the experiment worth reading
-off the `distinct` column, not a bug.
-
-    python experiment/run.py            # from the project root
+This is the only module that imports both the private mechanism and the
+evaluation code. See the project README for the experiment in plain language.
 """
 import argparse
 import importlib
@@ -47,7 +22,13 @@ from data import load
 
 RHOS = [0.000625, 0.0025, 0.01, 0.04, 0.16]
 SEEDS = list(range(5))
-ARMS = [(b, p) for b in (True, False) for p in (False, True)]
+# (bounded, use_policy), in the same order used by the results tables.
+ARMS = [
+    (True, False),    # bounded-stock
+    (True, True),     # bounded-policy
+    (False, False),   # unbounded-stock
+    (False, True),    # unbounded-policy
+]
 OUT = "experiment/results/sweep.json"
 
 # JAX keeps every compiled program it has ever seen.  Across 100 runs that is

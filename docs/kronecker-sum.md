@@ -1,5 +1,10 @@
 # The Kronecker sum, and why the policy transform needs one
 
+> **Advanced implementation note.** This material explains how `policy.py`
+> avoids constructing an enormous matrix. It is not necessary for explaining
+> the 2 × 2 experiment or its result; use it only when studying or modifying
+> the graph-transform implementation.
+
 The Blowfish transform releases `x_G = P_G⁻¹x` — weights on the edges of the
 policy graph rather than counts on its cells. Computing that, and computing the
 sensitivity `Δ₂` it must be calibrated to, both come down to solving with

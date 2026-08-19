@@ -1,5 +1,11 @@
 # Policy-Aware AIM on the Adult dataset
 
+> **Technical reference.** You do not need this document to understand or
+> present the experiment. Start with the project [README](../README.md), the
+> short [code walkthrough](architecture.md), and the simplified
+> [results](experiment-results.md). This file preserves the formulas, privacy
+> accounting, limitations, and exact regression values needed to audit changes.
+
 Specification of the built system: a Blowfish-policy-aware variant of AIM, run
 against stock AIM on the Adult census dataset under matched privacy budget.
 
@@ -54,6 +60,9 @@ C --> D["UPDATE MODEL<br/>fold into one<br/>consistent estimate"]
 D -->|"repeat while privacy budget remains"| B
 D -->|"budget spent"| E["GENERATE<br/>sample synthetic records"]
 ```
+
+The final GENERATE box is part of AIM conceptually. This repository stops at
+the fitted model for evaluation and does not export the sampled records.
 
 Over the published algorithm, AIM adds a cheap head start measuring all 1-way
 marginals; a cap on candidate marginals that would make the model intractable;
@@ -423,7 +432,7 @@ costs `rho = 1/(2σ²)`; the exponential mechanism with parameter `ε` costs
 
 | step | share |
 |---|---|
-| warm start — every 1-way marginal, plus the record count `n` when it is not public | 10%, split equally over the releases: **6** under unbounded DP, **5** under bounded |
+| warm start — every 1-way marginal, plus the record count `n` when it is not public | 10%, split equally over the releases: **15** under unbounded DP, **14** under bounded |
 | each round — SELECT | 45% / `rounds` |
 | each round — MEASURE | 45% / `rounds` |
 
@@ -831,11 +840,11 @@ constraint on the blocks, not a property of the transform.
 
 | invariant | where | why it matters |
 |---|---|---|
-| `P_G x_G` returns every cell, max abs error < 1e-10 | `policy.py` self-test | the transform is lossless and nothing is grounded |
-| `L` equals `L_graph + I` | `policy.py` algebra | `⊥` contributes exactly the identity |
+| `P_G x_G` returns every cell, max abs error < 1e-10 | `policy.py` self-test | the transform is lossless |
+| unbounded `L` equals `L_graph + I`; bounded `L` equals `L_graph + EEᵀ` | `policy.py` dense comparison | bottom edges are represented correctly |
 | bottom-edges-only reduces to `Δ₂ = 1`, penalty = `k` | Section 5.1 | the policy path reproduces stock exactly |
 | `income` (`K₂` + 2 bottom edges) gives `Δ₂ = 0.8165` | `policy.py` self-test | a non-tree is below 1; only a tree gives exactly 1 |
-| nothing in `mechanism/` imports `evaluation/` | `grep -rn -e metrics -e analyze experiment/mechanism/` | the privacy boundary holds |
+| nothing in `mechanism/` imports `evaluation/` | `rg -n "import (metrics\|analyze\|figures)" experiment/mechanism/` | the privacy boundary holds |
 | joint sums to 32,561; income splits 24,720 / 7,841 | `data.py` self-test | preprocessing is correct |
 | mbi flattens a marginal in the order `policy.product_edges` assumes | `pgm.py` self-test | the policy arm indexes `P_G`'s cells by that order; a mismatch would be silent, not fatal |
 | the mbi query equals `Graph.transform` | `pgm.py` self-test | the released quantity really is `x_G` |

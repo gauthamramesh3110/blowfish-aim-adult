@@ -1,43 +1,17 @@
-"""Blowfish policy graphs, built explicitly -- one P_G per measured marginal.
+"""Build and apply the Blowfish graph transform for a marginal.
 
-A Blowfish policy is one graph per attribute.  Two databases are neighbours if
-one record moves along a single edge, so an edge (u,v) is a promise that values
-u and v stay indistinguishable.  More edges = stronger protection.  Attributes
-combine by the graph Cartesian product: two cells are adjacent iff they differ
-on exactly one axis, and that axis's two values are joined in its own graph.
+An edge between values is a direct privacy promise. Attribute graphs combine
+into a graph over marginal cells. ``Graph.transform`` maps cell counts to graph
+edge weights; AIM adds noise to these weights instead of directly to counts.
 
-The transform (Design paper, Theorem 4.1) is
+``bounded`` changes how the graph is connected to the special absent-record
+(``bottom``) vertex. The graph also computes the exact sensitivity used to set
+the noise scale.
 
-    W x  =  W_G x_G      with   x_G = P_G^-1 x,   W_G = W P_G
-
-so running a standard-DP mechanism on (W_G, x_G) yields the Blowfish guarantee
-on (W, x).  P_G is the signed vertex-edge incidence matrix and its right
-inverse is P_G^-1 = P_G^T (P_G P_G^T)^-1 (Design paper, Lemma 4.8).
-
-Neighbours differ by adding or removing one record, as in AIM.  That is the
-Design paper's Case I -- the graph carries an extra vertex `bottom` meaning
-"this record is absent", every cell is joined to it, and a bottom-edge
-contributes a column with a single +1 rather than a +1/-1 pair.
-
-Two consequences, both good:
-
-  * P_G P_G^T = L_graph + I is positive definite, so nothing has to be grounded
-    and there is no per-component bookkeeping.  `bottom` is simply vertex k,
-    pinned at zero.
-  * n is not public -- it is exactly what differs between neighbours -- so
-    aim.py measures it rather than reading it.  Partition block totals are
-    likewise not free; they cost budget like anything else.
-
-The product graph is materialised as an explicit edge list, but **neither P_G
-nor L nor L^-1 is ever built**.  P_G is a gather or scatter over the edge list;
-L^-1 is applied through the Kronecker structure of the Cartesian product, which
-`Kron` below sets out.  That is what keeps this module linear rather than
-quadratic in the cell count: age x hours x education.num is 109,792 cells,
-where a dense inverse would be 90 GB, and it builds in a tenth of a second.
-
-What still scales is the edge list itself, since the released quantity is one
-number per edge.  All five attributes at once is 36M edges -- large, but O(E)
-rather than O(cells^2).
+The ``Kron`` implementation is the advanced part of this project. It applies
+the required inverse through Kronecker structure so the code never builds an
+impossibly large dense matrix. See ``docs/policy-aware-aim-spec.md`` only when
+the formulas or privacy accounting need to be audited.
 """
 import numpy as np
 
@@ -394,11 +368,12 @@ if __name__ == "__main__":
         print(f"  S={str(S):<8} max |P_G x_G - x| = "
               f"{np.abs(back - x.ravel()).max():.3e}")
 
-    print("\n--- a tree must give exactly 1 (Design paper, Lemma 4.9) ---")
-    # a path with bottom attached to one end only is a tree; our graphs attach
-    # bottom to every cell, so this checks the machinery, not the policy.
+    print("\n--- multiple paths can lower sensitivity below the tree value 1 ---")
+    # Income is K_2 with both cells also joined to bottom: a triangle, not a
+    # tree. Its parallel paths lower the effective resistance below 1.
     g = graph((4,), sch)
     print(f"  income (K_2 + 2 bottom edges): Delta2 = {g.delta:.4f}")
+    assert np.isclose(g.delta, np.sqrt(2 / 3))
 
     print("\n--- Kron against a dense inv(L), every marginal, both relations ---")
     # The structured solve is the only thing standing between this module and

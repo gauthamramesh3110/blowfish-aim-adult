@@ -22,7 +22,8 @@ to it. `.vscode/settings.json` sets the same two paths for the editor.
 ```bash
 .venv/bin/python experiment/run.py                    # the sweep: 100 runs, ~2.8 h
 .venv/bin/python experiment/run.py --dataset adult5   # a different schema
-.venv/bin/python experiment/evaluation/analyze.py     # sweep.json -> tables
+.venv/bin/python experiment/evaluation/analyze.py     # sweep.json -> headline summary
+.venv/bin/python experiment/evaluation/analyze.py --full  # complete tables
 .venv/bin/python experiment/evaluation/figures.py     # sweep.json -> docs/figures/*.svg
 ```
 

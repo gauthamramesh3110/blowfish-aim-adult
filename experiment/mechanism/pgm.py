@@ -1,43 +1,12 @@
-"""Inference: Private-PGM (`mbi`) fitted to the noisy measurements.
+"""Small adapter between the experiment and Private-PGM (``mbi``).
 
-Every measurement is a linear function of one marginal, so a set of them is one
-over-determined system in one unknown -- the data distribution.  Private-PGM
-minimises
+``marginal`` asks either the real data or a fitted model for the same marginal.
+``fit`` combines all noisy measurements into a graphical model without forming
+the full joint distribution. ``Transform`` lets a Blowfish edge-space
+measurement participate in the same fit as a standard count measurement.
 
-    sum_r  || (Q_r M_r(model) - y_r) / scale_r ||^2
-
-by mirror descent over the *marginal polytope*, representing the model as a
-graphical model over the measured cliques rather than as a dense joint.  The
-model class is the same log-linear family the old dense fit reached; what
-changes is that the junction tree is built explicitly instead of the whole
-joint being held in memory.
-
-This module is the adapter, and it is deliberately thin.  Three things have to
-be translated at the boundary:
-
-  cliques     the rest of this codebase names marginals by axis index -- (0, 3)
-              -- because `policy` and the scoring index into the schema.  mbi
-              names them by attribute -- ("age", "workclass").  `clique`
-              converts, and the *order* matters: mbi's `project` is
-              order-sensitive, and policy.product_edges lays cells out in C
-              order over S.
-
-  marginals   `marginal` works on the true `Dataset` and on a fitted model
-              alike, because mbi gives both the same `project` interface.  No
-              caller ever holds the joint: that is what decouples the number of
-              attributes from memory.
-
-  the policy  mbi's LinearMeasurement carries a `query` -- any linear function
-              of the marginal -- and its loss is ||query(mu) - y||^2/stddev^2.
-              That is exactly the Blowfish transform's slot: `Transform` below
-              is P_G^-1, so the residual is taken in edge space where the noise
-              is isotropic, and mbi's autodiff supplies the adjoint that used
-              to be written by hand as `Graph.back`.
-
-  the total   mirror descent takes `known_total` rather than renormalising each
-              iteration.  It must be passed explicitly here: mbi can infer it
-              from the measurements, but only from *identity* ones, and in the
-              policy arm every measurement lives on the edges instead.
+The rest of this file handles axis-name conversion, JAX configuration, and the
+known record total required by Private-PGM.
 """
 import os
 
