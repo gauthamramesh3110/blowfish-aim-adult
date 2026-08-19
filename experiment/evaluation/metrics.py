@@ -107,25 +107,3 @@ def range_by_width(true, est, axis, sch):
     err, w = range_errors(true, est, axis, sch)
     return {int(width): float(err[w == width].mean())
             for width in np.unique(w)}
-
-
-# Bands in units of the axis's own theta.  `(theta, 2*theta]` is the first band
-# the transform is expected to win, because an interval wider than theta spans
-# more than one protected step.
-REL_BANDS = [("<=t/2", 0.0, 0.5), ("t/2-t", 0.5, 1.0), ("t-2t", 1.0, 2.0),
-             ("2t-4t", 2.0, 4.0), (">4t", 4.0, float("inf"))]
-
-
-def bucket_relative(curve, theta):
-    """A width curve -> mean error per theta-relative band.
-
-    `curve` maps width -> mean error, as `range_by_width` returns.  Each width
-    carries equal weight within a band, matching how `range_by_stratum` averages
-    over intervals of similar width.
-    """
-    out = {}
-    for name, lo, hi in REL_BANDS:
-        vals = [e for wd, e in curve.items() if lo < wd / theta <= hi]
-        if vals:
-            out[name] = float(np.mean(vals))
-    return out

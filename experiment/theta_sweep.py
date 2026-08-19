@@ -109,9 +109,12 @@ def main(dataset="adult", attr="age", out=None):
                           f"rss={rss_gb():.1f}G", flush=True)
                 if rss_gb() > RSS_LIMIT_GB:
                     jax.clear_caches()
-            json.dump({"schema": base.describe(), "attr": attr, "axis": axis,
-                       "thetas": THETAS, "cost": cost, "rows": rows},
-                      open(out, "w"))
+                # Checkpoint per seed, not per budget: a cell here is seven runs
+                # and a budget block is seventy, so dumping per budget would put
+                # two hours of work behind one write.
+                json.dump({"schema": base.describe(), "attr": attr, "axis": axis,
+                           "thetas": THETAS, "cost": cost, "rows": rows},
+                          open(out, "w"))
 
     print(f"done in {time.time()-t0:.0f}s -> {out}")
 
