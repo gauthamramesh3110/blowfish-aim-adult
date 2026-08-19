@@ -44,6 +44,47 @@ for each factor, then
 ⊕_a L_a  =  (⊗_a Q_a) · diag( Σ_a λ_a )  · (⊗_a Q_a)ᵀ
 ```
 
+### Concretely
+
+Take a 3-value axis whose graph is the path `0—1—2`, and a 2-value axis whose
+graph is `K₂`:
+
+```
+L_band = [ 1 -1  0 ]        L_flag = [ 1 -1 ]
+         [-1  2 -1 ]                 [-1  1 ]
+         [ 0 -1  1 ]
+```
+
+Their Kronecker sum is `L_band ⊗ I₂ + I₃ ⊗ L_flag`, a 6 × 6:
+
+```
+       (0,n) (0,y) (1,n) (1,y) (2,n) (2,y)
+(0,n) [   2    -1    -1     0     0     0 ]
+(0,y) [  -1     2     0    -1     0     0 ]
+(1,n) [  -1     0     3    -1    -1     0 ]
+(1,y) [   0    -1    -1     3     0    -1 ]
+(2,n) [   0     0    -1     0     2    -1 ]
+(2,y) [   0     0     0    -1    -1     2 ]
+```
+
+Two things to notice. The **off-diagonal −1s** are exactly the pairs differing
+on one axis — `(0,n)–(0,y)` flips the flag, `(0,n)–(1,n)` steps the band — and
+nothing else. And the **diagonal** is the sum of the two per-axis degrees:
+`(1,n)` has degree 3 because band value 1 has two neighbours on the path and the
+flag contributes one.
+
+The spectra behave as promised:
+
+```
+eig(L_band) = {0, 1, 3}
+eig(L_flag) = {0, 2}
+outer sum   = {0, 1, 2, 3, 3, 5}      <- every aᵢ + bⱼ
+eig(6 × 6)  = {0, 1, 2, 3, 3, 5}      computed directly
+```
+
+Six eigenvalues from five. At the sizes this project actually uses, 6,862 come
+from 167.
+
 **The eigenvectors multiply and the eigenvalues add.** A Kronecker *product* of
 eigenvalues would be the analogous statement for `⊗`; for `⊕` it is an outer
 *sum*. So the spectrum of a d-fold Kronecker sum is every way of picking one
@@ -150,7 +191,86 @@ contraction. `Kron.resistances`.
 
 ---
 
-## 5. What it costs
+## 5. A worked example, end to end
+
+The same toy, now as an actual policy graph, with every number below produced by
+the code in `policy.py`.
+
+**The schema.** `band` is ordinal with a threshold graph at θ=1 — so only
+adjacent values are indistinguishable, giving the path `0—1—2`. `flag` is
+binary with a complete graph, `K₂`. Cells are laid out in **C order**, so cell
+index is `band × 2 + flag`:
+
+```
+0 = (band 0, n)   1 = (band 0, y)   2 = (band 1, n)
+3 = (band 1, y)   4 = (band 2, n)   5 = (band 2, y)
+```
+
+**The product graph.** `policy.product_edges` returns seven policy edges:
+
+```
+(0,1) (2,3) (4,5)      flag flips, one per band value
+(0,2) (2,4)            band steps, with flag = n
+(1,3) (3,5)            band steps, with flag = y
+```
+
+Rebuilding the Laplacian from that edge list gives back the 6 × 6 in §1
+exactly — `max |rebuilt − Kronecker sum| = 0.0`. That equality is the whole
+justification for the factorisation, and it is checked, not assumed.
+
+**The bottom vertex.** Under unbounded DP every cell also joins `⊥` (vertex 6),
+adding six more edges for thirteen in total, and `L = L_graph + I`. The
+eigenvalues shift by exactly one:
+
+```
+eig(L_graph) = {0, 1, 2, 3, 3, 5}
+eig(L)       = {1, 2, 3, 4, 4, 6}
+d = 1/(λ+1)  = {1.0000, 0.3333, 0.5000, 0.2500, 0.2500, 0.1667}
+```
+
+That vector `d` — six numbers, plus the two small eigenvector matrices — is what
+`Kron` stores **instead of** `Z = L⁻¹`, which is:
+
+```
+        0.4444  0.1806  0.1528  0.0972  0.0694  0.0556
+        0.1806  0.4444  0.0972  0.1528  0.0556  0.0694
+Z   =   0.1528  0.0972  0.3611  0.1389  0.1528  0.0972
+        0.0972  0.1528  0.1389  0.3611  0.0972  0.1528
+        0.0694  0.0556  0.1528  0.0972  0.4444  0.1806
+        0.0556  0.0694  0.0972  0.1528  0.1806  0.4444
+```
+
+Dense and structureless. `Kron.diagonal()` recovers its diagonal —
+`{0.4444, 0.4444, 0.3611, 0.3611, 0.4444, 0.4444}` — without forming a row of
+it, by contracting `d` against the element-wise squared eigenvectors.
+
+**Effective resistances, and `Δ₂`.** One *axis* edge is a whole column of
+product edges, so each returns a vector:
+
+| axis edge | resistances |
+|---|---|
+| `band` `(0,1)` and `(1,2)` | 0.5000 each, for both flag values |
+| `flag` `(0,1)` | 0.5278, 0.4444, 0.5278 — one per band value |
+| bottom edges | `diag(Z)`, max 0.4444 |
+
+```
+Δ₂ = √(max over all moves) = √0.527778 = 0.7265
+```
+
+Read the `flag` row: flipping the flag is *harder to hide* at band 0 and band 2
+(0.5278) than at band 1 (0.4444), because the ends of a path are less well
+connected than its middle. **`Δ₂` is set by the worst-connected place in the
+graph**, which is the same reason a partition is pinned at 1 by its smallest
+block and a tree gives exactly 1.
+
+Every one of those numbers matches a dense `L⁻¹` computed directly to 5.6e-17 —
+the solve, the diagonal and the resistances alike. On this toy the saving is
+small, 13 stored numbers against 36, but the ratio is `Σₐkₐ²` against
+`(Πₐkₐ)²`; §6 is what that becomes at real sizes.
+
+---
+
+## 6. What it costs
 
 | marginal | cells | `Kron` stores | dense `L⁻¹` would be | build |
 |---|---|---|---|---|
@@ -168,7 +288,7 @@ orders of magnitude further out.
 
 ---
 
-## 6. Why not a sparse solver, or a sketch
+## 7. Why not a sparse solver, or a sketch
 
 `L` is sparse and positive definite, so a sparse Cholesky is the obvious
 alternative, and effective resistances have well-known randomised estimators
@@ -186,7 +306,7 @@ floating point, and that is checkable — which is the next section.
 
 ---
 
-## 7. How it is checked
+## 8. How it is checked
 
 `policy.py`'s self-test builds the dense `Z` — the very object the class exists
 to avoid — for every 1-way and 2-way marginal in both relations, and compares:
@@ -207,7 +327,7 @@ just some — at ~1e-11, driven by `cond(L)` rather than by the method.
 
 ---
 
-## 8. Where this lives in the code
+## 9. Where this lives in the code
 
 | | |
 |---|---|
