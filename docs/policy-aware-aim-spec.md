@@ -7,7 +7,7 @@
 > accounting, limitations, and exact regression values needed to audit changes.
 
 Specification of the built system: a Blowfish-policy-aware variant of AIM, run
-against stock AIM on the Adult census dataset under matched privacy budget.
+against standard-DP AIM on the Adult census dataset under matched privacy budget.
 
 This document describes what exists. Results are in `experiment-results.md`;
 module layout and mechanics are in `architecture.md`.
@@ -34,7 +34,7 @@ than standard differential privacy, and determine what that buys and what it
 costs on real data.
 
 **The claim under test:** at matched privacy budget, policy-aware AIM is
-**no worse than stock AIM on cell-level marginal accuracy** and **measurably
+**no worse than standard-DP AIM on cell-level marginal accuracy** and **measurably
 better on range-shaped queries over ordinal attributes**.
 
 The first half is a no-regression check, the second is the payoff. Both must be
@@ -293,7 +293,7 @@ definitions**, and it is the only thing `policy.Graph` branches on:
 Either way `P_G P_Gᵀ = L_graph + D_ground` is positive definite, so nothing has
 to be grounded by hand and there is no per-component bookkeeping.
 
-**Stock AIM is the special case where the only edges are the bottom ones.**
+**Standard-DP AIM is the special case where the only edges are the bottom ones.**
 Then `L = I`, `Z = I`, `Δ₂ = 1`, and the SELECT penalty collapses to the cell
 count — the transform reduces to the identity exactly. This is the strongest
 available correctness test on the machinery.
@@ -348,12 +348,12 @@ C --> D["GENERATE<br/><i>unchanged</i>"]
 
 #### 6.1 MEASURE — the structural change
 
-Stock AIM releases the marginal itself. Under a policy the released quantity is
+Standard-DP AIM releases the marginal itself. Under a policy the released quantity is
 `x_G = P_G⁻¹x` — **weights on the policy graph's edges, not counts on its
 cells** — and the noise goes there, where it stays isotropic.
 
 ```
-if no policy:  release  x   + N(0, sigma * Delta_stock)   # 1 unbounded, sqrt(2) bounded
+if no policy:  release  x   + N(0, sigma * Delta_standard)   # 1 unbounded, sqrt(2) bounded
 else:          release  x_G + N(0, sigma * Delta_2(G))
 ```
 
@@ -391,18 +391,18 @@ Under a policy the released quantity is `x_G`, so the penalty must reflect the
 actual reconstruction error of the strategy `A_r = P_G⁻¹`:
 
 ```
-stock:   penalty = n_r
+standard:   penalty = n_r
 policy:  penalty = sum_i sqrt( inv(A_r^T A_r)[i,i] )
 ```
 
 Since `A_rᵀA_r = Z·P_G P_Gᵀ·Z = Z`, its inverse is `L` and the diagonal is the
 vertex degree, so the policy penalty is `sum_i sqrt(deg_i)` — computable
 directly from the edge list. It collapses to the cell count when the only edges
-are the bottom ones, so stock is again the special case.
+are the bottom ones, so standard is again the special case.
 
 **Score sensitivity.** Adding or removing a record moves one cell by 1, so one
 L1 term moves by 1. A policy also admits substitution along a graph edge, which
-moves two cells by 1 each. Hence `Δ = 1` stock, `Δ = 2` under a policy.
+moves two cells by 1 each. Hence `Δ = 1` standard, `Δ = 2` under a policy.
 
 #### 6.3 Inference
 
@@ -414,7 +414,7 @@ the working representation grows with what has been measured rather than with
 the domain.
 
 Under a policy the residual is taken **in edge space, where the noise is**, and
-mapped back to cells by `(P_G⁻¹)ᵀ`. A marginal with no graph is a stock
+mapped back to cells by `(P_G⁻¹)ᵀ`. A marginal with no graph is a standard
 cell-space measurement, so both kinds mix in one fit. Measurements are weighted
 by `1/scale²`, so the warm start and later rounds combine correctly despite
 carrying different noise levels.
@@ -459,7 +459,7 @@ Measured on `age`, varying θ (cell error is `Δ₂ × penalty`, from Section 6.
 
 | θ | edges | Δ₂ | total variance | cell error |
 |---|---|---|---|---|
-| *stock* | *73* | *1.0000* | *73.0* | *73.0* |
+| *standard* | *73* | *1.0000* | *73.0* | *73.0* |
 | 1 | 145 | 0.7862 | 89.6 | 98.9 |
 | 3 | 286 | 0.6104 | 106.6 | 116.4 |
 | 7 | 556 | 0.4604 | 117.9 | **126.5** |
@@ -480,7 +480,7 @@ error column above.
 | `income` | 2 | 3 | 0.8165 | 2.8 |
 
 Edge counts include one bottom-edge per cell, so they exceed the policy graph's
-own edge count by exactly `k`. Stock AIM's corresponding values are `Δ₂ = 1`
+own edge count by exactly `k`. Standard-DP AIM's corresponding values are `Δ₂ = 1`
 and penalty = `k` for every attribute.
 
 **Always state the norm when quoting a gain.** Ratios in variance and in error
@@ -492,7 +492,7 @@ variance ratio explicitly.
 
 | | |
 |---|---|
-| **four arms** | a 2x2: {bounded, unbounded} DP x {stock, policy}. Identical preprocessing, workload, hyperparameters and seeds throughout. *Varying one factor at a time is what separates the release from the privacy definition.* |
+| **four arms** | a 2x2: {bounded, unbounded} DP x {standard, policy}. Identical preprocessing, workload, hyperparameters and seeds throughout. *Varying one factor at a time is what separates the release from the privacy definition.* |
 | **sweep rho** | five zCDP budget points, geometric ×4. *The gain is largest where noise dominates, so one mid-range rho can badly under- or over-sell it.* |
 | **5 seeds** | per arm per budget. Both arms run the same seeds, so **every comparison is paired**. *Run-to-run variance in AIM is high enough that single-run numbers carry little information.* |
 | **workload** | all 3-way marginals — **364** over 14 attributes, uniform weights. Matches AIM's own evaluation. |
@@ -560,7 +560,7 @@ those where `q[u] ≠ q[v]`. A policy edge qualifies only near the range boundar
 — but **a bottom edge inside the range always qualifies**, since `q[u] − 0 = 1`
 there. Counting non-zeros of `W_G = q·P_G` on `age` (θ=7):
 
-| range width | stock reads | **bounded** reads | **unbounded** reads |
+| range width | standard reads | **bounded** reads | **unbounded** reads |
 |---|---|---|---|
 | 2 | 2 | 14 | 15 |
 | 4 | 4 | 23 | 26 |
@@ -575,10 +575,10 @@ there. Counting non-zeros of `W_G = q·P_G` on `age` (θ=7):
 - **Unbounded** has one bottom edge per cell — 73 of them — so every cell inside
   the range contributes one. The count **keeps growing with width**,
   reinstating the per-cell reading the transform was meant to avoid. Its gain
-  cannot come from reading fewer numbers; it reads about as many as stock.
+  cannot come from reading fewer numbers; it reads about as many as standard.
 
 What both share is that each released number is **quieter** — `Δ₂` of 0.4872
-bounded and 0.4604 unbounded on `age`, against a stock arm at √2 and 1
+bounded and 0.4604 unbounded on `age`, against a standard arm at √2 and 1
 respectively (Section 7).
 
 The design implication is a direction, not a magnitude: narrow queries pay the
@@ -840,7 +840,7 @@ constraint on the blocks, not a property of the transform.
 |---|---|---|
 | `P_G x_G` returns every cell, max abs error < 1e-10 | `policy.py` self-test | the transform is lossless |
 | `L @ solve(v)` returns `v`, max abs error < 1e-8 | `policy.py` self-test | the cached dense inverse matches the edge-defined Laplacian |
-| bottom-edges-only reduces to `Δ₂ = 1`, penalty = `k` | Section 5.1 | the policy path reproduces stock exactly |
+| bottom-edges-only reduces to `Δ₂ = 1`, penalty = `k` | Section 5.1 | the policy path reproduces standard exactly |
 | `income` (`K₂` + 2 bottom edges) gives `Δ₂ = 0.8165` | `policy.py` self-test | a non-tree is below 1; only a tree gives exactly 1 |
 | nothing in `mechanism/` imports `evaluation/` | `rg -n "import (metrics\|analyze\|figures)" experiment/mechanism/` | the privacy boundary holds |
 | joint sums to 32,561; income splits 24,720 / 7,841 | `data.py` self-test | preprocessing is correct |
@@ -856,17 +856,17 @@ round**; 3,000 changes nothing.
 
 | iters | arm | age-1way | (0,2,4) | workload | distinct |
 |---|---|---|---|---|---|
-| 300 | bounded-stock | 0.0324 | 0.3268 | 0.1887 | 10 |
+| 300 | bounded-standard | 0.0324 | 0.3268 | 0.1887 | 10 |
 | 300 | **bounded-policy** | 0.0425 | **0.4564** | **0.2977** | **5** |
-| 300 | unbounded-stock | 0.0233 | 0.3240 | 0.1853 | 10 |
+| 300 | unbounded-standard | 0.0233 | 0.3240 | 0.1853 | 10 |
 | 300 | unbounded-policy | 0.0400 | 0.3180 | 0.1900 | 10 |
-| **1000** | bounded-stock | 0.0381 | 0.3279 | 0.1895 | 10 |
+| **1000** | bounded-standard | 0.0381 | 0.3279 | 0.1895 | 10 |
 | **1000** | **bounded-policy** | **0.0331** | **0.3276** | **0.1888** | **10** |
-| **1000** | unbounded-stock | 0.0245 | 0.3245 | 0.1856 | 10 |
+| **1000** | unbounded-standard | 0.0245 | 0.3245 | 0.1856 | 10 |
 | **1000** | unbounded-policy | 0.0423 | 0.3192 | 0.1924 | 10 |
-| 3000 | bounded-stock | 0.0382 | 0.3280 | 0.1895 | 10 |
+| 3000 | bounded-standard | 0.0382 | 0.3280 | 0.1895 | 10 |
 | 3000 | bounded-policy | 0.0352 | 0.3289 | 0.1904 | 10 |
-| 3000 | unbounded-stock | 0.0246 | 0.3245 | 0.1856 | 10 |
+| 3000 | unbounded-standard | 0.0246 | 0.3245 | 0.1856 | 10 |
 | 3000 | unbounded-policy | 0.0424 | 0.3192 | 0.1927 | 10 |
 
 **`bounded-policy` is the arm that sets the iteration count, and the reason is
@@ -890,7 +890,7 @@ same reason, and it is the only arm whose diagnosis requires looking past
 
 #### Regression check
 
-`rho = 0.04`, seed 0, `unbounded-stock`:
+`rho = 0.04`, seed 0, `unbounded-standard`:
 
 ```
 aim.py smoke test        age-1way L1 = 0.0529   (0,2,4) L1 = 0.3302   distinct = 10

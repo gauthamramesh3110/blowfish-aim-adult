@@ -21,9 +21,9 @@ RHOS = [0.000625, 0.0025, 0.01, 0.04, 0.16]
 SEEDS = list(range(5))
 # (bounded, use_policy), in the same order used by the results tables.
 ARMS = [
-    (True, False),    # bounded-stock
+    (True, False),    # bounded-standard
     (True, True),     # bounded-policy
-    (False, False),   # unbounded-stock
+    (False, False),   # unbounded-standard
     (False, True),    # unbounded-policy
 ]
 OUT = "experiment/results/sweep.json"
@@ -31,7 +31,7 @@ QUICK_OUT = "experiment/results/quick.json"
 
 
 def label(bounded, policy):
-    return f"{'bounded' if bounded else 'unbounded'}-{'policy' if policy else 'stock'}"
+    return f"{'bounded' if bounded else 'unbounded'}-{'policy' if policy else 'standard'}"
 
 
 def evaluate(true, est, sch):

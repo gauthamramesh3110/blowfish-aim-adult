@@ -3,7 +3,7 @@
 This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
 
 A research implementation of **AIM under a Blowfish privacy policy**, measured
-against stock AIM on the Adult census dataset. The question is what a
+against standard-DP AIM on the Adult census dataset. The question is what a
 policy-aware release buys and what it costs at matched privacy budget.
 
 ## Commands

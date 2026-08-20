@@ -19,7 +19,7 @@ From the project root, with the usual `PYTHONPATH`:
 ```bash
 export PYTHONPATH=experiment/mechanism:experiment/evaluation
 
-# Four-run smoke check: bounded, seed 0, theta 1/7/72 plus stock.
+# Four-run smoke check: bounded, seed 0, theta 1/7/72 plus standard.
 .venv/bin/python experiment/studies/age_theta/run.py --quick
 .venv/bin/python experiment/studies/age_theta/analyze.py \
   experiment/results/age_theta/quick.json
@@ -38,7 +38,7 @@ export PYTHONPATH=experiment/mechanism:experiment/evaluation
 ```
 
 Defaults are `rho=0.16`, five seeds, and theta values
-`1, 2, 4, 7, 10, 20, 40, 72`. Stock AIM is run once per relation and seed,
+`1, 2, 4, 7, 10, 20, 40, 72`. Standard-DP AIM is run once per relation and seed,
 because it does not use the policy graph. Progress is checkpointed after every
 run. The runner defaults to `.jaxcache-age-theta`, separate from the primary
 sweep's compilation cache.

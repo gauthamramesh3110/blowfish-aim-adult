@@ -30,27 +30,27 @@ def main(path):
 
     for relation in result["relations"]:
         bounded = relation == "bounded"
-        stock = [r for r in rows
+        standard = [r for r in rows
                  if not r["policy"] and bool(r["bounded"]) == bounded]
-        if not stock:
-            print(f"{relation.upper()}: no completed stock baseline\n")
+        if not standard:
+            print(f"{relation.upper()}: no completed standard-DP baseline\n")
             continue
 
-        stock_mean = {
-            band: mean([r["age_range"][band] for r in stock
+        standard_mean = {
+            band: mean([r["age_range"][band] for r in standard
                         if band in r["age_range"]])
             for band in BANDS
         }
-        present = [band for band in BANDS if not math.isnan(stock_mean[band])]
+        present = [band for band in BANDS if not math.isnan(standard_mean[band])]
         print(relation.upper())
-        print("  stock mean error: "
-              + ", ".join(f"{band}={stock_mean[band]:.1f}"
+        print("  standard-DP mean error: "
+              + ", ".join(f"{band}={standard_mean[band]:.1f}"
                           for band in present))
         print(f"  {'theta':>5} {'age picks':>9} "
               + " ".join(f"{band + ' err/ratio':>17}" for band in present)
               + f" {'widest wins':>12}")
 
-        stock_by_seed = {r["seed"]: r for r in stock}
+        standard_by_seed = {r["seed"]: r for r in standard}
         for theta in thetas:
             policy = [r for r in rows
                       if r["policy"] and r["theta"] == theta
@@ -61,20 +61,20 @@ def main(path):
             for band in present:
                 value = mean([r["age_range"][band] for r in policy
                               if band in r["age_range"]])
-                ratio = value / stock_mean[band]
+                ratio = value / standard_mean[band]
                 cells.append(f"{value:7.1f}/{ratio:<5.2f}")
             widest = present[-1]
             wins = sum(
                 r["age_range"][widest]
-                < stock_by_seed[r["seed"]]["age_range"][widest]
-                for r in policy if r["seed"] in stock_by_seed
+                < standard_by_seed[r["seed"]]["age_range"][widest]
+                for r in policy if r["seed"] in standard_by_seed
             )
             picks = mean([r["age_picks"] for r in policy])
             print(f"  {theta:>5} {picks:>9.1f} " + " ".join(cells)
                   + f" {wins:>5}/{len(policy):<6}")
         print()
 
-    print("Each cell is policy mean error / stock mean error.")
+    print("Each cell is policy mean error / standard-DP mean error.")
     print(f"read {path}")
 
 

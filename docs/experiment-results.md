@@ -13,10 +13,10 @@ The Adult dataset has 32,561 rows and 14 attributes. The experiment ran:
 5 privacy budgets × 4 configurations × 5 seeds = 100 runs
 ```
 
-| | Standard AIM | Blowfish-aware AIM |
+| | Standard-DP AIM | Blowfish-aware AIM |
 |---|---|---|
-| **Bounded neighbours** | `bounded-stock` | `bounded-policy` |
-| **Unbounded neighbours** | `unbounded-stock` | `unbounded-policy` |
+| **Bounded neighbours** | `bounded-standard` | `bounded-policy` |
+| **Unbounded neighbours** | `unbounded-standard` | `unbounded-policy` |
 
 All four configurations used the same budgets and seeds. Every reported value
 is an error, so **lower is better**.
@@ -25,7 +25,7 @@ is an error, so **lower is better**.
 
 General accuracy is the mean error over all 364 three-way marginals.
 
-| `rho` | bounded standard | bounded policy | policy / standard | unbounded standard | unbounded policy | policy / standard |
+| `rho` | bounded standard DP | bounded policy | policy / standard DP | unbounded standard DP | unbounded policy | policy / standard DP |
 |---|---:|---:|---:|---:|---:|---:|
 | 0.000625 | 0.3978 | 0.4411 | 1.11 | 0.3464 | 0.4480 | 1.29 |
 | 0.0025 | 0.3010 | 0.3282 | 1.09 | 0.2739 | 0.3312 | 1.21 |
@@ -52,9 +52,9 @@ At the largest budget (`rho = 0.16`), the age results were:
 
 | configuration | width 1–2 | width 3–5 | width 6–10 | width 11–20 | width >20 |
 |---|---:|---:|---:|---:|---:|
-| bounded standard | 19.4 | 34.0 | 53.9 | 86.7 | 113.4 |
+| bounded standard DP | 19.4 | 34.0 | 53.9 | 86.7 | 113.4 |
 | bounded policy | 18.0 | 26.7 | 30.7 | 32.1 | **32.0** |
-| unbounded standard | 13.7 | 24.5 | 37.8 | 58.0 | 81.0 |
+| unbounded standard DP | 13.7 | 24.5 | 37.8 | 58.0 | 81.0 |
 | unbounded policy | 19.7 | 30.1 | 35.9 | 42.3 | 48.8 |
 
 ![Age range-query error](figures/range-age.svg)
@@ -64,7 +64,7 @@ bounded-standard error grows because a wide interval combines the errors from
 many cells.
 
 For the widest age band, bounded policy has `32.0 / 113.4 = 0.28` times the
-standard error—about a **72% reduction**.
+standard-DP error—about a **72% reduction**.
 
 Across every ordered attribute, budget, and available width band:
 
@@ -73,7 +73,7 @@ Across every ordered attribute, budget, and available width band:
 | Bounded | **76 / 120 (63%)** |
 | Unbounded | **32 / 120 (27%)** |
 
-![Range-query policy/standard ratio](figures/range-ratio-by-attribute.svg)
+![Range-query policy/standard-DP ratio](figures/range-ratio-by-attribute.svg)
 
 The benefit is therefore strongest for wide intervals under bounded DP. It is
 not universal: narrow intervals and many unbounded comparisons are worse.
@@ -81,11 +81,11 @@ not universal: narrow intervals and many unbounded comparisons are worse.
 ## Why bounded and unbounded differ
 
 Under bounded DP, changing one row from one value to another is a single
-neighbouring-dataset change. Standard AIM must protect every such replacement.
+neighbouring-dataset change. Standard-DP AIM must protect every such replacement.
 The Blowfish graph can restrict which replacements need direct protection, so
 there is more room to improve the targeted queries.
 
-Under unbounded DP, the basic change is adding or removing a row. Standard AIM
+Under unbounded DP, the basic change is adding or removing a row. Standard-DP AIM
 already handles substitutions indirectly as two changes. Adding policy edges
 does not create the same relaxation, so the policy version has less room to
 help and can cost more.

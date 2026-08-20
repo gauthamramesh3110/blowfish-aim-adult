@@ -126,7 +126,7 @@ class Graph:
         # SELECT penalty, spec 6.2: sum_i sqrt(inv(A^T A)[i,i]) with A = P_G^-1.
         # A^T A = Z P_G P_G^T Z = Z, so inv(A^T A) = L and the diagonal is the
         # degree.  Collapses to the cell count when the only edges are the
-        # bottom ones, which is stock AIM's A = I.
+        # bottom ones, which is standard-DP AIM's A = I.
         self.penalty = float(np.sqrt(deg).sum())
 
     def __repr__(self):

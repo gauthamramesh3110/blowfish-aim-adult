@@ -140,14 +140,14 @@ def fit(meas, scales, n, iters, sch, graphs=None, potentials=None):
     repeated measurements, so it drops straight into `stddev` -- mbi divides by
     it exactly as the objective above says.
 
-    A missing `graphs[S]` means a stock cell-space measurement, so both kinds
+    A missing `graphs[S]` means a standard cell-space measurement, so both kinds
     mix in one fit.  `potentials` warm-starts from the previous round; mbi
     expands them over any newly measured clique itself.
 
     `n` is the *measured* record count, not the true one.
     """
     graphs = graphs or {}
-    # `meas[S]` keeps the marginal's natural shape in the stock arm and is
+    # `meas[S]` keeps the marginal's natural shape in the standard arm and is
     # already flat in edge space, so ravel covers both.
     ms = [LinearMeasurement(
               np.asarray(y).ravel(), clique(S, sch), stddev=float(scales[S]),

@@ -13,7 +13,7 @@ The answer is **yes for some queries, but not overall**.
 - The improvement was strongest under bounded DP.
 - General three-way marginal accuracy was about 5% worse under bounded DP and
   15% worse under unbounded DP on average.
-- At the largest budget, bounded policy and bounded standard AIM were tied on
+- At the largest budget, bounded policy and bounded standard-DP AIM were tied on
   general error, while the widest age-query error fell from 113.4 to 32.0
   records.
 

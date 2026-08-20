@@ -46,7 +46,7 @@ def stat(rho, bounded, policy, path):
 
 
 def wins(rho, bounded, path):
-    """Paired seeds (out of 5) where the policy beats stock, same relation."""
+    """Paired seeds where the policy beats standard DP, same relation."""
     n = 0
     for seed in range(5):
         def get(pol):
@@ -66,11 +66,11 @@ def wins(rho, bounded, path):
 
 
 def block(title, path, fmt="{:.4f}"):
-    """One metric, both relations side by side, with the policy/stock ratio."""
+    """One metric, both relations, with the policy/standard-DP ratio."""
     print(f"\n{title}")
     print(f"  {'':>9}{'BOUNDED':>34}  |{'UNBOUNDED':>34}")
-    print(f"  {'rho':>9}{'stock':>10}{'policy':>10}{'ratio':>8}{'win':>6}  |"
-          f"{'stock':>10}{'policy':>10}{'ratio':>8}{'win':>6}")
+    print(f"  {'rho':>9}{'standard':>10}{'policy':>10}{'ratio':>8}{'win':>6}  |"
+          f"{'standard':>10}{'policy':>10}{'ratio':>8}{'win':>6}")
     for rho in RHOS:
         line = f"  {rho:>9}"
         for bounded, _ in RELATIONS:
@@ -102,7 +102,7 @@ def range_score(bounded):
 def summary():
     """A short output suitable for a first reading or presentation."""
     print("2 x 2 EXPERIMENT SUMMARY (lower error is better)\n")
-    print("General 3-way marginal error, average policy/standard ratio:")
+    print("General 3-way marginal error, average policy/standard-DP ratio:")
     for bounded, name in RELATIONS:
         ratios = [stat(rho, bounded, True, ["wl_mean"])
                   / stat(rho, bounded, False, ["wl_mean"])
@@ -129,7 +129,7 @@ def summary():
     for bounded, name in RELATIONS:
         s = stat(rho, bounded, False, ["range", age, band])
         p = stat(rho, bounded, True, ["range", age, band])
-        print(f"  {name:<9} standard={s:.1f}, policy={p:.1f}, ratio={p/s:.2f}")
+        print(f"  {name:<9} standard DP={s:.1f}, policy={p:.1f}, ratio={p/s:.2f}")
 
     print("\nConclusion: policy helps wide ranges most under bounded DP, but")
     print("slightly worsens general accuracy. Use --full for every table.")
@@ -139,7 +139,7 @@ def summary():
 def full_report():
     """The original complete diagnostic report."""
     print("=" * 96)
-    print("CELL-LEVEL ACCURACY        ratio = policy / stock within one relation")
+    print("CELL-LEVEL ACCURACY       ratio = policy / standard DP within one relation")
     print("=" * 96)
     block("3-way workload error (AIM's own metric)", ["wl_mean"])
 
@@ -160,8 +160,8 @@ def full_report():
     print("\n" + "=" * 96)
     print("SELECT diversity (distinct marginals chosen in 10 rounds) -- diagnostic")
     print("=" * 96)
-    print(f"  {'rho':>9}{'b-stock':>10}{'b-policy':>10}"
-          f"{'u-stock':>10}{'u-policy':>10}")
+    print(f"  {'rho':>9}{'b-standard':>10}{'b-policy':>10}"
+          f"{'u-standard':>10}{'u-policy':>10}")
     for rho in RHOS:
         print(f"  {rho:>9}"
               + "".join(f"{stat(rho, bd, pol, ['distinct']):>10.1f}"

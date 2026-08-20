@@ -158,13 +158,13 @@ def main(rho, thetas, seeds, relation, out, quick=False, resume=False):
         payload["rows"].append(row)
         checkpoint(out, payload)
         done = len(payload["rows"])
-        theta = "stock" if row["theta"] is None else row["theta"]
+        theta = "standard" if row["theta"] is None else row["theta"]
         widest = row["age_range"].get(">20", float("nan"))
         print(f"[{done:>3}/{total} {time.time()-started:6.0f}s] "
               f"{row['relation']:<9} theta={str(theta):<5} "
               f"seed={row['seed']} age>20={widest:.1f}", flush=True)
 
-    # Stock AIM does not inspect policy graphs, so it is one shared baseline
+    # Standard-DP AIM does not inspect policy graphs, so it is one shared baseline
     # per relation and seed rather than being redundantly rerun for each theta.
     base_true = pgm.dataset(recs, base)
     for bounded, _ in relations:

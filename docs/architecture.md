@@ -45,9 +45,9 @@ you need implementation details.
 Two independent choices are passed to `aim.run`:
 
 ```python
-aim.run(..., bounded=True,  use_policy=False)  # bounded-stock
+aim.run(..., bounded=True,  use_policy=False)  # bounded-standard
 aim.run(..., bounded=True,  use_policy=True)   # bounded-policy
-aim.run(..., bounded=False, use_policy=False)  # unbounded-stock
+aim.run(..., bounded=False, use_policy=False)  # unbounded-standard
 aim.run(..., bounded=False, use_policy=True)   # unbounded-policy
 ```
 
@@ -121,7 +121,7 @@ with that noisy measurement.
 
 For a presentation, this is enough:
 
-> Standard AIM noises histogram cells. Policy-aware AIM uses the policy graph
+> Standard-DP AIM noises histogram cells. Policy-aware AIM uses the policy graph
 > to change the representation before adding noise. The rest of AIM still
 > selects marginals and fits a model in the same loop.
 

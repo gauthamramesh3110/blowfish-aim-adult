@@ -32,10 +32,10 @@ def load(path, relation):
 
     bounded = relation == "bounded"
     rows = [r for r in result["rows"] if bool(r["bounded"]) == bounded]
-    stock = [r for r in rows if not r["policy"]]
-    if not stock:
-        raise ValueError("result has no stock baseline")
-    stock_mean = {band: avg([r["age_range"][band] for r in stock])
+    standard = [r for r in rows if not r["policy"]]
+    if not standard:
+        raise ValueError("result has no standard-DP baseline")
+    standard_mean = {band: avg([r["age_range"][band] for r in standard])
                   for band in BANDS}
     policy_mean = {
         theta: {band: avg([r["age_range"][band] for r in rows
@@ -43,7 +43,7 @@ def load(path, relation):
                 for band in BANDS}
         for theta in result["thetas"]
     }
-    return result, stock_mean, policy_mean
+    return result, standard_mean, policy_mean
 
 
 def save(path, parts):
@@ -53,8 +53,8 @@ def save(path, parts):
     print("wrote", path)
 
 
-def error_curves(result, stock, policy, relation, out):
-    """Five aligned panels: absolute error against theta plus stock baseline."""
+def error_curves(result, standard, policy, relation, out):
+    """Five panels: absolute error against theta and standard-DP baseline."""
     thetas = result["thetas"]
     current = result["axis"]["base_theta"]
     w, h = 760, 690
@@ -88,13 +88,13 @@ def error_curves(result, stock, policy, relation, out):
         f'<text x="{lx+36}" y="{ly+4}" class="lb">policy</text>',
         f'<line x1="{lx}" y1="{ly+20}" x2="{lx+28}" y2="{ly+20}"'
         ' stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="5 4"/>',
-        f'<text x="{lx+36}" y="{ly+24}" class="lb">stock</text>',
+        f'<text x="{lx+36}" y="{ly+24}" class="lb">standard DP</text>',
     ])
 
     for row, band in enumerate(BANDS):
         y0 = top + row * (panel_h + gap)
         values = [policy[t][band] for t in thetas]
-        ymax = max(values + [stock[band]]) * 1.18
+        ymax = max(values + [standard[band]]) * 1.18
 
         def y(value):
             return y0 + panel_h - value / ymax * panel_h
@@ -108,16 +108,16 @@ def error_curves(result, stock, policy, relation, out):
             parts.append(f'<text x="{left-10}" y="{yy+4:.1f}" class="t"'
                          f' text-anchor="end">{value:.0f}</text>')
 
-        # Current theta and stock baseline are reference rules, not series.
+        # Current theta and the standard-DP baseline are reference rules.
         parts.append(f'<line x1="{x(current):.1f}" y1="{y0:.1f}"'
                      f' x2="{x(current):.1f}" y2="{y0+panel_h:.1f}"'
                      ' stroke="var(--ax)" stroke-width="1" stroke-dasharray="3 3"/>')
-        parts.append(f'<line x1="{left}" y1="{y(stock[band]):.1f}"'
-                     f' x2="{w-right}" y2="{y(stock[band]):.1f}"'
+        parts.append(f'<line x1="{left}" y1="{y(standard[band]):.1f}"'
+                     f' x2="{w-right}" y2="{y(standard[band]):.1f}"'
                      ' stroke="var(--ink2)" stroke-width="1.5"'
                      ' stroke-dasharray="5 4"/>')
-        parts.append(f'<text x="{w-right+8}" y="{y(stock[band])+4:.1f}"'
-                     f' class="sub">stock {stock[band]:.1f}</text>')
+        parts.append(f'<text x="{w-right+8}" y="{y(standard[band])+4:.1f}"'
+                     f' class="sub">standard DP {standard[band]:.1f}</text>')
         # Keep the panel label away from the middle y tick, which shares the
         # vertical centre of every small multiple.
         parts.append(f'<text x="{left-10}" y="{y0+18:.1f}" class="lb"'
@@ -131,7 +131,7 @@ def error_curves(result, stock, policy, relation, out):
             parts.append(f'<circle cx="{xx:.1f}" cy="{yy:.1f}" r="3.8"'
                          ' fill="var(--s1)" stroke="var(--sf)" stroke-width="1.5"/>')
             if theta == current:
-                ratio = policy[theta][band] / stock[band]
+                ratio = policy[theta][band] / standard[band]
                 dy = -9 if yy - y0 > 20 else 16
                 parts.append(f'<text x="{xx+7:.1f}" y="{yy+dy:.1f}" class="t">'
                              f'{policy[theta][band]:.1f} ({ratio:.2f}x)</text>')
@@ -149,7 +149,7 @@ def error_curves(result, stock, policy, relation, out):
     save(Path(out) / "range-error-by-theta.svg", parts)
 
 
-def ratio_grid(result, stock, policy, relation, out):
+def ratio_grid(result, standard, policy, relation, out):
     """The complete theta x range-width ratio matrix."""
     thetas = result["thetas"]
     current = result["axis"]["base_theta"]
@@ -169,10 +169,10 @@ def ratio_grid(result, stock, policy, relation, out):
         f' aria-label="Age range error ratio by theta and interval width">',
         f"<style>{CSS}</style>",
         f'<rect width="{w}" height="{h}" fill="var(--sf)"/>',
-        '<text x="26" y="28" class="ti">Age range error ratio, policy / stock</text>',
+        '<text x="26" y="28" class="ti">Age range error ratio, policy / standard DP</text>',
         f'<text x="26" y="48" class="sub">{relation.capitalize()} DP, '
         f'rho = {result["rho"]}, mean over {len(result["seeds"])} seeds. '
-        'Blue is better than stock; orange is worse.</text>',
+        'Blue is better than standard DP; orange is worse.</text>',
     ]
 
     for col, band in enumerate(BANDS):
@@ -186,7 +186,7 @@ def ratio_grid(result, stock, policy, relation, out):
                      f' text-anchor="end">{label}</text>')
         for col, band in enumerate(BANDS):
             x = left + col * cw
-            ratio = policy[theta][band] / stock[band]
+            ratio = policy[theta][band] / standard[band]
             colour_name, opacity = colour(ratio)
             parts.append(f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}"'
                          f' fill="var(--{colour_name})" fill-opacity="{opacity:.2f}"'
@@ -223,6 +223,6 @@ if __name__ == "__main__":
                     default="bounded")
     ap.add_argument("--out", default="docs/figures/age_theta")
     args = ap.parse_args()
-    data, stock_values, policy_values = load(args.path, args.relation)
-    error_curves(data, stock_values, policy_values, args.relation, args.out)
-    ratio_grid(data, stock_values, policy_values, args.relation, args.out)
+    data, standard_values, policy_values = load(args.path, args.relation)
+    error_curves(data, standard_values, policy_values, args.relation, args.out)
+    ratio_grid(data, standard_values, policy_values, args.relation, args.out)

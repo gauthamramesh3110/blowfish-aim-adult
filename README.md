@@ -11,10 +11,10 @@ The main question is:
 
 The experiment uses the Adult census dataset and has four configurations.
 
-| Neighbouring-dataset rule | Standard AIM | Blowfish-aware AIM |
+| Neighbouring-dataset rule | Standard-DP AIM | Blowfish-aware AIM |
 |---|---|---|
-| **Bounded**: replace one person's row | `bounded-stock` | `bounded-policy` |
-| **Unbounded**: add or remove one person's row | `unbounded-stock` | `unbounded-policy` |
+| **Bounded**: replace one person's row | `bounded-standard` | `bounded-policy` |
+| **Unbounded**: add or remove one person's row | `unbounded-standard` | `unbounded-policy` |
 
 This is the project's **2 × 2 experiment**. Each comparison uses the same
 privacy budget and random seeds.
@@ -70,8 +70,8 @@ The result is a trade-off, with the clearest benefit under bounded DP:
 - For range queries, the Blowfish version was better in **63% of the bounded
   comparisons**, but only **27% of the unbounded comparisons**.
 - At the largest privacy budget, the widest age queries had **32.0 records of
-  error** with bounded Blowfish, compared with **113.4** for bounded standard
-  AIM.
+  error** with bounded Blowfish, compared with **113.4** for bounded
+  standard-DP AIM.
 
 So the simple conclusion is:
 

@@ -2,7 +2,7 @@
 
 Two metrics, and only two: AIM's own workload error, and range query error
 stratified by interval width.  Four arms, a 2x2 over privacy definition
-(bounded / unbounded) and release (stock / policy).
+(bounded / unbounded) and release (standard DP / policy-aware).
 
 Colour encodes the privacy definition, dash encodes the arm, so the 2x2 reads
 off the legend directly.
@@ -30,13 +30,13 @@ BANDS = ["1-2", "3-5", "6-10", "11-20", ">20"]
 # check on the all-pairs list in both modes.
 
 # (bounded, policy) -> (label, colour, dashed)
-ARMS = [(True, False, "bounded stock", "s1", True),
+ARMS = [(True, False, "bounded standard DP", "s1", True),
         (True, True, "bounded policy", "s1", False),
-        (False, False, "unbounded stock", "s2", True),
+        (False, False, "unbounded standard DP", "s2", True),
         (False, True, "unbounded policy", "s2", False)]
 
-W, H = 680, 380
-L, RGT, TOP, BOT = 66, 150, 66, 52          # margins: plot box is what's left
+W, H = 740, 380
+L, RGT, TOP, BOT = 66, 210, 66, 52          # margins: plot box is what's left
 
 CSS = (":root{--sf:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--mut:#898781;"
        "--gr:#e1e0d9;--ax:#c3c2b7;--s1:#2a78d6;--s2:#eb6834;}"
@@ -172,7 +172,7 @@ def fig_range(ax, rho, name):
 
 
 def fig_ratio_facets(rho):
-    """policy / stock against width: one small panel per ordinal x relation.
+    """Policy / standard DP against width, by ordinal and relation.
 
     Faceted rather than six lines in two axes.  Six overlapping series need six
     categorical hues, and six hues do not separate on the all-pairs list -- the
@@ -199,7 +199,7 @@ def fig_ratio_facets(rho):
          f' aria-label="Range error ratio by attribute and privacy definition">',
          f"<style>{CSS}</style>",
          f'<rect width="{W2}" height="{H2}" fill="var(--sf)"/>',
-         f'<text x="26" y="30" class="ti">Range error ratio, policy / stock,'
+         f'<text x="26" y="30" class="ti">Range error ratio, policy / standard DP,'
          f' by attribute</text>',
          f'<text x="26" y="50" class="sub">rho = {rho}. Below the dashed line at'
          f' 1.0 the transform wins. Blue: bounded DP. Orange: unbounded.</text>']
@@ -283,10 +283,10 @@ def fig_heatmap():
          f' aria-label="Range error ratio grid">',
          f"<style>{CSS}</style>",
          f'<rect width="{W2}" height="{H2}" fill="var(--sf)"/>',
-         f'<text x="26" y="28" class="ti">Range error ratio, policy / stock —'
+         f'<text x="26" y="28" class="ti">Range error ratio, policy / standard DP —'
          f' every budget and width band</text>',
          f'<text x="26" y="48" class="sub">Blue: the transform has lower error'
-         f' than stock under the same privacy definition. Orange: higher.'
+         f' than standard DP under the same privacy definition. Orange: higher.'
          f' Deeper colour is further from parity.</text>']
 
     for row, (ax, (attr, theta)) in enumerate(ORD.items()):

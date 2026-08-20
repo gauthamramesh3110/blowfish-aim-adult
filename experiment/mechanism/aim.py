@@ -44,7 +44,7 @@ def score_sensitivity(graphs, bounded):
 def cost(S, G, sch, bounded):
     """Noise multiplier, and expected L1 reconstruction error at unit sigma.
 
-    Stock AIM releases the marginal itself: one noisy cell per cell.  Under a
+    Standard-DP AIM releases the marginal itself: one noisy cell per cell.  Under a
     policy it releases x_G instead, so the multiplier is the policy sensitivity
     and the error term is spec 6.2's generalised penalty.
     """
