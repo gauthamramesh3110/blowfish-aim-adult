@@ -14,7 +14,7 @@ def mean(values):
 
 
 def main(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         result = json.load(f)
     if result.get("experiment") != "age-theta":
         raise ValueError(f"not an age-theta result: {path}")

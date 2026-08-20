@@ -20,12 +20,12 @@ Everything runs from the **project root**; paths inside the code are relative
 to it. `.vscode/settings.json` sets the same two paths for the editor.
 
 ```bash
-.venv/bin/python experiment/run.py                    # the sweep: 100 runs, ~2.8 h
-.venv/bin/python experiment/run.py --quick            # 4-run check -> quick.json
-.venv/bin/python experiment/run.py --dataset adult5   # a different schema
-.venv/bin/python experiment/evaluation/analyze.py     # sweep.json -> headline summary
-.venv/bin/python experiment/evaluation/analyze.py --full  # complete tables
-.venv/bin/python experiment/evaluation/figures.py     # sweep.json -> docs/figures/*.svg
+.venv/bin/python experiment/studies/policy_comparison/run.py  # sweep: 100 runs, ~2.8 h
+.venv/bin/python experiment/studies/policy_comparison/run.py --quick  # 4-run check
+.venv/bin/python experiment/studies/policy_comparison/run.py --dataset adult5
+.venv/bin/python experiment/studies/policy_comparison/analyze.py  # headline summary
+.venv/bin/python experiment/studies/policy_comparison/analyze.py --full
+.venv/bin/python experiment/studies/policy_comparison/figures.py
 .venv/bin/python experiment/studies/age_theta/run.py --quick  # focused theta smoke test
 .venv/bin/python experiment/studies/age_theta/analyze.py experiment/results/age_theta/quick.json
 .venv/bin/python experiment/studies/age_theta/figures.py  # -> docs/figures/age_theta/*.svg
@@ -62,8 +62,8 @@ dependency runs one way only (`evaluation/metrics.py` imports *from*
 grep -rn -e "import metrics" -e "import analyze" -e "import figures" experiment/mechanism/
 ```
 
-Only orchestration runners import both sides: `experiment/run.py` and focused
-study runners under `experiment/studies/`. Study analyzers read saved JSON only.
+Only orchestration runners under `experiment/studies/` import both sides.
+Study analyzers read saved JSON only.
 
 ## Architecture
 
@@ -157,11 +157,12 @@ Read these before changing behaviour; they are current and detailed.
 |---|---|
 | `docs/policy-aware-aim-spec.md` | data, policy, the `P_G` transform, sensitivity, protocol, metrics, disclosure, limitations, reference values |
 | `docs/architecture.md` | module layout, the privacy boundary, mechanics of the transform |
-| `docs/experiment-results.md` | readings, figures, tables — the measurements only |
+| `experiment/studies/policy_comparison/RESULTS.md` | primary 2 × 2 readings, figures, and tables |
+| `experiment/studies/age_theta/RESULTS.md` | focused age-threshold readings and figure links |
 | `docs/conclusions.md` | what the readings support, and next steps |
 | `docs/papers/` | the six source papers |
 
 **Results are load-bearing documentation.** Changing the mechanism invalidates
-every number in `experiment-results.md` and spec §12. Either re-run the sweep
-and update them, or say explicitly which numbers are now stale — do not leave
-them silently wrong.
+every number in the relevant study's `RESULTS.md` and spec §12. Either re-run
+the sweep and update them, or say explicitly which numbers are now stale — do
+not leave them silently wrong.

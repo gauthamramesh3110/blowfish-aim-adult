@@ -3,13 +3,14 @@
 > **Technical reference.** You do not need this document to understand or
 > present the experiment. Start with the project [README](../README.md), the
 > short [code walkthrough](architecture.md), and the simplified
-> [results](experiment-results.md). This file preserves the formulas, privacy
+> [results](../experiment/studies/policy_comparison/RESULTS.md). This file preserves the formulas, privacy
 > accounting, limitations, and exact regression values needed to audit changes.
 
 Specification of the built system: a Blowfish-policy-aware variant of AIM, run
 against standard-DP AIM on the Adult census dataset under matched privacy budget.
 
-This document describes what exists. Results are in `experiment-results.md`;
+This document describes what exists. Results are in
+`experiment/studies/policy_comparison/RESULTS.md`;
 module layout and mechanics are in `architecture.md`.
 
 ### Contents
@@ -42,7 +43,7 @@ reported.
 
 Whether an equal-`rho` comparison is symmetric depends on the baseline the
 policy is measured against, which is why the experiment runs both bounded and
-unbounded DP (Section 8). Readings are in `experiment-results.md`; what they
+unbounded DP (Section 8). Readings are in the policy-comparison `RESULTS.md`;
 mean is in `conclusions.md`.
 
 ## 2. Background: AIM in one page
@@ -615,7 +616,7 @@ caught a real convergence failure (§12). What replaced it as the useful reading
 is the recorded `picked` list itself: which marginals are chosen, and whether
 they touch an ordinal axis. On the fourteen-attribute sweep only 24 of the 91
 candidates are ever chosen, and 63% of picks are purely categorical against a
-31% share of the candidate set — see `experiment-results.md` §6.
+31% share of the candidate set — see the policy-comparison `RESULTS.md` §6.
 
 ## 10. Disclosure
 

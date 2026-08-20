@@ -23,7 +23,7 @@ def avg(values):
 
 
 def load(path, relation):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         result = json.load(f)
     if result.get("experiment") != "age-theta":
         raise ValueError(f"not an age-theta result: {path}")
@@ -49,7 +49,7 @@ def load(path, relation):
 def save(path, parts):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(parts) + "\n</svg>\n")
+    path.write_text("\n".join(parts) + "\n</svg>\n", encoding="utf-8")
     print("wrote", path)
 
 

@@ -1,4 +1,4 @@
-"""Regenerate the report figures from sweep.json into docs/figures/.
+"""Regenerate the policy-comparison figures from its saved sweep.
 
 Two metrics, and only two: AIM's own workload error, and range query error
 stratified by interval width.  Four arms, a 2x2 over privacy definition
@@ -7,7 +7,7 @@ stratified by interval width.  Four arms, a 2x2 over privacy definition
 Colour encodes the privacy definition, dash encodes the arm, so the 2x2 reads
 off the legend directly.
 
-    python experiment/evaluation/figures.py     # from the project root
+    python experiment/studies/policy_comparison/figures.py
 """
 import sys
 
@@ -15,9 +15,10 @@ import numpy as np
 
 import results
 
-PATH = sys.argv[1] if len(sys.argv) > 1 else "experiment/results/sweep.json"
+PATH = (sys.argv[1] if len(sys.argv) > 1
+        else "experiment/results/policy_comparison/sweep.json")
 RES, ORD = results.load(PATH)          # ORD: ordinal axis -> (name, theta)
-OUT = "docs/figures/"
+OUT = "docs/figures/policy_comparison/"
 
 RHOS = sorted({r["rho"] for r in RES})
 BANDS = ["1-2", "3-5", "6-10", "11-20", ">20"]
@@ -129,7 +130,8 @@ class Plot:
                           f' fill="var(--{col})">{lab}</text>')
 
     def save(self, name):
-        open(OUT + name, "w").write("\n".join(self.p) + "\n</svg>")
+        with open(OUT + name, "w", encoding="utf-8") as f:
+            f.write("\n".join(self.p) + "\n</svg>")
         print("wrote", OUT + name)
 
 
@@ -255,7 +257,8 @@ def fig_ratio_facets(rho):
 
     p.append(f'<text x="26" y="{H2-8}" class="sub">interval width '
              f'(number of adjacent values summed)</text>')
-    open(OUT + "range-ratio-by-attribute.svg", "w").write("\n".join(p) + "\n</svg>")
+    with open(OUT + "range-ratio-by-attribute.svg", "w", encoding="utf-8") as f:
+        f.write("\n".join(p) + "\n</svg>")
     print("wrote", OUT + "range-ratio-by-attribute.svg")
 
 
@@ -332,7 +335,8 @@ def fig_heatmap():
         p.append(f'<text x="{lx+28}" y="{yy+12}" class="t">{v:.1f}</text>')
     p.append(f'<text x="26" y="{H2-8}" class="sub">rows: zCDP budget rho'
              f'  |  columns: interval width band</text>')
-    open(OUT + "range-ratio-grid.svg", "w").write("\n".join(p) + "\n</svg>")
+    with open(OUT + "range-ratio-grid.svg", "w", encoding="utf-8") as f:
+        f.write("\n".join(p) + "\n</svg>")
     print("wrote", OUT + "range-ratio-grid.svg")
 
 

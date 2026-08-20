@@ -6,7 +6,7 @@ amount of matrix code is isolated in `_dense_solver.py`.
 ## The whole program in one picture
 
 ```text
-run.py
+studies/policy_comparison/run.py
  ├─ data.py + datasets/adult.py    load and encode Adult
  ├─ aim.py                         run one AIM configuration
  │   ├─ policy.py                  apply Blowfish when requested
@@ -14,12 +14,13 @@ run.py
  │   └─ pgm.py                     fit a Private-PGM model
  └─ metrics.py                     compare model with real data
       ↓
- experiment/results/sweep.json
+ experiment/results/policy_comparison/sweep.json
       ↓
- analyze.py and figures.py
+ studies/policy_comparison/analyze.py and figures.py
 ```
 
-The best reading order is `run.py`, `aim.py`, `adult.py`, and `metrics.py`.
+The best reading order is the policy-comparison `run.py`, `aim.py`, `adult.py`,
+and `metrics.py`.
 Treat `pgm.py` and `policy.py` as adapters with small public interfaces until
 you need implementation details.
 
@@ -27,7 +28,7 @@ you need implementation details.
 
 | File | Simple responsibility |
 |---|---|
-| `experiment/run.py` | Loops over budgets, configurations, and seeds; saves results. |
+| `experiment/studies/policy_comparison/run.py` | Loops over budgets, configurations, and seeds; saves results. |
 | `experiment/mechanism/aim.py` | Implements AIM's select–measure–fit loop. |
 | `experiment/mechanism/datasets/adult.py` | Lists the attributes, encodings, and policy chosen for each. |
 | `experiment/mechanism/data.py` | Reads the CSV and converts values to integer codes. |
@@ -36,9 +37,9 @@ you need implementation details.
 | `experiment/mechanism/_dense_solver.py` | Builds and inverts the policy Laplacian. |
 | `experiment/mechanism/pgm.py` | Connects this project to Private-PGM. |
 | `experiment/evaluation/metrics.py` | Computes three-way and range-query error. |
-| `experiment/evaluation/analyze.py` | Prints tables from the saved JSON. |
-| `experiment/evaluation/figures.py` | Creates the SVG figures. |
-| `experiment/studies/age_theta/` | Runs and analyzes the isolated fixed-rho age-threshold study. |
+| `experiment/evaluation/results.py` | Shared JSON-only result reader used by study reports. |
+| `experiment/studies/policy_comparison/` | Primary 2 × 2 runner, reports, figures, and interpretation. |
+| `experiment/studies/age_theta/` | Isolated fixed-rho age-threshold runner and reports. |
 
 ## The four configurations
 
@@ -151,9 +152,9 @@ mechanism/   may inspect the real data and spend privacy budget
 evaluation/  may compare the private output with the real data
 ```
 
-Nothing in `mechanism/` may import `evaluation/`. Only orchestration runners use
-both sides: `experiment/run.py` and focused runners under
-`experiment/studies/`. Study analyzers consume saved JSON only. This matters
+Nothing in `mechanism/` may import `evaluation/`. Only orchestration runners
+under `experiment/studies/` use both sides. Study analyzers consume saved JSON
+only. This matters
 because a deployed mechanism would not be allowed to use the real data again to
 improve its output after seeing an evaluation score.
 
@@ -172,7 +173,7 @@ From the project root:
 ```bash
 export PYTHONPATH=experiment/mechanism:experiment/evaluation
 
-.venv/bin/python experiment/evaluation/analyze.py  # inspect saved results
+.venv/bin/python experiment/studies/policy_comparison/analyze.py
 .venv/bin/python experiment/mechanism/data.py       # inspect the dataset schema
 .venv/bin/python experiment/mechanism/schema.py     # quick schema checks
 .venv/bin/python experiment/mechanism/policy.py     # graph/math regression checks
@@ -183,14 +184,14 @@ export PYTHONPATH=experiment/mechanism:experiment/evaluation
 For a shorter end-to-end check of all four configurations:
 
 ```bash
-.venv/bin/python experiment/run.py --quick
+.venv/bin/python experiment/studies/policy_comparison/run.py --quick
 ```
 
-This writes `experiment/results/quick.json`. The full sweep is intentionally
-separate because it takes hours:
+This writes `experiment/results/policy_comparison/quick.json`. The full sweep
+is intentionally separate because it takes hours:
 
 ```bash
-.venv/bin/python experiment/run.py
+.venv/bin/python experiment/studies/policy_comparison/run.py
 ```
 
 ## What not to simplify away

@@ -1,11 +1,11 @@
-"""Run the 2 x 2 experiment and write ``experiment/results/sweep.json``.
+"""Run the 2 x 2 policy comparison and save its study-local result JSON.
 
 The two choices are the neighbour rule (bounded or unbounded) and the
 measurement (standard marginal counts or the Blowfish graph transform). Five
 privacy budgets x four configurations x five seeds gives 100 runs.
 
-This is the only module that imports both the private mechanism and the
-evaluation code. See the project README for the experiment in plain language.
+This is orchestration code, so it may import both the private mechanism and
+evaluation metrics. The mechanism itself remains independent of evaluation.
 """
 import argparse
 import importlib
@@ -26,8 +26,8 @@ ARMS = [
     (False, False),   # unbounded-standard
     (False, True),    # unbounded-policy
 ]
-OUT = "experiment/results/sweep.json"
-QUICK_OUT = "experiment/results/quick.json"
+OUT = "experiment/results/policy_comparison/sweep.json"
+QUICK_OUT = "experiment/results/policy_comparison/quick.json"
 
 
 def label(bounded, policy):
@@ -76,7 +76,7 @@ def main(dataset="adult", out=OUT, quick=False):
         # the attribute names, the thetas and which axes are ordinal from here
         # instead of holding a literal -- and it makes a saved sweep
         # self-describing.
-        with open(out, "w") as f:
+        with open(out, "w", encoding="utf-8") as f:
             json.dump({"schema": sch.describe(), "rows": rows}, f)
 
     print(f"done in {time.time()-t0:.0f}s -> {out}")

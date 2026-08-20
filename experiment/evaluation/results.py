@@ -19,7 +19,8 @@ import json
 
 def load(path):
     """`(rows, ord_axes)` where ord_axes maps axis key -> (name, theta)."""
-    blob = json.load(open(path))
+    with open(path, encoding="utf-8") as f:
+        blob = json.load(f)
     if isinstance(blob, list):
         return blob, _infer(blob)
 

@@ -1,8 +1,8 @@
 """Sweep age's threshold-policy radius at one fixed privacy budget.
 
-This is orchestration code: like ``experiment/run.py``, it is allowed to use
-both the private mechanism and evaluation metrics. The mechanism itself remains
-independent of evaluation and unchanged by this study.
+This is orchestration code: like the policy-comparison runner beside this
+study, it may use both the private mechanism and evaluation metrics. The
+mechanism itself remains independent of evaluation and unchanged by this study.
 """
 import argparse
 import json
@@ -70,7 +70,7 @@ def checkpoint(path, payload):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    with tmp.open("w") as f:
+    with tmp.open("w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
         f.write("\n")
     tmp.replace(path)
@@ -78,7 +78,7 @@ def checkpoint(path, payload):
 
 def resume_payload(path, expected):
     """Load a compatible partial result and reject ambiguous checkpoints."""
-    with Path(path).open() as f:
+    with Path(path).open(encoding="utf-8") as f:
         saved = json.load(f)
     for key in ("experiment", "dataset", "base_schema", "axis", "rho",
                 "thetas", "seeds", "relations"):

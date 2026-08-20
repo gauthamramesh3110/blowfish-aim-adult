@@ -50,5 +50,5 @@ The current results show that these are where the range-query benefit occurs,
 while policy transforms on purely categorical marginals add complexity without
 helping the evaluated range queries.
 
-The supporting measurements are in
-[`experiment-results.md`](experiment-results.md).
+The supporting measurements are in the primary study's
+[`RESULTS.md`](../experiment/studies/policy_comparison/RESULTS.md).

@@ -78,8 +78,9 @@ So the simple conclusion is:
 > The Blowfish policy helps the wide range queries it was designed for,
 > especially with bounded neighbours, but it does not improve overall accuracy.
 
-See [the results](docs/experiment-results.md) for the small set of supporting
-tables and [the conclusion](docs/conclusions.md) for the interpretation.
+See [the policy-comparison results](experiment/studies/policy_comparison/RESULTS.md)
+for the supporting tables and [the conclusion](docs/conclusions.md) for the
+interpretation.
 
 ## Important scope note
 
@@ -94,7 +95,8 @@ synthetic Adult CSV.
 
 Read these files in this order:
 
-1. [`experiment/run.py`](experiment/run.py) — runs the four configurations.
+1. [`experiment/studies/policy_comparison/run.py`](experiment/studies/policy_comparison/run.py)
+   — runs the four configurations.
 2. [`experiment/mechanism/aim.py`](experiment/mechanism/aim.py) — the
    select–measure–fit loop.
 3. [`experiment/mechanism/datasets/adult.py`](experiment/mechanism/datasets/adult.py)
@@ -115,7 +117,7 @@ The existing result file can be analysed without rerunning the experiment:
 
 ```bash
 export PYTHONPATH=experiment/mechanism:experiment/evaluation
-.venv/bin/python experiment/evaluation/analyze.py
+.venv/bin/python experiment/studies/policy_comparison/analyze.py
 ```
 
 This prints the headline findings. Add `--full` for every
@@ -124,7 +126,7 @@ budget-by-attribute table.
 To regenerate the figures:
 
 ```bash
-.venv/bin/python experiment/evaluation/figures.py
+.venv/bin/python experiment/studies/policy_comparison/figures.py
 ```
 
 For a shorter end-to-end check, run one budget and one seed across all four
@@ -132,14 +134,15 @@ configurations. It writes a separate file so it cannot overwrite the full
 results:
 
 ```bash
-.venv/bin/python experiment/run.py --quick  # -> experiment/results/quick.json
+.venv/bin/python experiment/studies/policy_comparison/run.py --quick
+# -> experiment/results/policy_comparison/quick.json
 ```
 
 To rerun all 100 experiments (about 2.8 hours on the machine used for this
 project):
 
 ```bash
-.venv/bin/python experiment/run.py
+.venv/bin/python experiment/studies/policy_comparison/run.py
 ```
 
 The sweep is:
@@ -150,17 +153,23 @@ The sweep is:
 
 All commands must be run from the project root with `PYTHONPATH` set as shown.
 
-## Focused studies
+## Studies
 
-[`experiment/studies/age_theta/`](experiment/studies/age_theta/) holds an
-isolated fixed-budget study of age's threshold radius. It has its own runner,
-analyzer, documentation, and results directory, and does not modify the primary
-2 × 2 sweep or the Adult dataset declaration.
+- [`policy_comparison/`](experiment/studies/policy_comparison/) contains the
+  primary 2 × 2 sweep, analyzer, figures, result notes, and reproduction guide.
+- [`age_theta/`](experiment/studies/age_theta/) contains the isolated
+  fixed-budget study of age's threshold radius.
+
+Each study owns its orchestration and reporting code, while sharing the same
+mechanism and evaluation helpers.
 
 ## Documentation levels
 
 - [Architecture](docs/architecture.md): short code walkthrough.
-- [Results](docs/experiment-results.md): essential measurements only.
+- [Policy-comparison results](experiment/studies/policy_comparison/RESULTS.md):
+  essential measurements from the primary sweep.
+- [Age-threshold results](experiment/studies/age_theta/RESULTS.md): the focused
+  theta sensitivity study.
 - [Conclusions](docs/conclusions.md): what can and cannot be claimed.
 - [Technical specification](docs/policy-aware-aim-spec.md): detailed formulas,
   privacy accounting, and regression values. This is reference material.
