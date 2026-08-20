@@ -10,8 +10,8 @@ the noise scale.
 
 The numerical details are hidden in ``_dense_solver.py``. The public code asks
 it to solve ``L z = x`` and then takes differences across graph edges. See
-``docs/policy-aware-aim-spec.md`` only when the formulas or privacy accounting
-need to be audited.
+``experiment/studies/policy_comparison/README.md`` only when the formulas or
+privacy accounting need to be audited.
 """
 import numpy as np
 

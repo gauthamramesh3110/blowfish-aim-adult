@@ -1,14 +1,13 @@
-# Experiment studies
+# Studies
 
-Each study owns its runner, saved-result analyzer, figure generator,
-reproduction notes, and interpretation. Mechanism code remains shared under
-`experiment/mechanism/`; JSON readers and ground-truth metrics remain shared
-under `experiment/evaluation/`.
+| Study | Question | Report |
+|---|---|---|
+| [Policy comparison](policy_comparison/) | How does policy-aware AIM compare with standard-DP AIM under bounded and unbounded privacy? | [Adult](policy_comparison/adult/RESULT.md), [Diabetes](policy_comparison/diabetes/RESULT.md) |
+| [Age threshold](age_theta/) | How does changing the protected age radius affect range-query utility? | [Result](age_theta/RESULT.md) |
 
-| study | purpose | results | figures |
-|---|---|---|---|
-| [`policy_comparison/`](policy_comparison/) | Bounded/unbounded × standard/policy comparison on Adult and Diabetes | `experiment/results/policy_comparison/` | `docs/figures/policy_comparison/` |
-| [`age_theta/`](age_theta/) | Fixed-budget sensitivity to age's threshold radius | `experiment/results/age_theta/` | `docs/figures/age_theta/` |
+Each study owns its runner, analyzer, figures, and interpretation. Shared
+private mechanism code lives in `experiment/mechanism/`; ground-truth metrics
+live in `experiment/evaluation/`.
 
 Run every command from the repository root with:
 
@@ -16,5 +15,5 @@ Run every command from the repository root with:
 export PYTHONPATH=experiment/mechanism:experiment/evaluation
 ```
 
-The runners are the only study files allowed to import both the mechanism and
-evaluation metrics. Analyzers and figure generators consume saved JSON only.
+Only study runners import both the mechanism and evaluation layers. Analyzers
+and figure generators read saved JSON.

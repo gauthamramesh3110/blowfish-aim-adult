@@ -1,69 +1,182 @@
 # Policy comparison study
 
-This is the primary 2 x 2 experiment. It compares standard-DP AIM with
-policy-aware AIM under both bounded and unbounded neighbouring-dataset rules,
-holding budgets, seeds, preprocessing, workload, and model settings fixed.
+This study compares standard-DP AIM with Blowfish-aware AIM while changing
+only two choices:
 
-The study follows the same layout as the focused age-threshold study:
+| | Standard measurement | Blowfish measurement |
+|---|---|---|
+| Bounded neighbours: replace one row | `bounded-standard` | `bounded-policy` |
+| Unbounded neighbours: add or remove one row | `unbounded-standard` | `unbounded-policy` |
 
-- `run.py` orchestrates the private mechanism and ground-truth evaluation.
-- `analyze.py` reads saved JSON only and never imports the mechanism.
-- `figures.py` writes study-local figures under
-  `docs/figures/policy_comparison/<dataset>/`.
-- `ADULT_RESUME.md` and `DIABETES_RESUME.md` record the interpretations of the
-  saved sweeps.
-- results live under `experiment/results/policy_comparison/<dataset>/`.
+Every comparison uses the same data, privacy budget, random seeds, AIM rounds,
+fitting settings, and evaluation workload.
 
-From the project root, with the usual `PYTHONPATH`:
+Dataset-specific details are kept beside their results:
+
+- [Adult policy](adult/POLICY.md) and [Adult result](adult/RESULT.md)
+- [Diabetes policy](diabetes/POLICY.md) and [Diabetes result](diabetes/RESULT.md)
+
+## What the experiment tests
+
+AIM repeatedly measures small marginals and fits a consistent probabilistic
+model:
+
+```text
+measure all one-way marginals
+        ↓
+SELECT a useful two-way marginal
+        ↓
+MEASURE it with calibrated noise
+        ↓
+refit the Private-PGM model
+        ↓
+repeat for ten rounds
+```
+
+Standard AIM adds noise directly to marginal cells. The policy arm first maps
+the marginal into the edge space of a Blowfish graph and adds noise there. The
+question is whether that representation improves interval counts over ordered
+attributes without harming general marginal accuracy too much.
+
+## Blowfish policies
+
+Each attribute has one public graph. An edge means that the two connected
+values must be hard to distinguish.
+
+| Graph | Use | Privacy meaning |
+|---|---|---|
+| Full | Unordered or sensitive values | Every pair is protected, matching standard-DP strength. |
+| Threshold | Ordered values | Values within radius `theta` are directly protected; protection weakens with distance. |
+| Partition | Safe public groups | Values within a group are protected; under bounded privacy, group membership is disclosed. |
+
+Graphs for a multi-attribute marginal are combined by Cartesian product. The
+policy-aware release is the minimum-norm edge representation
+
+```text
+x_G = P_G⁻¹ x
+```
+
+where `P_G` is the graph’s signed incidence matrix. Gaussian noise is added to
+`x_G`, and Private-PGM compares model predictions with measurements in the same
+edge space. The transform is lossless before noise.
+
+The exact L2 sensitivity is derived from the graph’s effective resistance. It
+depends only on the public policy, not on the data. The implementation computes
+it with the dense solver in `_dense_solver.py`; it never approximates this
+privacy parameter.
+
+## Why bounded and unbounded differ
+
+- Under **bounded privacy**, one row changes value and the row count is public.
+  A threshold graph can make wide ranges depend mainly on their boundaries,
+  allowing interior errors to cancel.
+- Under **unbounded privacy**, one row may be added or removed and the row count
+  is private. Every cell connects to the absent-record vertex. Those extra
+  edges reduce the cancellation benefit for wide ranges.
+
+This is why the policy is expected to help range queries more reliably under
+bounded privacy.
+
+Partition graphs need special care. Under bounded privacy, disconnected blocks
+make block membership public. Adult uses three declared partitions; Diabetes
+uses none. Spending a smaller privacy budget does not repair this disclosure—the
+policy itself must be changed.
+
+## AIM and privacy budget
+
+Budget is tracked in zCDP:
+
+- Gaussian measurement cost: `rho = 1 / (2 sigma²)`.
+- Exponential selection cost: `rho = epsilon² / 8`.
+- Warm start: 10% for all one-way marginals and, when unbounded, the row count.
+- Ten rounds: 45% for SELECT and 45% for MEASURE.
+
+SELECT uses the current model error minus the expected noise cost of a
+candidate. In the policy arm, that penalty is computed in the representation
+actually released. Inference uses Private-PGM mirror descent with 1,000
+iterations per round and 5,000 for the final fit.
+
+True one- and two-way marginals are cached within a process. This avoids
+rescanning the source data across rounds and seeds but does not change any
+release or privacy accounting.
+
+## Protocol
+
+Each dataset runs:
+
+```text
+5 budgets × 4 arms × 5 paired seeds = 100 runs
+```
+
+| Setting | Value |
+|---|---|
+| `rho` | 0.000625, 0.0025, 0.01, 0.04, 0.16 |
+| seeds | 0–4 |
+| rounds | 10 |
+| candidates | every two-way marginal |
+| workload | every three-way marginal, uniformly weighted |
+| output scored | fitted model, not sampled records |
+
+“Three-way” means a table crossing three attributes, such as
+`age × workclass × income`. Evaluating every such marginal tests broad
+cell-level accuracy without ever constructing the full joint distribution.
+
+## Metrics
+
+Lower is better for both metrics.
+
+| Metric | What it measures |
+|---|---|
+| Three-way workload error | Mean normalized L1 error across all three-way marginals. This is AIM’s general-accuracy metric. |
+| Range error by width | Mean absolute error for every interval on each ordered attribute, grouped by interval width. This targets threshold policies. |
+
+Range results are never pooled into one number because narrow and wide
+intervals can move in opposite directions. Reports compare policy with
+standard DP only at the same budget and under the same neighbour rule.
+
+## Scope and limitations
+
+- Results cover two datasets, manually chosen policies, and five seeds.
+- The fitted model is evaluated directly; sampling a synthetic CSV would add
+  another source of error.
+- Ordered domains and Adult quantile bins are learned from the data without a
+  separate privacy budget. A deployment should declare them publicly or learn
+  them privately.
+- The evaluation workload does not guide SELECT; every candidate has equal
+  weight.
+- Ten rounds measure only a fraction of the two-way candidates, especially for
+  Diabetes.
+- No classifier, downstream task, or inference attack was evaluated.
+- The dense policy solver accepts at most 7,000 cells, so policy transforms are
+  limited to one- and two-way marginals in these studies.
+
+## Commands
+
+Run from the repository root:
 
 ```bash
 export PYTHONPATH=experiment/mechanism:experiment/evaluation
 
-# Four-run smoke check: largest budget, seed 0, all four configurations.
-.venv/bin/python experiment/studies/policy_comparison/run.py --quick
-.venv/bin/python experiment/studies/policy_comparison/analyze.py \
-  experiment/results/policy_comparison/adult/quick.json
-
-# Inspect or render the saved 100-run sweep.
+# Adult: analyze saved data, smoke test, full sweep, figures.
 .venv/bin/python experiment/studies/policy_comparison/analyze.py
-.venv/bin/python experiment/studies/policy_comparison/analyze.py --full
+.venv/bin/python experiment/studies/policy_comparison/run.py --quick
+.venv/bin/python experiment/studies/policy_comparison/run.py
 .venv/bin/python experiment/studies/policy_comparison/figures.py
 
-# Full sweep: five budgets x four configurations x five seeds.
-.venv/bin/python experiment/studies/policy_comparison/run.py
+# Diabetes equivalents.
+.venv/bin/python experiment/studies/policy_comparison/run.py --dataset diabetes --quick
+.venv/bin/python experiment/studies/policy_comparison/run.py --dataset diabetes
+.venv/bin/python experiment/studies/policy_comparison/analyze.py experiment/results/policy_comparison/diabetes/sweep.json
+.venv/bin/python experiment/studies/policy_comparison/figures.py experiment/results/policy_comparison/diabetes/sweep.json --out-dir experiment/studies/policy_comparison/diabetes/figures
 ```
 
-The default dataset is `adult`; pass `--quick` for a four-configuration smoke
-check. Adult and Diabetes are siblings under both result and figure roots. The
-Diabetes commands are:
+Saved results are under `experiment/results/policy_comparison/<dataset>/`.
+Quick runs use separate ignored files and cannot overwrite a full sweep.
 
-```bash
-.venv/bin/python experiment/studies/policy_comparison/run.py \
-  --dataset diabetes --quick
-.venv/bin/python experiment/studies/policy_comparison/run.py \
-  --dataset diabetes
-.venv/bin/python experiment/studies/policy_comparison/analyze.py \
-  experiment/results/policy_comparison/diabetes/sweep.json
-.venv/bin/python experiment/studies/policy_comparison/figures.py \
-  experiment/results/policy_comparison/diabetes/sweep.json \
-  --out-dir docs/figures/policy_comparison/diabetes
-```
+## Sources
 
-Quick results are kept separate from saved full sweeps and ignored by Git.
-
-## Diabetes policy
-
-The three-class diagnosis, income, sex, and every binary health indicator use
-full graphs. The local relaxations are limited to naturally ordered non-target
-axes: BMI has threshold 2; general health, age bands, and education have
-threshold 1; mental- and physical-health day counts have threshold 3. No
-partition graph publishes a health or socioeconomic block. See
-`datasets/diabetes.py` for the executable declaration and
-`DIABETES_RESUME.md` for the measured result.
-
-## Interpretation
-
-The two axes answer different questions. `bounded` selects replace-one-row
-versus add/remove-one-row neighbours. `use_policy` selects direct marginal
-counts versus the Blowfish graph transform. Comparisons are meaningful only
-within the same neighbour relation and privacy budget.
+The implementation builds on AIM (McKenna et al., 2022), Blowfish Privacy (He,
+Machanavajjhala, and Ding, 2014), the policy-aware algorithm design of Haney,
+Machanavajjhala, and Ding (2015), Private-PGM (McKenna, Sheldon, and Miklau,
+2019), and the Matrix Mechanism (Li et al., 2010). Copies are in
+[`docs/papers/`](../../../docs/papers/).

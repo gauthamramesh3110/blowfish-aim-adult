@@ -221,7 +221,7 @@ if __name__ == "__main__":
                     default="experiment/results/age_theta/sweep.json")
     ap.add_argument("--relation", choices=("bounded", "unbounded"),
                     default="bounded")
-    ap.add_argument("--out", default="docs/figures/age_theta")
+    ap.add_argument("--out", default="experiment/studies/age_theta/figures")
     args = ap.parse_args()
     data, standard_values, policy_values = load(args.path, args.relation)
     error_curves(data, standard_values, policy_values, args.relation, args.out)

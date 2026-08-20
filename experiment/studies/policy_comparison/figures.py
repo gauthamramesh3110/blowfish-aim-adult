@@ -20,7 +20,7 @@ import results
 AP = argparse.ArgumentParser(description=__doc__)
 AP.add_argument("path", nargs="?",
                 default="experiment/results/policy_comparison/adult/sweep.json")
-AP.add_argument("--out-dir", default="docs/figures/policy_comparison/adult",
+AP.add_argument("--out-dir", default="experiment/studies/policy_comparison/adult/figures",
                 help="directory for generated SVG files")
 ARGS = AP.parse_args()
 

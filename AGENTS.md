@@ -28,10 +28,10 @@ to it. `.vscode/settings.json` sets the same two paths for the editor.
 .venv/bin/python experiment/studies/policy_comparison/analyze.py  # headline summary
 .venv/bin/python experiment/studies/policy_comparison/analyze.py --full
 .venv/bin/python experiment/studies/policy_comparison/figures.py
-.venv/bin/python experiment/studies/policy_comparison/figures.py experiment/results/policy_comparison/diabetes/sweep.json --out-dir docs/figures/policy_comparison/diabetes
+.venv/bin/python experiment/studies/policy_comparison/figures.py experiment/results/policy_comparison/diabetes/sweep.json --out-dir experiment/studies/policy_comparison/diabetes/figures
 .venv/bin/python experiment/studies/age_theta/run.py --quick  # focused theta smoke test
 .venv/bin/python experiment/studies/age_theta/analyze.py experiment/results/age_theta/quick.json
-.venv/bin/python experiment/studies/age_theta/figures.py  # -> docs/figures/age_theta/*.svg
+.venv/bin/python experiment/studies/age_theta/figures.py  # -> experiment/studies/age_theta/figures/*.svg
 ```
 
 `analyze.py` and `figures.py` take an optional sweep path, so another saved run
@@ -48,9 +48,9 @@ they are the regression suite — run the one for whatever you touched:
 .venv/bin/python experiment/mechanism/aim.py      # end-to-end smoke test, 4 configs
 ```
 
-Expected values for all of these are in **`docs/policy-aware-aim-spec.md` §12**.
-The `Δ₂`/penalty table there is data-independent — it must reproduce *exactly*,
-and any drift is a bug, not noise.
+Expected values for all of these are in **`experiment/studies/policy_comparison/adult/POLICY.md`**,
+under "Reference values". The `Δ₂`/penalty table there is data-independent —
+it must reproduce *exactly*, and any drift is a bug, not noise.
 
 ## The privacy boundary
 
@@ -158,15 +158,17 @@ Read these before changing behaviour; they are current and detailed.
 
 | file | what it holds |
 |---|---|
-| `docs/policy-aware-aim-spec.md` | data, policy, the `P_G` transform, sensitivity, protocol, metrics, disclosure, limitations, reference values |
-| `docs/architecture.md` | module layout, the privacy boundary, mechanics of the transform |
-| `experiment/studies/policy_comparison/ADULT_RESUME.md` | Adult 2 × 2 readings, figures, and tables |
-| `experiment/studies/policy_comparison/DIABETES_RESUME.md` | Diabetes 2 × 2 readings, figures, and tables |
-| `experiment/studies/age_theta/AGE_THETA_RESUME.md` | focused age-threshold readings and figure links |
-| `docs/conclusions.md` | what the readings support, and next steps |
+| `experiment/studies/policy_comparison/README.md` | the `P_G` transform, algorithm, sensitivity, protocol, metrics, disclosure, limitations — common across datasets |
+| `experiment/studies/policy_comparison/adult/POLICY.md` | Adult's data, per-attribute policy, disclosure numbers, and regression reference values |
+| `experiment/studies/policy_comparison/diabetes/POLICY.md` | Diabetes's data and per-attribute policy |
+| `docs/ARCHITECTURE.md` | module layout, the privacy boundary, mechanics of the transform |
+| `experiment/studies/policy_comparison/adult/RESULT.md` | Adult 2 × 2 readings, figures, and tables |
+| `experiment/studies/policy_comparison/diabetes/RESULT.md` | Diabetes 2 × 2 readings, figures, and tables |
+| `experiment/studies/age_theta/RESULT.md` | focused age-threshold readings and figure links |
+| `docs/CONCLUSIONS.md` | what the readings support, and next steps |
 | `docs/papers/` | the six source papers |
 
-**Study résumés are load-bearing documentation.** Changing the mechanism
-invalidates every number in the relevant `*_RESUME.md` and spec §12. Either re-run
-the sweep and update them, or say explicitly which numbers are now stale — do
-not leave them silently wrong.
+**Study results are load-bearing documentation.** Changing the mechanism
+invalidates every number in the relevant `RESULT.md` and `POLICY.md` reference
+values. Either re-run the sweep and update them, or say explicitly which
+numbers are now stale — do not leave them silently wrong.
