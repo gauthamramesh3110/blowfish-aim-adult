@@ -150,6 +150,13 @@ The sweep is:
 
 All commands must be run from the project root with `PYTHONPATH` set as shown.
 
+## Focused studies
+
+[`experiment/studies/age_theta/`](experiment/studies/age_theta/) holds an
+isolated fixed-budget study of age's threshold radius. It has its own runner,
+analyzer, documentation, and results directory, and does not modify the primary
+2 × 2 sweep or the Adult dataset declaration.
+
 ## Documentation levels
 
 - [Architecture](docs/architecture.md): short code walkthrough.

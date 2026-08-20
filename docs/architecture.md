@@ -38,6 +38,7 @@ you need implementation details.
 | `experiment/evaluation/metrics.py` | Computes three-way and range-query error. |
 | `experiment/evaluation/analyze.py` | Prints tables from the saved JSON. |
 | `experiment/evaluation/figures.py` | Creates the SVG figures. |
+| `experiment/studies/age_theta/` | Runs and analyzes the isolated fixed-rho age-threshold study. |
 
 ## The four configurations
 
@@ -150,10 +151,11 @@ mechanism/   may inspect the real data and spend privacy budget
 evaluation/  may compare the private output with the real data
 ```
 
-Nothing in `mechanism/` may import `evaluation/`. `run.py` is the only file that
-uses both sides. This matters because a deployed mechanism would not be allowed
-to use the real data again to improve its output after seeing an evaluation
-score.
+Nothing in `mechanism/` may import `evaluation/`. Only orchestration runners use
+both sides: `experiment/run.py` and focused runners under
+`experiment/studies/`. Study analyzers consume saved JSON only. This matters
+because a deployed mechanism would not be allowed to use the real data again to
+improve its output after seeing an evaluation score.
 
 Check the boundary with:
 

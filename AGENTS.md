@@ -26,6 +26,9 @@ to it. `.vscode/settings.json` sets the same two paths for the editor.
 .venv/bin/python experiment/evaluation/analyze.py     # sweep.json -> headline summary
 .venv/bin/python experiment/evaluation/analyze.py --full  # complete tables
 .venv/bin/python experiment/evaluation/figures.py     # sweep.json -> docs/figures/*.svg
+.venv/bin/python experiment/studies/age_theta/run.py --quick  # focused theta smoke test
+.venv/bin/python experiment/studies/age_theta/analyze.py experiment/results/age_theta/quick.json
+.venv/bin/python experiment/studies/age_theta/figures.py  # -> docs/figures/age_theta/*.svg
 ```
 
 `analyze.py` and `figures.py` take an optional sweep path, so another saved run
@@ -59,7 +62,8 @@ dependency runs one way only (`evaluation/metrics.py` imports *from*
 grep -rn -e "import metrics" -e "import analyze" -e "import figures" experiment/mechanism/
 ```
 
-`run.py` is the only module that imports both sides.
+Only orchestration runners import both sides: `experiment/run.py` and focused
+study runners under `experiment/studies/`. Study analyzers read saved JSON only.
 
 ## Architecture
 
