@@ -1,0 +1,579 @@
+\documentclass[aspectratio=43,10pt]{beamer}
+
+% Visual system adapted from the reading-course presentation template.
+\usetheme{Madrid}
+\usecolortheme{whale}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+    \begin{beamercolorbox}[wd=.333\paperwidth,ht=2.5ex,dp=1ex,center]{author in head/foot}%
+      \usebeamerfont{author in head/foot}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.334\paperwidth,ht=2.5ex,dp=1ex,center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.333\paperwidth,ht=2.5ex,dp=1ex,right]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+    \end{beamercolorbox}}%
+  \vskip0pt%
+}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{dpblue}{RGB}{0,80,158}
+\definecolor{dpgreen}{RGB}{0,128,64}
+\definecolor{dpred}{RGB}{180,30,30}
+\definecolor{dporange}{RGB}{210,105,30}
+\definecolor{dpgray}{RGB}{100,100,100}
+\definecolor{highlight}{RGB}{255,240,200}
+\definecolor{lightblue}{RGB}{220,235,255}
+
+\newcommand{\PG}{P_G}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\takeaway}[1]{%
+  \begin{beamercolorbox}[rounded=true,sep=0.7ex,wd=0.97\textwidth]{block body}
+  \textbf{#1}
+  \end{beamercolorbox}%
+}
+\newcommand{\source}[1]{\vfill{\tiny\color{dpgray}Source: #1}}
+
+\newcommand{\fourarmplot}[8]{%
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth,
+  height=0.54\textheight,
+  xtick={1,2,3,4,5},
+  xticklabels={#1},
+  xticklabel style={font=\tiny},
+  yticklabel style={font=\tiny,/pgf/number format/fixed,/pgf/number format/precision=3},
+  label style={font=\scriptsize},
+  ymin=#2,
+  ymax=#3,
+  enlarge x limits=0.08,
+  scaled y ticks=false,
+  grid=major,
+  grid style={draw=black!12},
+  axis line style={draw=black!45},
+  tick style={draw=black!45},
+  every axis plot/.append style={line width=0.9pt,mark=*,mark size=1.5pt},
+  legend pos=#8,
+  legend style={font=\tiny,draw=none,fill=white,fill opacity=0.82,text opacity=1}
+]
+\addplot[dpblue,dashed] coordinates {#4};
+\addplot[dpblue] coordinates {#5};
+\addplot[dporange,dashed] coordinates {#6};
+\addplot[dporange] coordinates {#7};
+\legend{bounded standard DP,bounded policy,unbounded standard DP,unbounded policy}
+\end{axis}
+\end{tikzpicture}%
+}
+
+\title[Policy-Aware AIM]{Policy-Aware Data Synthesis via Select-Measure-Reconstruct}
+\subtitle{A Blowfish-aware implementation of AIM}
+\author[Gautham Ramesh Babu]{Gautham Ramesh Babu}
+\institute{Western University\\Reading Course Presentation}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \note{[Sources] Project report: Policy-Aware Data Synthesis via Select-Measure-Reconstruct.}
+\end{frame}
+
+\section{Question}
+
+\begin{frame}{Policy awareness reallocates utility}
+\begin{block}{Research question}
+At a matched zCDP budget, what does a Blowfish-aware measurement strategy buy,
+and what does it cost, relative to standard-DP AIM?
+\end{block}
+
+\vspace{0.35cm}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textcolor{dpgreen}{\textbf{What it buys}}
+\begin{itemize}
+  \item Large gains for wide ranges over ordered attributes
+  \item Most reliable gains under bounded privacy
+  \item Strong evidence on both Adult and Diabetes
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textcolor{dpred}{\textbf{What it costs}}
+\begin{itemize}
+  \item Worse broad accuracy on Adult
+  \item Nearly neutral broad accuracy on Diabetes
+  \item A deliberately weaker, public privacy policy
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{0.25cm}
+\takeaway{The useful claim is targeted: policy awareness shifts error toward the workload named by the policy.}
+\note{[Sources] Adult and Diabetes policy-comparison sweeps in the repository; project report, Results and Discussion.}
+\end{frame}
+
+\begin{frame}{Standard DP may protect unnecessary substitutions}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\begin{block}{Standard neighboring relation}
+Every allowed one-record value change must be difficult to distinguish.
+\end{block}
+\begin{itemize}
+  \item Uniform protection is simple and robust
+  \item Noise is calibrated to the worst allowed change
+  \item Ordered values are treated as unrelated categories
+\end{itemize}
+\end{column}
+\begin{column}{0.50\textwidth}
+\begin{block}{Application need}
+For age or BMI, nearby substitutions may be sensitive while distant changes
+need not receive the same direct protection.
+\end{block}
+\begin{itemize}
+  \item The neighboring relation can encode this distinction
+  \item A narrower graph can reduce measurement sensitivity
+  \item The policy must be disclosed with every utility claim
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{0.3cm}
+\takeaway{Blowfish changes the privacy question before it changes the algorithm.}
+\source{Dwork et al. (2006); He, Machanavajjhala, and Ding (2014).}
+\note{[Sources] Dwork et al. 2006; He, Machanavajjhala, and Ding 2014.}
+\end{frame}
+
+\section{Mechanism}
+
+\begin{frame}{A policy graph states which value changes remain protected}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\centering
+\textbf{Complete graph: standard DP}\par\vspace{0.15cm}
+\begin{tikzpicture}[every node/.style={circle,draw=dpblue,fill=lightblue,minimum size=6mm,font=\scriptsize}]
+  \foreach \i/\a in {1/90,2/18,3/-54,4/-126,5/162}{
+    \node (v\i) at (\a:1.35cm) {\i};
+  }
+  \foreach \i in {1,...,5}{
+    \foreach \j in {1,...,5}{
+      \ifnum\i<\j \draw[dpgray!65] (v\i)--(v\j); \fi
+    }
+  }
+\end{tikzpicture}
+\begin{itemize}
+  \item Every pair is adjacent
+  \item All substitutions are protected directly
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\textbf{Threshold graph: ordered policy}\par\vspace{0.15cm}
+\begin{tikzpicture}[every node/.style={circle,draw=dpgreen,fill=green!12,minimum size=6mm,font=\scriptsize}]
+  \foreach \i in {1,...,5}{\node (u\i) at ({(\i-1)*0.8},0) {\i};}
+  \foreach \i/\j in {1/2,2/3,3/4,4/5}{\draw[very thick,dpgreen] (u\i)--(u\j);}
+\end{tikzpicture}
+\begin{itemize}
+  \item Edges connect nearby values
+  \item The radius $\theta$ controls the promise
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{0.25cm}
+For a marginal, per-attribute graphs combine by Cartesian product. The resulting
+edge-incidence operator is the policy matrix $\PG$.
+\source{He, Machanavajjhala, and Ding (2014); repository policy implementation.}
+\note{[Sources] He, Machanavajjhala, and Ding 2014; experiment/mechanism/policy.py.}
+\end{frame}
+
+\begin{frame}{One measurement hook makes AIM policy-aware}
+\centering
+\begin{tikzpicture}[
+  node distance=0.8cm,
+  stage/.style={rectangle,rounded corners,draw=dpblue,fill=lightblue,minimum width=2.35cm,minimum height=1.0cm,align=center,font=\small},
+  hook/.style={rectangle,rounded corners,draw=dpgreen,fill=green!12,minimum width=2.7cm,minimum height=0.85cm,align=center,font=\scriptsize},
+  flow/.style={-{Stealth[length=2.6mm]},very thick,dpblue}
+]
+  \node[stage] (select) {SELECT\\a marginal};
+  \node[stage,right=of select] (measure) {MEASURE\\with Gaussian noise};
+  \node[stage,right=of measure] (fit) {REFIT\\Private-PGM};
+  \draw[flow] (select)--(measure);
+  \draw[flow] (measure)--(fit);
+  \draw[flow] (fit.south) -- ++(0,-0.55) -| (select.south);
+  \node[hook,below=0.95cm of measure] (policy) {Policy hook: $\PG^{-1}$ query\\and exact graph sensitivity};
+  \draw[-{Stealth[length=2.2mm]},thick,dpgreen] (policy)--(measure);
+  \draw[-{Stealth[length=2.2mm]},thick,dpgreen] (policy.west)-| (select.south);
+\end{tikzpicture}
+
+\vspace{0.45cm}
+\begin{itemize}
+  \item The workload, privacy accounting, AIM rounds, and PGM fitting stay unchanged.
+  \item The fitted graphical model remains the released object; no full joint table is formed.
+\end{itemize}
+\takeaway{The integration changes the measurement geometry, not the overall AIM architecture.}
+\source{McKenna et al. (2019, 2022); repository mechanism implementation.}
+\note{[Sources] McKenna et al. 2019 and 2022; experiment/mechanism/aim.py and pgm.py.}
+\end{frame}
+
+\begin{frame}{Noise is isotropic in policy-edge space}
+For a selected marginal $S$ with true count vector $x_S$, the policy arm measures
+\[
+  y = \PG^{-1}x_S + \mathcal{N}(0,\sigma^2 I).
+\]
+
+Private-PGM then fits the same query against its model marginal:
+\[
+  \min_p \sum_{(S,y,\sigma)}
+  \frac{\left\|\PG^{-1}\mu_S(p)-y\right\|_2^2}{\sigma^2}.
+\]
+
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Privacy calibration}
+$\sigma$ uses the exact graph sensitivity $\Delta_2$; Gaussian measurement cost is
+$\rho=1/(2\sigma^2)$.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Implementation boundary}
+The $\PG^{-1}$ transform is carried as a linear query. Private-PGM supplies the
+adjoint through autodiff.
+\end{block}
+\end{column}
+\end{columns}
+\source{Haney, Machanavajjhala, and Ding (2015); repository policy and PGM modules.}
+\note{[Sources] Haney et al. 2015; experiment/mechanism/policy.py and pgm.py.}
+\end{frame}
+
+\section{Experiment}
+
+\begin{frame}{The $2\times2$ design isolates policy awareness}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & \textbf{Standard measurement} & \textbf{Policy measurement} \\
+\midrule
+\textbf{Bounded neighbors} & bounded standard & bounded policy \\
+\textbf{Unbounded neighbors} & unbounded standard & unbounded policy \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.35cm}
+Everything else is paired:
+\begin{itemize}
+  \item Five zCDP budgets: $0.000625, 0.0025, 0.01, 0.04, 0.16$
+  \item Five seeds, the same AIM rounds, and 1,000 fitting iterations
+  \item $5$ budgets $\times$ $4$ arms $\times$ $5$ seeds $=100$ runs per dataset
+\end{itemize}
+
+\takeaway{The $2\times2$ design separates the cost of the policy transform from the bounded/unbounded definition.}
+\source{Saved Adult and Diabetes sweep metadata.}
+\note{[Sources] experiment/results/policy_comparison/adult/sweep.json and diabetes/sweep.json.}
+\end{frame}
+
+\begin{frame}{Two datasets stress different synthesis regimes}
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Dataset} & \textbf{Rows} & \textbf{Attributes} & \textbf{2-way choices} & \textbf{3-way workload} \\
+\midrule
+Adult & 32,561 & 14 & 91 & 364 \\
+BRFSS Diabetes & 253,680 & 22 & 231 & 1,540 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.35cm}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Adult}
+\begin{itemize}
+  \item Mixed categorical and ordered attributes
+  \item Threshold and partition policies
+  \item Smaller data, broader error movement
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Diabetes}
+\begin{itemize}
+  \item 22 cleaned BRFSS indicators
+  \item Conservative threshold policies
+  \item Unweighted empirical dataset
+\end{itemize}
+\end{column}
+\end{columns}
+\source{Repository dataset specifications and study policies.}
+\note{[Sources] experiment/mechanism/datasets; Adult and Diabetes POLICY.md files.}
+\end{frame}
+
+\begin{frame}{Broad and targeted metrics answer different questions}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Broad utility: three-way workload}
+\[
+E_{3\text{-way}}=\frac{1}{|\mathcal W|}\sum_{S\in\mathcal W}
+\frac{\|x_S-\hat x_S\|_1}{n}
+\]
+All three-attribute marginals test general cell-level fidelity.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Targeted utility: ordered ranges}
+\[
+E([\ell,h))=|C[h]-C[\ell]|
+\]
+All intervals are grouped by width: 1--2, 3--5, 6--10, 11--20, and $>20$.
+\end{block}
+\end{column}
+\end{columns}
+
+\vspace{0.35cm}
+\takeaway{A cell-wise workload tests general synthesis; range queries test the utility the threshold graph is designed to improve.}
+\source{Repository evaluation metrics and project report.}
+\note{[Sources] experiment/evaluation/metrics.py; project report, Experimental Design.}
+\end{frame}
+
+\section{Results}
+
+\begin{frame}{Adult pays a broad-accuracy cost at small budgets}
+\centering
+\fourarmplot
+  {0.000625,0.0025,0.01,0.04,0.16}
+  {0.17}{0.47}
+  {(1,0.3978) (2,0.3010) (3,0.2435) (4,0.2024) (5,0.1894)}
+  {(1,0.4411) (2,0.3282) (3,0.2492) (4,0.2076) (5,0.1894)}
+  {(1,0.3464) (2,0.2739) (3,0.2222) (4,0.1959) (5,0.1858)}
+  {(1,0.4480) (2,0.3312) (3,0.2548) (4,0.2081) (5,0.1918)}
+  {south west}
+
+\vspace{-0.1cm}
+\takeaway{Across budgets, policy/standard averages 1.05 bounded and 1.15 unbounded; the gap narrows as $\rho$ grows.}
+\source{Adult policy-comparison sweep; mean over five paired seeds. Lower is better.}
+\note{[Sources] experiment/results/policy_comparison/adult/sweep.json.}
+\end{frame}
+
+\begin{frame}{Adult's widest bounded age error falls by 72 percent}
+\centering
+\fourarmplot
+  {1--2,3--5,6--10,11--20,$>20$}
+  {0}{120}
+  {(1,19.4) (2,34.0) (3,53.9) (4,86.7) (5,113.4)}
+  {(1,18.0) (2,26.7) (3,30.7) (4,32.1) (5,32.0)}
+  {(1,13.7) (2,24.5) (3,37.8) (4,58.0) (5,81.0)}
+  {(1,19.7) (2,30.1) (3,35.9) (4,42.3) (5,48.8)}
+  {north west}
+
+\vspace{-0.1cm}
+\takeaway{At $\rho=0.16$, bounded policy reduces the widest age-range error from 113.4 to 32.0 records.}
+\source{Adult range evaluation at $\rho=0.16$; mean over five paired seeds.}
+\note{[Sources] Adult sweep and experiment/studies/policy_comparison/adult/RESULT.md.}
+\end{frame}
+
+\begin{frame}{Diabetes broad accuracy is almost policy-neutral}
+\centering
+\fourarmplot
+  {0.000625,0.0025,0.01,0.04,0.16}
+  {0.106}{0.121}
+  {(1,0.119174) (2,0.112583) (3,0.111613) (4,0.109698) (5,0.107891)}
+  {(1,0.115961) (2,0.110440) (3,0.110355) (4,0.109781) (5,0.109208)}
+  {(1,0.115075) (2,0.111547) (3,0.110119) (4,0.109187) (5,0.107753)}
+  {(1,0.117825) (2,0.111542) (3,0.112743) (4,0.109711) (5,0.108774)}
+  {north east}
+
+\vspace{-0.1cm}
+\takeaway{Policy/standard averages 0.99 bounded and 1.01 unbounded: broad accuracy is effectively neutral.}
+\source{Diabetes policy-comparison sweep; mean over five paired seeds. Lower is better.}
+\note{[Sources] experiment/results/policy_comparison/diabetes/sweep.json.}
+\end{frame}
+
+\begin{frame}{Diabetes shows the strongest bounded range improvement}
+\centering
+\fourarmplot
+  {1--2,3--5,6--10,11--20,$>20$}
+  {0}{110}
+  {(1,18.1) (2,30.0) (3,45.4) (4,74.0) (5,105.9)}
+  {(1,12.7) (2,14.8) (3,14.8) (4,15.0) (5,14.9)}
+  {(1,13.4) (2,22.2) (3,32.8) (4,53.5) (5,75.1)}
+  {(1,13.4) (2,16.6) (3,19.8) (4,22.4) (5,24.9)}
+  {north west}
+
+\vspace{-0.1cm}
+\takeaway{The widest BMI error falls from 105.9 to 14.9 records bounded, and from 75.1 to 24.9 unbounded.}
+\source{Diabetes BMI range evaluation at $\rho=0.16$; mean over five paired seeds.}
+\note{[Sources] Diabetes sweep and experiment/studies/policy_comparison/diabetes/RESULT.md.}
+\end{frame}
+
+\begin{frame}{Bounded range gains replicate across datasets}
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Dataset} & \textbf{B. workload} & \textbf{U. workload} & \textbf{B. range wins} & \textbf{U. range wins} \\
+\midrule
+Adult & 1.05 & 1.15 & \textcolor{dpgreen}{63\%} & 27\% \\
+Diabetes & 0.99 & 1.01 & \textcolor{dpgreen}{89\%} & 47\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.35cm}
+\begin{itemize}
+  \item Workload entries are mean policy/standard ratios across budgets.
+  \item Range wins count attribute, budget, and interval-width comparisons.
+  \item The general-workload cost is dataset-dependent; the bounded range direction is not.
+\end{itemize}
+
+\takeaway{Both datasets support the same narrow conclusion: bounded threshold policies reliably improve their matching range workload.}
+\source{Adult and Diabetes saved sweep analyses.}
+\note{[Sources] Adult and Diabetes RESULT.md files and sweep.json outputs.}
+\end{frame}
+
+\begin{frame}{A smaller age radius buys more targeted utility}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.94\textwidth,
+  height=0.55\textheight,
+  xmode=log,
+  log basis x=2,
+  xmin=0.9,xmax=80,
+  ymin=0,ymax=1.3,
+  xtick={1,2,7,20,40,72},
+  xticklabels={1,2,7,20,40,72},
+  minor tick num=0,
+  xticklabel style={font=\tiny},
+  yticklabel style={font=\tiny},
+  label style={font=\scriptsize},
+  xlabel={Age threshold $\theta$},
+  ylabel={Policy/standard error},
+  grid=major,
+  grid style={draw=black!12},
+  legend style={font=\tiny,at={(0.5,-0.20)},anchor=north,legend columns=3,draw=none}
+]
+\addplot[black,dashed,no marks,forget plot] coordinates {(1,1) (72,1)};
+\addplot[dpblue,mark=*] coordinates {(1,0.50) (2,0.69) (7,0.93) (20,1.19) (40,1.06) (72,0.96)};
+\addplot[dporange,mark=*] coordinates {(1,0.30) (2,0.46) (7,0.79) (20,1.15) (40,1.06) (72,0.98)};
+\addplot[dpgreen,mark=*] coordinates {(1,0.19) (2,0.29) (7,0.57) (20,0.97) (40,0.99) (72,0.93)};
+\addplot[violet,mark=*] coordinates {(1,0.12) (2,0.18) (7,0.37) (20,0.73) (40,0.90) (72,0.80)};
+\addplot[dpgray,mark=*] coordinates {(1,0.09) (2,0.13) (7,0.28) (20,0.83) (40,1.13) (72,1.07)};
+\legend{1--2,3--5,6--10,11--20,$>20$}
+\end{axis}
+\end{tikzpicture}
+
+\vspace{-0.15cm}
+\takeaway{As $\theta$ approaches the complete graph, the widest-range advantage disappears.}
+\source{Adult age-threshold study at bounded $\rho=0.16$; mean over five seeds.}
+\note{[Sources] experiment/results/age_theta/sweep.json and age_theta/RESULT.md.}
+\end{frame}
+
+\section{Interpretation}
+
+\begin{frame}{Interior cancellation explains the bounded advantage}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Bounded replacement}
+A range on a path graph collapses toward its endpoints:
+\[
+  \sum_{i=a}^{b} (e_i-e_{i+1}) = e_a-e_{b+1}.
+\]
+Wide intervals do not require proportionally more edge terms.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Unbounded add/remove}
+The graph includes a bottom value $\bot$. A width-$k$ range carries bottom-edge
+contributions for its included cells:
+\[
+  \sum_{i=a}^{b}(e_i-e_{\bot}).
+\]
+The number of released terms grows with width.
+\end{block}
+\end{column}
+\end{columns}
+
+\vspace{0.3cm}
+\takeaway{The transform naturally favors wide bounded ranges; unbounded bottom edges weaken that cancellation.}
+\source{Policy transform derivation in the project report and implementation.}
+\note{[Sources] Project report, Discussion; experiment/mechanism/policy.py.}
+\end{frame}
+
+\begin{frame}{Equal $\rho$ does not mean equal semantic privacy}
+\begin{alertblock}{The policy is part of the result}
+Removing graph edges deliberately removes direct protection for those substitutions.
+Utility gains cannot be reported without the graph and neighboring relation.
+\end{alertblock}
+
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Interpretation limits}
+\begin{itemize}
+  \item Policy and encoding are public
+  \item Smaller $\theta$ is a weaker promise
+  \item Partition blocks may disclose membership
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Empirical limits}
+\begin{itemize}
+  \item Two tabular datasets
+  \item Diabetes rows lack survey weights
+  \item Marginal and range metrics only
+  \item No downstream task evaluation
+\end{itemize}
+\end{column}
+\end{columns}
+\source{Study policies, result documents, and project report limitations.}
+\note{[Sources] Adult and Diabetes POLICY.md and RESULT.md; project report, Limitations.}
+\end{frame}
+
+\begin{frame}{Sources and evidence}
+\small
+\begin{enumerate}
+  \item C. Dwork, F. McSherry, K. Nissim, and A. Smith. ``Calibrating Noise to Sensitivity in Private Data Analysis.'' TCC, 2006.
+  \item X. He, A. Machanavajjhala, and B. Ding. ``Blowfish Privacy: Tuning Privacy-Utility Trade-offs Using Policies.'' SIGMOD, 2014.
+  \item M. Haney, A. Machanavajjhala, and B. Ding. ``Design of Policy-Aware Differentially Private Algorithms.'' 2015.
+  \item C. Li, M. Hay, V. Rastogi, G. Miklau, and A. McGregor. ``Optimizing Linear Counting Queries Under Differential Privacy.'' PODS, 2010.
+  \item R. McKenna, D. Sheldon, and G. Miklau. ``Graphical-Model Based Estimation and Inference for Differential Privacy.'' ICML, 2019.
+  \item R. McKenna, B. Mullins, D. Sheldon, and G. Miklau. ``AIM: An Adaptive and Iterative Mechanism for Differentially Private Synthetic Data.'' PVLDB, 2022.
+\end{enumerate}
+
+\vspace{0.2cm}
+\textbf{Project evidence:} paired 100-run Adult and Diabetes sweeps, plus the focused Adult age-threshold study.
+\note{[Sources] The six papers listed on the slide; repository saved experiments and report.}
+\end{frame}
+
+\section{Conclusion}
+
+\begin{frame}{Policy-aware AIM requires aligned workload and semantics}
+\begin{enumerate}
+  \item \textbf{Mechanism:} $\PG^{-1}$ integrates Blowfish edge measurements into AIM without forking Private-PGM.
+  \item \textbf{Utility:} wide ordered ranges improve most reliably under bounded policies.
+  \item \textbf{Trade-off:} general three-way accuracy is worse on Adult and nearly neutral on Diabetes.
+  \item \textbf{Privacy:} the graph is a weaker, explicit promise--not a free optimization.
+\end{enumerate}
+
+\vspace{0.45cm}
+\begin{block}{Answer}
+Policy-aware synthesis is compelling for a declared range-query workload, but
+it should be judged as a privacy-and-utility design choice rather than a universal
+replacement for standard DP.
+\end{block}
+
+\vspace{0.3cm}
+\centering
+\Large\textcolor{dpblue}{Questions and discussion}
+\note{[Sources] Synthesis of the project report and measured study results.}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,1050 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Western University reading-course report
+% Self-contained source: all tables, charts, and references compile from this file.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\pdfminorversion=7
+\documentclass[12pt,twoside]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{txfonts}
+\usepackage{tocloft}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepackage[hidelinks]{hyperref}
+
+\pgfplotsset{compat=1.18}
+\numberwithin{figure}{chapter}
+\numberwithin{table}{chapter}
+
+\makeatletter
+
+\newenvironment{preliminary}%
+  {\pagestyle{plain}\pagenumbering{roman}}%
+  {\cleardoublepage\pagenumbering{arabic}}
+
+\if@twoside
+\def\ps@thesis{\let\@mkboth\markboth
+   \def\@oddfoot{}
+   \let\@evenfoot\@oddfoot
+   \def\@oddhead{{\scshape\rightmark}\hfil\rmfamily\thepage}
+   \def\@evenhead{\rmfamily\thepage\hfil{\scshape\leftmark}}
+   \def\chaptermark##1{\markboth{\ifnum\c@secnumdepth>\m@ne
+      Chapter\ \thechapter.\ \fi ##1}{}}
+   \def\sectionmark##1{\markright{\ifnum\c@secnumdepth>\z@
+      \thesection.\ \fi ##1}}}
+\else
+\def\ps@thesis{\let\@mkboth\markboth
+   \def\@oddfoot{}
+   \def\@oddhead{{\scshape\rightmark}\hfil\rmfamily\thepage}
+   \def\chaptermark##1{\markright{\ifnum\c@secnumdepth>\m@ne
+      Chapter\ \thechapter.\ \fi ##1}}}
+\fi
+
+\pagestyle{thesis}
+\setlength{\textheight}{9in}
+\setlength{\topmargin}{-.5in}
+\setlength{\headsep}{.5in}
+\addtolength{\headsep}{-\headheight}
+\setlength{\footskip}{.5in}
+\setlength{\textwidth}{6.25in}
+\setlength{\oddsidemargin}{.25in}
+\setlength{\evensidemargin}{0in}
+\setlength{\marginparwidth}{.75in}
+\setlength{\marginparsep}{.125in}
+\flushbottom
+\setcounter{tocdepth}{2}
+
+\newcommand{\department}{Computer Science}
+\newcommand{\firstname}{Gautham}
+\newcommand{\middlename}{}
+\newcommand{\lastname}{Ramesh Babu}
+\newcommand{\authorname}{{\firstname}\ {\middlename}\ {\lastname}}
+\newcommand{\reporttitle}{Policy-Aware Data Synthesis via Select-Measure-Reconstruct}
+\newcommand{\reportformat}{Reading Course Report}
+\newcommand{\reportyear}{\number\year}
+
+\renewcommand{\maketitle}{%
+\begin{titlepage}
+  \setcounter{page}{1}
+  \begin{large}
+  \begin{center}
+    \mbox{}\vfill
+    {\MakeUppercase{\reporttitle}}\\
+    (Report format: \reportformat)\\
+    \vfill
+    by\\
+    \vfill
+    {\firstname}\ \underline{\lastname}\\
+    \vfill
+    Graduate Program in \department\\
+    \vfill
+    A report submitted in partial fulfillment\\
+    of the requirements for the\\
+    Reading Course\\
+    \vfill
+    The School of Graduate and Postdoctoral Studies\\
+    Western University\\
+    London, Ontario, Canada\\
+    \vfill
+    \copyright\ \authorname\ \reportyear\\
+    \vspace*{.2in}
+  \end{center}
+  \end{large}
+\end{titlepage}}
+
+\makeatother
+
+\newcommand{\stdDP}{standard-DP AIM}
+\newcommand{\policyAIM}{policy-aware AIM}
+\newcommand{\PG}{P_G}
+\newcommand{\R}{\mathbb{R}}
+
+\definecolor{boundedblue}{HTML}{2A78D6}
+\definecolor{unboundedorange}{HTML}{EB6834}
+\definecolor{seriesgreen}{HTML}{2E8B57}
+\definecolor{seriespurple}{HTML}{7A58B5}
+
+\newcommand{\fourarmplot}[8]{%
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.94\textwidth,
+  height=0.38\textwidth,
+  title={#1},
+  title style={font=\small\bfseries},
+  xlabel={#2},
+  ylabel={Mean error},
+  xtick={1,2,3,4,5},
+  xticklabels={#3},
+  xticklabel style={font=\scriptsize},
+  yticklabel style={font=\scriptsize,/pgf/number format/fixed},
+  label style={font=\scriptsize},
+  ymin=0,
+  ymax=#4,
+  scaled y ticks=false,
+  grid=major,
+  grid style={draw=black!12},
+  axis line style={draw=black!40},
+  tick style={draw=black!40},
+  every axis plot/.append style={line width=0.9pt,mark=*,mark size=1.7pt},
+  legend style={
+    font=\scriptsize,
+    at={(0.5,-0.25)},
+    anchor=north,
+    legend columns=2,
+    draw=none
+  }
+]
+\addplot[boundedblue,dashed] coordinates {#5};
+\addplot[boundedblue] coordinates {#6};
+\addplot[unboundedorange,dashed] coordinates {#7};
+\addplot[unboundedorange] coordinates {#8};
+\legend{bounded standard DP,bounded policy,unbounded standard DP,unbounded policy}
+\end{axis}
+\end{tikzpicture}%
+}
+
+\begin{document}
+
+\begin{preliminary}
+
+\maketitle
+
+\cleardoublepage
+\addcontentsline{toc}{chapter}{Abstract}
+\begin{center}
+  \Large\textbf{Abstract}
+\end{center}
+\normalsize
+
+Differential privacy usually protects every allowed one-record change in the
+same way. Blowfish privacy instead uses a public graph to state which value
+changes must be difficult to distinguish. This report studies whether that
+policy can improve differentially private synthetic data produced by AIM, an
+adaptive select-measure-reconstruct algorithm. The proposed mechanism replaces
+direct marginal-count measurements with minimum-norm edge measurements induced
+by the policy graph, calibrates Gaussian noise to the graph sensitivity, and
+fits all measurements with Private-PGM in the same edge space. A controlled
+$2\times2$ experiment compares standard and policy-aware measurements under
+bounded and unbounded neighboring-dataset definitions. Five privacy budgets,
+four arms, five paired seeds, and identical fitting settings are evaluated on
+the Adult census and BRFSS diabetes datasets. General utility is measured on
+all three-way marginals; policy-targeted utility is measured using exhaustive
+range queries over ordered attributes. On Adult, policy-aware measurements add
+about 5 percent general error under bounded privacy and 15 percent under
+unbounded privacy, but reduce the widest bounded age-range error from 113.4 to
+32.0 records. On Diabetes, general error is nearly unchanged, while the policy
+wins 89 percent of bounded range comparisons and reduces the widest bounded
+BMI-range error from 105.9 to 14.9 records. The results show a targeted utility
+shift rather than a universal improvement. The gain is strongest for wide
+ranges under bounded privacy, where interior edge contributions cancel; the
+unbounded relation introduces bottom edges that weaken this effect.
+
+\vfill
+\noindent\textbf{Keywords:} differential privacy, Blowfish privacy, synthetic
+data, AIM, Private-PGM, policy graph, range queries, zCDP
+
+\cleardoublepage
+\tableofcontents
+
+\cleardoublepage
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+
+\cleardoublepage
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+
+\end{preliminary}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Introduction}
+\label{chap:introduction}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Differential privacy (DP) controls how much the output of an analysis can
+change when one person's data changes. Its strength is also a source of utility
+loss: a standard neighboring relation protects every allowed one-record change,
+even when an application only needs to hide a narrower set of distinctions.
+Blowfish privacy makes those distinctions explicit through a public policy
+graph~\cite{he2014blowfish}. An edge joins two values that must remain difficult
+to distinguish. Removing an edge relaxes protection for that direct change and
+can reduce the noise required by a mechanism, but it also changes the privacy
+promise. A policy must therefore be evaluated as both a privacy specification
+and a utility design choice.
+
+This report examines Blowfish policies in a demanding setting: differentially
+private synthetic data. Modern marginal-based synthesizers repeatedly choose
+low-dimensional statistics, measure them with noise, and reconstruct a compact
+probabilistic model. AIM is a leading adaptive mechanism in this family
+\cite{mckenna2022aim}. It chooses marginals according to the current model's
+error, measures them using Gaussian noise, and refits a Private-PGM model
+\cite{mckenna2019pgm}. The resulting model supports new marginal queries and can
+be sampled without further privacy cost.
+
+The central research question is:
+
+\begin{quote}
+At a matched privacy budget, can a Blowfish graph improve the queries it is
+designed for without unacceptable loss on the general workload?
+\end{quote}
+
+The implementation changes AIM at one point. Instead of adding noise to the
+cells of a selected marginal, it maps the marginal into the edge space of the
+policy graph, adds isotropic Gaussian noise there, and compares model
+predictions with that edge-space measurement. Selection, privacy accounting,
+and model fitting remain recognizable AIM components.
+
+The evaluation separates two independent factors: the neighboring-dataset
+definition is bounded or unbounded, and the measurement is standard or
+policy-aware. This yields four arms. It also separates two notions of utility.
+All three-way marginals measure general cell-level accuracy, while exhaustive
+range queries measure the workload that threshold policies are intended to
+help. Adult and BRFSS diabetes provide two schemas with different domain sizes,
+class balance, and policy composition.
+
+The main result is deliberately qualified. Policy-aware AIM improves many wide
+range queries, especially under bounded privacy, but it is not uniformly more
+accurate. Adult pays a measurable general-accuracy cost; Diabetes is nearly
+neutral on that metric. The distinction between bounded and unbounded privacy
+is not cosmetic: it changes the graph's connection to the absent-record vertex
+and therefore changes whether edge contributions inside a wide interval can
+cancel.
+
+The rest of the report is organized as follows. Chapter~\ref{chap:background}
+introduces DP, Blowfish graphs, AIM, and Private-PGM.
+Chapter~\ref{chap:design} presents the policy-aware transform and its integration
+with AIM. Chapter~\ref{chap:experiment} defines the datasets, policies,
+protocol, and metrics. Chapter~\ref{chap:results} reports the two sweeps and the
+age-threshold study. Chapter~\ref{chap:discussion} discusses privacy meaning,
+limitations, and next steps, and Chapter~\ref{chap:conclusion} concludes.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Background}
+\label{chap:background}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Differential privacy and neighboring datasets}
+
+A randomized mechanism $\mathcal{M}$ is $\varepsilon$-differentially private
+when, for every measurable output set $O$ and every pair of neighboring
+datasets $D\sim D'$,
+\begin{equation}
+  \Pr[\mathcal{M}(D)\in O]
+  \leq e^{\varepsilon}\Pr[\mathcal{M}(D')\in O].
+  \label{eq:dp}
+\end{equation}
+The definition is only complete after specifying the neighboring relation
+\cite{dwork2006calibrating}. This project studies two common choices.
+
+\begin{description}
+  \item[Bounded privacy.] One row can be replaced by another row. Dataset size
+  is fixed and public. A histogram replacement changes two cells, so its
+  standard $L_2$ sensitivity is $\sqrt{2}$.
+  \item[Unbounded privacy.] One row can be added or removed. Dataset size is
+  private and must be measured. A histogram change affects one cell, so its
+  standard $L_2$ sensitivity is $1$.
+\end{description}
+
+The implementation accounts for privacy in zero-concentrated differential
+privacy (zCDP). A Gaussian release with noise multiplier $\sigma$ costs
+\begin{equation}
+  \rho_{\mathrm{Gaussian}}=\frac{1}{2\sigma^2},
+\end{equation}
+and an exponential-mechanism selection with parameter $\varepsilon$ costs
+\begin{equation}
+  \rho_{\mathrm{select}}=\frac{\varepsilon^2}{8}.
+\end{equation}
+zCDP makes the cost of the adaptive rounds additive and keeps the comparison in
+one accounting system.
+
+\section{Blowfish policy graphs}
+
+Blowfish replaces a universal neighboring relation with a declared policy
+\cite{he2014blowfish}. In this project, each attribute has one graph and graphs
+for a marginal are combined by Cartesian product. Three graph types are used.
+
+\begin{table}[htbp]
+\centering
+\caption{Attribute graph types used by the mechanism.}
+\label{tab:graph-types}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.16\textwidth}
+                >{\raggedright\arraybackslash}p{0.30\textwidth}
+                >{\raggedright\arraybackslash}p{0.40\textwidth}}
+\toprule
+Graph & Construction & Meaning \\
+\midrule
+Full & Every pair of values is joined & No value distinction is relaxed. \\
+Threshold & Ordered values within radius $\theta$ are joined & Nearby changes receive direct protection; protection weakens with distance. \\
+Partition & Values are fully joined within named blocks & Within-block detail is protected; bounded privacy discloses the block. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Threshold graphs are appropriate only when adjacency has an interpretable
+meaning, such as adjacent age bands. Partition graphs require a stronger policy
+decision: disconnected blocks mean that the coarse block can be learned
+exactly under bounded privacy. Full graphs are used when no relaxation is
+appropriate.
+
+\section{Select-measure-reconstruct synthesis}
+
+Marginal-based synthetic data avoids constructing the full contingency table,
+whose size is the product of all attribute domains. Private-PGM represents a
+distribution using potentials over measured cliques and fits those potentials
+to noisy marginal measurements~\cite{mckenna2019pgm}. AIM makes the measured
+cliques adaptive~\cite{mckenna2022aim}:
+
+\begin{enumerate}
+  \item measure every one-way marginal as a warm start;
+  \item privately select a two-way marginal that the current model explains
+  poorly and that is worth measuring at the remaining noise level;
+  \item measure that marginal with Gaussian noise;
+  \item refit the Private-PGM model using all measurements collected so far;
+  \item repeat until the allocated rounds are exhausted.
+\end{enumerate}
+
+The repository stops at the fitted model for evaluation. It does not sample a
+synthetic CSV, because sampling would add another source of error and obscure
+the effect of the measurement strategy. Sampling would remain privacy-free by
+post-processing.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Policy-Aware AIM}
+\label{chap:design}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{The graph transform}
+
+Let a marginal contain $k$ cells and let $G$ be its product policy graph. The
+signed vertex-edge incidence matrix $\PG\in\R^{k\times m}$ has one column per
+graph edge, with $+1$ at the source vertex and $-1$ at the target. An edge to
+the absent-record vertex $\bot$ has only its cell entry because $\bot$ is fixed
+at zero.
+
+For a cell-count vector $x\in\R^k$, the minimum-norm edge representation is
+\begin{equation}
+  x_G=\PG^{-1}x
+     =\PG^{\mathsf T}(\PG\PG^{\mathsf T})^{-1}x.
+  \label{eq:transform}
+\end{equation}
+It satisfies $\PG x_G=x$, so the transform is lossless before noise. The
+policy arm releases
+\begin{equation}
+  y_G=x_G+\sigma\Delta_2(G)Z,
+  \qquad Z\sim\mathcal{N}(0,I).
+  \label{eq:measure}
+\end{equation}
+The fit compares $\PG^{-1}\hat{x}$ with $y_G$ directly. Reconstructing noisy
+edges to cells first would create correlated, unequal-variance cell noise, so
+one scalar measurement weight would no longer describe the covariance.
+
+The matrix $L=\PG\PG^{\mathsf T}$ is a grounded graph Laplacian. The code builds
+$L$ from an edge list, stores $L^{-1}$, and computes edge differences without
+forming $\PG$. This dense solve is capped at 7,000 cells; the mechanism only
+measures one- and two-way marginals.
+
+\section{Sensitivity}
+
+Neighboring datasets differ by one graph edge. The exact $L_2$ sensitivity of
+Equation~\ref{eq:transform} is
+\begin{equation}
+  \Delta_2(G)
+  =\max_{e}\left\|\PG^{-1}\PG[:,e]\right\|_2.
+  \label{eq:sensitivity}
+\end{equation}
+For edge incidence vector $c_e$, the squared norm is
+$c_e^{\mathsf T}L^{-1}c_e$, the edge's effective resistance. Sensitivity is
+therefore determined entirely by the public policy graph. It is computed
+exactly and cached; no data-dependent estimate or approximation enters the
+privacy boundary.
+
+\section{Bounded and unbounded grounding}
+
+The absent-record vertex explains the different empirical behavior of the two
+neighbor definitions.
+
+\begin{itemize}
+  \item Under unbounded privacy, every cell has an edge to $\bot$ because a
+  record may appear or disappear at any value. The row count is also measured.
+  \item Under bounded privacy, one vertex per connected component is grounded
+  only to make $L$ invertible. Those ground edges are not policy moves, and the
+  row count is fixed.
+\end{itemize}
+
+For a threshold graph under bounded privacy, a wide range reads edge values
+near its boundaries; most interior terms cancel. Under unbounded privacy,
+every interior cell still touches its own bottom edge. The range therefore
+retains a per-cell contribution and receives less of the cancellation benefit.
+
+\section{Selection and inference}
+
+AIM's private selection score favors a marginal whose current model error is
+large relative to its expected measurement noise. In simplified form,
+\begin{equation}
+  q_r=\|M_r(D)-M_r(\hat{D})\|_1
+      -\sqrt{\frac{2}{\pi}}\sigma p_r,
+  \label{eq:select}
+\end{equation}
+where $p_r$ is the reconstruction penalty. For a standard histogram,
+$p_r$ is its cell count. For a policy transform, it becomes the sum of the
+square roots of the graph degrees. The exponential mechanism uses score
+sensitivity $1$ for standard add/remove selection and $2$ when policy edges
+permit substitutions.
+
+Private-PGM receives each measurement as a linear query. The query for a
+policy marginal is $\PG^{-1}$; automatic differentiation supplies its adjoint
+during mirror descent. Standard and transformed measurements can coexist in
+one fit, and repeated measurements of one marginal are averaged with their
+variance reduced by the number of repetitions.
+
+\section{Budget and implementation boundary}
+
+Ten percent of $\rho$ is divided across the warm-start releases. Each of ten
+adaptive rounds receives nine percent: half for SELECT and half for MEASURE.
+The final fit is post-processing and spends no privacy budget.
+
+Mechanism code may read the source data and spend budget. Evaluation code may
+read ground truth only after a model has been produced. No mechanism module
+imports evaluation code. True one- and two-way marginals are cached within a
+process to avoid rescanning the 253,680-row Diabetes file across rounds and
+seeds; the cache changes neither released values nor accounting.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Experimental Design}
+\label{chap:experiment}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Datasets}
+
+\begin{table}[htbp]
+\centering
+\caption{Datasets and workload sizes.}
+\label{tab:datasets}
+\begin{tabular}{lrrrr}
+\toprule
+Dataset & Rows & Attributes & Two-way candidates & Three-way workload \\
+\midrule
+Adult & 32,561 & 14 & 91 & 364 \\
+BRFSS Diabetes & 253,680 & 22 & 231 & 1,540 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Adult uses fourteen attributes after dropping the label-valued
+\texttt{education} column, which duplicates \texttt{education.num}. Ordered
+axes use observed-value ranks or quantile bins. The implied joint domain has
+$9.413\times10^{14}$ cells and is never materialized.
+
+The Diabetes file is the unbalanced, three-class BRFSS 2015 dataset. The
+outcome contains 213,703 no-diabetes or pregnancy-only records, 4,631
+prediabetes records, and 35,346 diabetes records. All twenty-two attributes are
+used. The file contains no survey weights, so the experiment reports empirical
+counts rather than population estimates.
+
+Observed ranks and Adult quantile boundaries are derived from the source data
+without a separate privacy budget. This is acceptable for a controlled
+experiment but would require public declarations or private estimation in a
+deployment.
+
+\section{Policies}
+
+Adult has six threshold attributes: age ($\theta=7$), hours per week
+($\theta=8$), education level ($\theta=2$), and three binned numeric attributes
+with $\theta=2$. Workclass, occupation, and native country use named partition
+graphs. Income, marital status, relationship, race, and sex use full graphs.
+Under bounded privacy, the three partitions disclose employer sector,
+occupation sector, and birth region, including their joint blocks when two
+partitioned attributes appear together.
+
+Diabetes uses no partitions. BMI has $\theta=2$; general health, age band, and
+education have $\theta=1$; mental- and physical-health day counts have
+$\theta=3$. The three-class outcome, income, and every binary health,
+lifestyle, access, mobility, and demographic indicator use full graphs.
+
+These policies are experimental semantics, not universal recommendations.
+Threshold radius is measured in encoded rank steps and does not assert clinical
+similarity.
+
+\section{Controlled comparison}
+
+The experiment varies two independent switches.
+
+\begin{table}[htbp]
+\centering
+\caption{The four experimental arms.}
+\label{tab:arms}
+\begin{tabular}{lll}
+\toprule
+Neighbor relation & Direct counts & Policy-edge measurement \\
+\midrule
+Bounded & bounded-standard & bounded-policy \\
+Unbounded & unbounded-standard & unbounded-policy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each dataset uses five zCDP budgets,
+\[
+  \rho\in\{0.000625,0.0025,0.01,0.04,0.16\},
+\]
+and seeds 0 through 4. Thus each full sweep has
+\[
+  5\ \text{budgets}\times4\ \text{arms}\times5\ \text{seeds}=100\ \text{runs}.
+\]
+Every run uses ten AIM rounds, 1,000 mirror-descent iterations per round, and
+5,000 iterations for the final fit. Comparisons are paired within a budget,
+neighbor relation, and seed.
+
+\section{Metrics}
+
+The general metric is the normalized $L_1$ error of every three-way marginal:
+\begin{equation}
+  E_{\mathrm{workload}}
+  =\frac{1}{|\mathcal{W}|}
+   \sum_{S\in\mathcal{W}}
+   \frac{\|x_S-\hat{x}_S\|_1}{n}.
+  \label{eq:workload}
+\end{equation}
+A three-way marginal crosses three attributes, such as age, workclass, and
+income. The metric tests broad cell-level accuracy without forming the joint.
+
+For each ordered attribute, the range benchmark exhaustively evaluates every
+interval. If $d=\hat{x}-x$ and $C$ is its cumulative sum, the interval error is
+\begin{equation}
+  E([\ell,h))=|C[h]-C[\ell]|.
+  \label{eq:range}
+\end{equation}
+Errors are averaged within widths 1--2, 3--5, 6--10, 11--20, and greater than
+20. They are not pooled because a threshold transform can hurt short ranges
+and help wide ranges.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Results}
+\label{chap:results}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Adult}
+
+\subsection{General workload}
+
+\begin{table}[H]
+\centering
+\caption{Adult mean three-way workload error. Ratios are policy divided by standard.}
+\label{tab:adult-workload}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$\rho$ & B. std. & B. policy & Ratio & U. std. & U. policy & Ratio \\
+\midrule
+0.000625 & 0.3978 & 0.4411 & 1.11 & 0.3464 & 0.4480 & 1.29 \\
+0.0025   & 0.3010 & 0.3282 & 1.09 & 0.2739 & 0.3312 & 1.21 \\
+0.01     & 0.2435 & 0.2492 & 1.02 & 0.2222 & 0.2548 & 1.15 \\
+0.04     & 0.2024 & 0.2076 & 1.03 & 0.1959 & 0.2081 & 1.06 \\
+0.16     & 0.1894 & 0.1894 & 1.00 & 0.1858 & 0.1918 & 1.03 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\fourarmplot
+  {Adult three-way workload error}
+  {zCDP budget $\rho$}
+  {0.000625,0.0025,0.01,0.04,0.16}
+  {0.50}
+  {(1,0.3978) (2,0.3010) (3,0.2435) (4,0.2024) (5,0.1894)}
+  {(1,0.4411) (2,0.3282) (3,0.2492) (4,0.2076) (5,0.1894)}
+  {(1,0.3464) (2,0.2739) (3,0.2222) (4,0.1959) (5,0.1858)}
+  {(1,0.4480) (2,0.3312) (3,0.2548) (4,0.2081) (5,0.1918)}
+\caption{Adult three-way workload error across the budget sweep.}
+\label{fig:adult-workload}
+\end{figure}
+
+Across budgets, the policy/standard ratio averages 1.05 under bounded privacy
+and 1.15 under unbounded privacy. The penalty is largest at the smallest
+budgets and narrows as $\rho$ grows. At $\rho=0.16$, bounded policy and bounded
+standard are effectively tied on the general workload.
+
+\subsection{Age ranges}
+
+\begin{table}[H]
+\centering
+\caption{Adult age-range error at $\rho=0.16$, in records.}
+\label{tab:adult-age}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Arm & 1--2 & 3--5 & 6--10 & 11--20 & $>20$ \\
+\midrule
+Bounded standard & 19.4 & 34.0 & 53.9 & 86.7 & 113.4 \\
+Bounded policy   & 18.0 & 26.7 & 30.7 & 32.1 & \textbf{32.0} \\
+Unbounded standard & 13.7 & 24.5 & 37.8 & 58.0 & 81.0 \\
+Unbounded policy   & 19.7 & 30.1 & 35.9 & 42.3 & 48.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\fourarmplot
+  {Adult age-range error at $\rho=0.16$}
+  {Interval width}
+  {1--2,3--5,6--10,11--20,$>20$}
+  {125}
+  {(1,19.4) (2,34.0) (3,53.9) (4,86.7) (5,113.4)}
+  {(1,18.0) (2,26.7) (3,30.7) (4,32.1) (5,32.0)}
+  {(1,13.7) (2,24.5) (3,37.8) (4,58.0) (5,81.0)}
+  {(1,19.7) (2,30.1) (3,35.9) (4,42.3) (5,48.8)}
+\caption{Adult age-range error by interval width at $\rho=0.16$.}
+\label{fig:adult-age}
+\end{figure}
+
+For the widest bounded age band, policy error is $32.0/113.4=0.28$, a 72
+percent reduction. Across all Adult ordered attributes, budgets, and available
+width bands, policy wins 76 of 120 bounded comparisons (63 percent) but only 32
+of 120 unbounded comparisons (27 percent). The benefit is concentrated in wide
+intervals rather than individual cells.
+
+\clearpage
+\section{BRFSS Diabetes}
+
+\subsection{General workload}
+
+\begin{table}[H]
+\centering
+\caption{Diabetes mean three-way workload error.}
+\label{tab:diabetes-workload}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$\rho$ & B. std. & B. policy & Ratio & U. std. & U. policy & Ratio \\
+\midrule
+0.000625 & 0.119174 & 0.115961 & 0.973 & 0.115075 & 0.117825 & 1.024 \\
+0.0025   & 0.112583 & 0.110440 & 0.981 & 0.111547 & 0.111542 & 1.000 \\
+0.01     & 0.111613 & 0.110355 & 0.989 & 0.110119 & 0.112743 & 1.024 \\
+0.04     & 0.109698 & 0.109781 & 1.001 & 0.109187 & 0.109711 & 1.005 \\
+0.16     & 0.107891 & 0.109208 & 1.012 & 0.107753 & 0.108774 & 1.009 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\fourarmplot
+  {Diabetes three-way workload error}
+  {zCDP budget $\rho$}
+  {0.000625,0.0025,0.01,0.04,0.16}
+  {0.13}
+  {(1,0.119174) (2,0.112583) (3,0.111613) (4,0.109698) (5,0.107891)}
+  {(1,0.115961) (2,0.110440) (3,0.110355) (4,0.109781) (5,0.109208)}
+  {(1,0.115075) (2,0.111547) (3,0.110119) (4,0.109187) (5,0.107753)}
+  {(1,0.117825) (2,0.111542) (3,0.112743) (4,0.109711) (5,0.108774)}
+\caption{Diabetes three-way workload error across the budget sweep.}
+\label{fig:diabetes-workload}
+\end{figure}
+
+The average policy/standard ratio is 0.99 under bounded privacy and 1.01 under
+unbounded privacy. Unlike Adult, Diabetes shows almost no broad workload cost.
+Policy is slightly better at the three smallest bounded budgets, tied near
+$\rho=0.04$, and 1.2 percent worse at $\rho=0.16$.
+
+\subsection{Range queries}
+
+\begin{table}[H]
+\centering
+\caption{Diabetes range comparisons won by the policy arm and mean error ratios.}
+\label{tab:diabetes-range}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Attribute & Bounded wins & Mean ratio & Unbounded wins & Mean ratio \\
+\midrule
+BMI & 24/25 & 0.450 & 15/25 & 1.034 \\
+General health & 10/10 & 0.550 & 0/10 & 1.223 \\
+Mental-health days & 21/25 & 0.805 & 13/25 & 1.024 \\
+Physical-health days & 20/25 & 0.783 & 3/25 & 1.266 \\
+Age & 20/20 & 0.561 & 12/20 & 0.966 \\
+Education & 12/15 & 0.696 & 13/15 & 0.878 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\fourarmplot
+  {Diabetes BMI-range error at $\rho=0.16$}
+  {Interval width}
+  {1--2,3--5,6--10,11--20,$>20$}
+  {115}
+  {(1,18.1) (2,30.0) (3,45.4) (4,74.0) (5,105.9)}
+  {(1,12.7) (2,14.8) (3,14.8) (4,15.0) (5,14.9)}
+  {(1,13.4) (2,22.2) (3,32.8) (4,53.5) (5,75.1)}
+  {(1,13.4) (2,16.6) (3,19.8) (4,22.4) (5,24.9)}
+\caption{Diabetes BMI-range error by interval width at $\rho=0.16$.}
+\label{fig:diabetes-bmi}
+\end{figure}
+
+Overall, the policy wins 107 of 120 bounded range comparisons (89 percent) and
+56 of 120 unbounded comparisons (47 percent). The widest BMI interval at
+$\rho=0.16$ falls from 105.9 to 14.9 records under bounded privacy, a ratio of
+0.14. Under unbounded privacy it falls from 75.1 to 24.9 records, a ratio of
+0.33. BMI's unbounded mean ratio nevertheless exceeds one because enough short
+intervals lose to offset the strong wide-range improvement.
+
+\clearpage
+\section{Cross-dataset comparison}
+
+\begin{table}[H]
+\centering
+\caption{Headline policy/standard comparisons across datasets.}
+\label{tab:comparison}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Dataset & \shortstack{Bounded\\workload} & \shortstack{Unbounded\\workload} &
+\shortstack{Bounded\\range wins} & \shortstack{Unbounded\\range wins} \\
+\midrule
+Adult & 1.05 & 1.15 & 63\% & 27\% \\
+Diabetes & 0.99 & 1.01 & 89\% & 47\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both datasets support the same directional finding: bounded threshold policies
+help range queries more reliably than unbounded policies. They do not support a
+universal claim about the cost on general marginals. That cost is clear on
+Adult and nearly neutral on Diabetes.
+
+\section{Age-threshold sensitivity}
+
+The focused Adult study holds bounded $\rho=0.16$ fixed and varies only the age
+radius. Table~\ref{tab:theta} reports policy/standard ratios for selected radii.
+
+\begin{table}[H]
+\centering
+\caption{Adult bounded age-range error ratios as the policy radius changes.}
+\label{tab:theta}
+\begin{tabular}{rrrrrr}
+\toprule
+$\theta$ & 1--2 & 3--5 & 6--10 & 11--20 & $>20$ \\
+\midrule
+1  & 0.50 & 0.30 & 0.19 & 0.12 & 0.09 \\
+2  & 0.69 & 0.46 & 0.29 & 0.18 & 0.13 \\
+7  & 0.93 & 0.79 & 0.57 & 0.37 & 0.28 \\
+20 & 1.19 & 1.15 & 0.97 & 0.73 & 0.83 \\
+40 & 1.06 & 1.06 & 0.99 & 0.90 & 1.13 \\
+72 & 0.96 & 0.98 & 0.93 & 0.80 & 1.07 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.94\textwidth,
+  height=0.56\textwidth,
+  title={Adult age-range policy/standard ratio},
+  title style={font=\small\bfseries},
+  xlabel={Age threshold $\theta$},
+  ylabel={Policy/standard error},
+  xmode=log,
+  log basis x=2,
+  xmin=0.9,
+  xmax=80,
+  ymin=0,
+  ymax=1.3,
+  xtick={1,2,7,20,40,72},
+  xticklabels={1,2,7,20,40,72},
+  minor tick num=0,
+  xticklabel style={font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  label style={font=\scriptsize},
+  grid=major,
+  grid style={draw=black!12},
+  axis line style={draw=black!40},
+  tick style={draw=black!40},
+  every axis plot/.append style={line width=0.9pt,mark=*,mark size=1.7pt},
+  legend style={
+    font=\scriptsize,
+    at={(0.5,-0.24)},
+    anchor=north,
+    legend columns=3,
+    draw=none
+  }
+]
+\addplot[black,dashed,no marks,forget plot] coordinates {(1,1) (72,1)};
+\addplot[boundedblue] coordinates
+  {(1,0.50) (2,0.69) (7,0.93) (20,1.19) (40,1.06) (72,0.96)};
+\addplot[unboundedorange] coordinates
+  {(1,0.30) (2,0.46) (7,0.79) (20,1.15) (40,1.06) (72,0.98)};
+\addplot[seriesgreen] coordinates
+  {(1,0.19) (2,0.29) (7,0.57) (20,0.97) (40,0.99) (72,0.93)};
+\addplot[seriespurple] coordinates
+  {(1,0.12) (2,0.18) (7,0.37) (20,0.73) (40,0.90) (72,0.80)};
+\addplot[black!60] coordinates
+  {(1,0.09) (2,0.13) (7,0.28) (20,0.83) (40,1.13) (72,1.07)};
+\legend{1--2,3--5,6--10,11--20,$>20$}
+\end{axis}
+\end{tikzpicture}
+\caption{Adult bounded age-range error ratios as the threshold radius changes. The dashed line marks parity with standard DP.}
+\label{fig:theta}
+\end{figure}
+
+Smaller radii yield lower error because they protect fewer substitutions.
+At $\theta=40$ and at the complete age graph ($\theta=72$), the widest-range
+advantage disappears. AIM selects exactly one age-containing marginal in every
+run, so the curve reflects measurement and reconstruction geometry rather than
+more frequent selection of age.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Discussion}
+\label{chap:discussion}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Answer to the research question}
+
+The experiment rejects a simple ``policy is better'' interpretation. A more
+accurate statement is:
+
+\begin{quote}
+Policy-aware edge measurements shift utility toward wide range queries over
+ordered attributes. The shift is strongest under bounded privacy and may cost
+general cell-level accuracy.
+\end{quote}
+
+The range benefit appears in both datasets, while the general workload cost
+does not. This separates a mechanism-level effect from a dataset-specific
+trade-off. It also shows why a policy mechanism should be evaluated with a
+workload that matches the policy: a cell-wise metric alone would miss the main
+benefit of a threshold graph.
+
+\section{Why bounded privacy benefits more}
+
+The result follows the structure of the measurement. For a bounded threshold
+graph, a range is represented by differences near its endpoints. Increasing
+the interval width does not proportionally increase the number of relevant
+policy edges, so error can remain nearly flat. Under unbounded privacy, each
+included cell contributes a bottom edge to $\bot$. The number of released terms
+therefore grows with the interval, partially restoring the behavior of direct
+cell counts.
+
+This does not imply that the unbounded policy never helps. Its effective
+resistances can reduce the noise per released edge, and the widest BMI and age
+ranges improve in several settings. It does explain why the effect is less
+reliable and why narrow ranges can lose.
+
+\section{Privacy interpretation}
+
+An equal value of $\rho$ is not an equal semantic promise across all four arms.
+The policy deliberately removes direct protection for some changes. A smaller
+threshold radius protects fewer substitutions; a partition declares its block
+public under bounded privacy. These are policy choices, not optimizations that
+can be selected from accuracy alone.
+
+Adult's bounded partition policy is the sharpest example. Workclass,
+occupation, and native country have disconnected blocks, so a release may
+reveal employer sector, occupation sector, and birth region exactly. A marginal
+with two partitioned attributes reveals their joint block. Diabetes avoids
+this issue by using no partitions.
+
+\section{Limitations}
+
+\begin{itemize}
+  \item Two datasets and manually selected policies cannot establish a general
+  result across domains.
+  \item Five seeds describe a controlled experiment but not a broad
+  statistical population.
+  \item The evaluation scores a fitted probabilistic model, not sampled
+  synthetic records.
+  \item AIM's SELECT objective uses uniform candidate weights and does not know
+  that range queries are the evaluation target.
+  \item Ten rounds measure a small fraction of the available two-way
+  marginals, especially on the 22-attribute Diabetes schema.
+  \item Ordered domains and Adult bins are learned non-privately from the data.
+  \item BRFSS survey weights are absent, and the prediabetes outcome is highly
+  imbalanced.
+  \item No classifier, downstream task, membership attack, or inference-gap
+  experiment is included.
+  \item The dense graph solver limits a measured marginal to 7,000 cells.
+\end{itemize}
+
+The Adult sweep was produced before the current dense solver. A four-arm check
+at $\rho=0.16$, seed 0 selected the same marginals and changed workload errors
+by at most $5.3\times10^{-7}$, but the full Adult sweep has not been regenerated
+on the current backend. The Diabetes sweep uses the current solver.
+
+\section{Next experiment}
+
+The most direct extension is to apply the Blowfish transform only to measured
+marginals containing an ordered attribute. The present policy arm transforms
+every marginal, including purely categorical marginals that cannot help the
+range workload. Private-PGM already supports mixing standard and transformed
+measurements. A selective-transform arm would test whether the wide-range gains
+can be preserved while reducing the general-accuracy cost.
+
+Other useful extensions include workload-aware selection, adaptive AIM pacing,
+public or privately learned encodings, sampled-data evaluation, and direct
+measurement of the inference distinctions that each policy declines to
+protect.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Conclusion}
+\label{chap:conclusion}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+This project implements a Blowfish-aware measurement strategy inside AIM
+without forking Private-PGM. The policy enters through one linear query,
+$\PG^{-1}$, and through its exact graph sensitivity. Everything else remains a
+recognizable adaptive marginal-synthesis pipeline.
+
+Across Adult and BRFSS Diabetes, the policy consistently targets the workload
+it was designed for: wide interval counts over ordered attributes. The gain is
+most reliable under bounded privacy, where the graph representation permits
+interior cancellation. General three-way accuracy is worse on Adult and nearly
+neutral on Diabetes, so the transform is not a universal improvement.
+
+The broader lesson is methodological. Policy-aware privacy must be compared
+against the particular neighboring relation it relaxes and evaluated on both
+targeted and general workloads. Utility numbers are meaningful only beside the
+policy semantics that produced them.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\appendix
+\chapter{Reproduction Guide}
+\label{app:reproduction}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+All commands are run from the repository root after setting the module paths:
+
+\begin{verbatim}
+export PYTHONPATH=experiment/mechanism:experiment/evaluation
+
+# Analyze saved Adult and Diabetes sweeps.
+.venv/bin/python experiment/studies/policy_comparison/analyze.py
+.venv/bin/python experiment/studies/policy_comparison/analyze.py \
+  experiment/results/policy_comparison/diabetes/sweep.json
+
+# Four-arm smoke checks.
+.venv/bin/python experiment/studies/policy_comparison/run.py --quick
+.venv/bin/python experiment/studies/policy_comparison/run.py \
+  --dataset diabetes --quick
+
+# Full 100-run sweeps.
+.venv/bin/python experiment/studies/policy_comparison/run.py
+.venv/bin/python experiment/studies/policy_comparison/run.py \
+  --dataset diabetes
+\end{verbatim}
+
+The mechanism modules each provide a self-test:
+
+\begin{verbatim}
+.venv/bin/python experiment/mechanism/schema.py
+.venv/bin/python experiment/mechanism/data.py
+.venv/bin/python experiment/mechanism/policy.py
+.venv/bin/python experiment/mechanism/pgm.py
+.venv/bin/python experiment/mechanism/aim.py
+\end{verbatim}
+
+On Windows with MiKTeX, change to the report directory and run pdfLaTeX three
+times so the table of contents and cross-references stabilize:
+
+\begin{verbatim}
+cd docs/report
+pdflatex policy_aware_data_synthesis.tex
+pdflatex policy_aware_data_synthesis.tex
+pdflatex policy_aware_data_synthesis.tex
+\end{verbatim}
+
+The resulting PDF is written beside the source with the same base name.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\addcontentsline{toc}{chapter}{Bibliography}
+\begin{thebibliography}{9}
+
+\bibitem{dwork2006calibrating}
+C. Dwork, F. McSherry, K. Nissim, and A. Smith.
+Calibrating noise to sensitivity in private data analysis.
+In \emph{Theory of Cryptography Conference}, pages 265--284, 2006.
+
+\bibitem{he2014blowfish}
+X. He, A. Machanavajjhala, and B. Ding.
+Blowfish privacy: Tuning privacy-utility trade-offs using policies.
+In \emph{ACM SIGMOD International Conference on Management of Data},
+pages 1447--1458, 2014.
+
+\bibitem{haney2015design}
+M. Haney, A. Machanavajjhala, and B. Ding.
+Design of policy-aware differentially private algorithms.
+Technical report, 2015.
+
+\bibitem{li2010matrix}
+C. Li, M. Hay, V. Rastogi, G. Miklau, and A. McGregor.
+Optimizing linear counting queries under differential privacy.
+In \emph{ACM Symposium on Principles of Database Systems}, pages 123--134,
+2010.
+
+\bibitem{mckenna2019pgm}
+R. McKenna, D. Sheldon, and G. Miklau.
+Graphical-model based estimation and inference for differential privacy.
+In \emph{International Conference on Machine Learning}, pages 4435--4444,
+2019.
+
+\bibitem{mckenna2022aim}
+R. McKenna, B. Mullins, D. Sheldon, and G. Miklau.
+AIM: An adaptive and iterative mechanism for differentially private synthetic
+data.
+\emph{Proceedings of the VLDB Endowment}, 15(11), 2022.
+
+\end{thebibliography}
+
+\end{document}
