@@ -1,4 +1,4 @@
-# Bounded age-threshold results
+# Bounded age-threshold résumé
 
 The current study fixes `rho=0.16`, uses bounded DP and five seeds, and changes
 only age's threshold radius. Errors are means over all age intervals in each

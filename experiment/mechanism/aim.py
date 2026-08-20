@@ -18,6 +18,25 @@ from pgm import marginal
 
 Cost = collections.namedtuple("Cost", "delta penalty")
 
+# SELECT asks for the same true two-way marginals in every round and seed.
+# ``mbi.Dataset.project`` rebuilds each histogram from the records, which is
+# cheap on Adult but dominates larger datasets.  Keep one dataset's marginals
+# in-process, pinning the object so its identity cannot be recycled.  This is
+# internal data the mechanism already reads; it is neither released nor an
+# additional privacy cost.
+_TRUE = {"key": None, "marg": {}}
+
+
+def true_marginal(true, S, sch):
+    """Return an exact true marginal, cached by dataset identity and schema."""
+    key = (id(true), sch)
+    if _TRUE["key"] != key:
+        _TRUE.update(key=key, marg={}, data=true)
+    if S not in _TRUE["marg"]:
+        _TRUE["marg"][S] = marginal(true, S, sch)
+    return _TRUE["marg"][S]
+
+
 def sensitivity(bounded):
     """L2 sensitivity of releasing a raw marginal.
 
@@ -86,7 +105,8 @@ def select(true, model, sch, sigma, eps, rng, graphs=None, bounded=False):
     q = []
     for S in cands:
         c = cost(S, graphs.get(S) if graphs else None, sch, bounded)
-        q.append(np.abs(marginal(true, S, sch) - marginal(model, S, sch)).sum()
+        q.append(np.abs(true_marginal(true, S, sch)
+                        - marginal(model, S, sch)).sum()
                  - np.sqrt(2.0 / np.pi) * sigma * c.delta * c.penalty)
     q = np.array(q)
     p = np.exp(eps * (q - q.max()) / (2 * score_sensitivity(graphs, bounded)))
@@ -129,7 +149,8 @@ def run(true, sch, rho, seed, rounds=10, iters=1000, use_policy=False,
     meas, scales, repeats = {}, {}, {}
     for S in one_way:
         G = graphs.get(S) if graphs else None
-        meas[S] = measure(marginal(true, S, sch), sigma_warm, rng, G, bounded)
+        meas[S] = measure(true_marginal(true, S, sch), sigma_warm, rng, G,
+                          bounded)
         scales[S] = sigma_warm * cost(S, G, sch, bounded).delta
         repeats[S] = 1
 
@@ -143,7 +164,7 @@ def run(true, sch, rho, seed, rounds=10, iters=1000, use_policy=False,
                    bounded)
         picked.append(S)
         G = graphs.get(S) if graphs else None
-        y = measure(marginal(true, S, sch), sigma_meas, rng, G, bounded)
+        y = measure(true_marginal(true, S, sch), sigma_meas, rng, G, bounded)
         if S in meas:
             # averaging k equal-variance measurements divides the noise by sqrt(k)
             meas[S] = (meas[S] * repeats[S] + y) / (repeats[S] + 1)

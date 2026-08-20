@@ -11,7 +11,7 @@ The study is isolated from the primary 2 x 2 sweep:
   `datasets/adult.py` or mechanism code.
 - `analyze.py` reads the study JSON only and never imports the mechanism.
 - `figures.py` writes study-local report figures under `docs/figures/age_theta/`.
-- `RESULTS.md` records the interpretation of the current bounded study.
+- `AGE_THETA_RESUME.md` records the interpretation of the current bounded study.
 - results live under `experiment/results/age_theta/`.
 
 From the project root, with the usual `PYTHONPATH`:

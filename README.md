@@ -1,4 +1,4 @@
-# Blowfish-Aware AIM on the Adult Dataset
+# Blowfish-Aware AIM Policy Comparisons
 
 This is a small research experiment about **differentially private synthetic
 data**. It compares ordinary AIM with a version of AIM that uses a Blowfish
@@ -9,7 +9,8 @@ The main question is:
 > Can a Blowfish policy improve the accuracy of the queries it is designed for,
 > and what accuracy is lost elsewhere?
 
-The experiment uses the Adult census dataset and has four configurations.
+The primary experiments use the Adult census and BRFSS diabetes-indicator
+datasets. Each dataset is evaluated in the same four configurations.
 
 | Neighbouring-dataset rule | Standard-DP AIM | Blowfish-aware AIM |
 |---|---|---|
@@ -60,7 +61,7 @@ compare its marginals with the real data
 The policy version changes how measurements are represented and noised. The
 selection and fitting loop remains the same.
 
-## Main result
+## Adult baseline result
 
 The result is a trade-off, with the clearest benefit under bounded DP:
 
@@ -78,9 +79,27 @@ So the simple conclusion is:
 > The Blowfish policy helps the wide range queries it was designed for,
 > especially with bounded neighbours, but it does not improve overall accuracy.
 
-See [the policy-comparison results](experiment/studies/policy_comparison/RESULTS.md)
+See [the Adult policy-comparison résumé](experiment/studies/policy_comparison/ADULT_RESUME.md)
 for the supporting tables and [the conclusion](docs/conclusions.md) for the
 interpretation.
+
+## BRFSS diabetes result
+
+The same 100-run protocol was repeated on all 22 attributes and 253,680 rows of
+the unbalanced three-class diabetes dataset:
+
+- General three-way error averaged `0.99x` policy/standard under bounded
+  privacy and `1.01x` under unbounded privacy.
+- Policy-aware AIM improved **89% of bounded range comparisons** and **47% of
+  unbounded range comparisons**.
+- For the widest BMI ranges at the largest budget, error fell from 105.9 to
+  14.9 records under bounded privacy, and from 75.1 to 24.9 under unbounded
+  privacy.
+
+This second dataset supports the bounded range-query benefit while showing
+that the general-accuracy cost is dataset-dependent. See the
+[Diabetes résumé](experiment/studies/policy_comparison/DIABETES_RESUME.md) for
+the policy, tables, figures, and limitations.
 
 ## Important scope note
 
@@ -101,6 +120,8 @@ Read these files in this order:
    select–measure–fit loop.
 3. [`experiment/mechanism/datasets/adult.py`](experiment/mechanism/datasets/adult.py)
    — the Adult attributes and their policy graphs.
+   The parallel Diabetes declaration is
+   [`datasets/diabetes.py`](experiment/mechanism/datasets/diabetes.py).
 4. [`experiment/evaluation/metrics.py`](experiment/evaluation/metrics.py) — the
    two accuracy measures.
 5. [`experiment/mechanism/policy.py`](experiment/mechanism/policy.py) — the
@@ -135,7 +156,7 @@ results:
 
 ```bash
 .venv/bin/python experiment/studies/policy_comparison/run.py --quick
-# -> experiment/results/policy_comparison/quick.json
+# -> experiment/results/policy_comparison/adult/quick.json
 ```
 
 To rerun all 100 experiments (about 2.8 hours on the machine used for this
@@ -143,6 +164,24 @@ project):
 
 ```bash
 .venv/bin/python experiment/studies/policy_comparison/run.py
+```
+
+Adult's saved sweep, log, and figures live in the `adult/` subdirectories next
+to Diabetes:
+
+- `experiment/results/policy_comparison/adult/`
+- `docs/figures/policy_comparison/adult/`
+
+For Diabetes, add `--dataset diabetes`. Its saved sweep and log live under
+`experiment/results/policy_comparison/diabetes/`; the measured run took
+2 h 53 m 42 s. Analyze and render it with:
+
+```bash
+.venv/bin/python experiment/studies/policy_comparison/analyze.py \
+  experiment/results/policy_comparison/diabetes/sweep.json
+.venv/bin/python experiment/studies/policy_comparison/figures.py \
+  experiment/results/policy_comparison/diabetes/sweep.json \
+  --out-dir docs/figures/policy_comparison/diabetes
 ```
 
 The sweep is:
@@ -156,7 +195,7 @@ All commands must be run from the project root with `PYTHONPATH` set as shown.
 ## Studies
 
 - [`policy_comparison/`](experiment/studies/policy_comparison/) contains the
-  primary 2 × 2 sweep, analyzer, figures, result notes, and reproduction guide.
+  primary 2 × 2 sweep, analyzer, figures, résumés, and reproduction guide.
 - [`age_theta/`](experiment/studies/age_theta/) contains the isolated
   fixed-budget study of age's threshold radius.
 
@@ -166,9 +205,11 @@ mechanism and evaluation helpers.
 ## Documentation levels
 
 - [Architecture](docs/architecture.md): short code walkthrough.
-- [Policy-comparison results](experiment/studies/policy_comparison/RESULTS.md):
-  essential measurements from the primary sweep.
-- [Age-threshold results](experiment/studies/age_theta/RESULTS.md): the focused
+- [Adult policy-comparison résumé](experiment/studies/policy_comparison/ADULT_RESUME.md):
+  essential measurements from the Adult sweep.
+- [Diabetes policy-comparison résumé](experiment/studies/policy_comparison/DIABETES_RESUME.md):
+  the second dataset's policy, measurements, figures, and limitations.
+- [Age-threshold résumé](experiment/studies/age_theta/AGE_THETA_RESUME.md): the focused
   theta sensitivity study.
 - [Conclusions](docs/conclusions.md): what can and cannot be claimed.
 - [Technical specification](docs/policy-aware-aim-spec.md): detailed formulas,

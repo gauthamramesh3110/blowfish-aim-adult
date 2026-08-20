@@ -3,8 +3,9 @@
 This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
 
 A research implementation of **AIM under a Blowfish privacy policy**, measured
-against standard-DP AIM on the Adult census dataset. The question is what a
-policy-aware release buys and what it costs at matched privacy budget.
+against standard-DP AIM on the Adult census and BRFSS diabetes datasets. The
+question is what a policy-aware release buys and what it costs at matched
+privacy budget.
 
 ## Commands
 
@@ -22,10 +23,12 @@ to it. `.vscode/settings.json` sets the same two paths for the editor.
 ```bash
 .venv/bin/python experiment/studies/policy_comparison/run.py  # sweep: 100 runs, ~2.8 h
 .venv/bin/python experiment/studies/policy_comparison/run.py --quick  # 4-run check
-.venv/bin/python experiment/studies/policy_comparison/run.py --dataset adult5
+.venv/bin/python experiment/studies/policy_comparison/run.py --dataset diabetes --quick
+.venv/bin/python experiment/studies/policy_comparison/run.py --dataset diabetes  # 100 runs
 .venv/bin/python experiment/studies/policy_comparison/analyze.py  # headline summary
 .venv/bin/python experiment/studies/policy_comparison/analyze.py --full
 .venv/bin/python experiment/studies/policy_comparison/figures.py
+.venv/bin/python experiment/studies/policy_comparison/figures.py experiment/results/policy_comparison/diabetes/sweep.json --out-dir docs/figures/policy_comparison/diabetes
 .venv/bin/python experiment/studies/age_theta/run.py --quick  # focused theta smoke test
 .venv/bin/python experiment/studies/age_theta/analyze.py experiment/results/age_theta/quick.json
 .venv/bin/python experiment/studies/age_theta/figures.py  # -> docs/figures/age_theta/*.svg
@@ -157,12 +160,13 @@ Read these before changing behaviour; they are current and detailed.
 |---|---|
 | `docs/policy-aware-aim-spec.md` | data, policy, the `P_G` transform, sensitivity, protocol, metrics, disclosure, limitations, reference values |
 | `docs/architecture.md` | module layout, the privacy boundary, mechanics of the transform |
-| `experiment/studies/policy_comparison/RESULTS.md` | primary 2 × 2 readings, figures, and tables |
-| `experiment/studies/age_theta/RESULTS.md` | focused age-threshold readings and figure links |
+| `experiment/studies/policy_comparison/ADULT_RESUME.md` | Adult 2 × 2 readings, figures, and tables |
+| `experiment/studies/policy_comparison/DIABETES_RESUME.md` | Diabetes 2 × 2 readings, figures, and tables |
+| `experiment/studies/age_theta/AGE_THETA_RESUME.md` | focused age-threshold readings and figure links |
 | `docs/conclusions.md` | what the readings support, and next steps |
 | `docs/papers/` | the six source papers |
 
-**Results are load-bearing documentation.** Changing the mechanism invalidates
-every number in the relevant study's `RESULTS.md` and spec §12. Either re-run
+**Study résumés are load-bearing documentation.** Changing the mechanism
+invalidates every number in the relevant `*_RESUME.md` and spec §12. Either re-run
 the sweep and update them, or say explicitly which numbers are now stale — do
 not leave them silently wrong.

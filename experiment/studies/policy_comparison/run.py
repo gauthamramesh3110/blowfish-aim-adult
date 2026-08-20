@@ -11,6 +11,7 @@ import argparse
 import importlib
 import json
 import time
+from pathlib import Path
 
 import aim
 import metrics
@@ -26,12 +27,17 @@ ARMS = [
     (False, False),   # unbounded-standard
     (False, True),    # unbounded-policy
 ]
-OUT = "experiment/results/policy_comparison/sweep.json"
-QUICK_OUT = "experiment/results/policy_comparison/quick.json"
+RESULTS = Path("experiment/results/policy_comparison")
 
 
 def label(bounded, policy):
     return f"{'bounded' if bounded else 'unbounded'}-{'policy' if policy else 'standard'}"
+
+
+def default_out(dataset, quick):
+    """Keep each dataset's artifacts in a sibling result directory."""
+    name = "quick.json" if quick else "sweep.json"
+    return str(RESULTS / dataset / name)
 
 
 def evaluate(true, est, sch):
@@ -43,9 +49,10 @@ def evaluate(true, est, sch):
     }
 
 
-def main(dataset="adult", out=OUT, quick=False):
+def main(dataset="adult", out=None, quick=False):
     spec = importlib.import_module(f"datasets.{dataset}")
     recs, sch = load(spec)
+    out = out or default_out(dataset, quick)
     true = pgm.dataset(recs, sch)
     rhos = [max(RHOS)] if quick else RHOS
     seeds = [SEEDS[0]] if quick else SEEDS
@@ -76,6 +83,7 @@ def main(dataset="adult", out=OUT, quick=False):
         # the attribute names, the thetas and which axes are ordinal from here
         # instead of holding a literal -- and it makes a saved sweep
         # self-describing.
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
         with open(out, "w", encoding="utf-8") as f:
             json.dump({"schema": sch.describe(), "rows": rows}, f)
 
@@ -90,5 +98,4 @@ if __name__ == "__main__":
     ap.add_argument("--quick", action="store_true",
                     help="run rho=0.16, seed=0 for all four configurations")
     a = ap.parse_args()
-    out = a.out or (QUICK_OUT if a.quick else OUT)
-    main(a.dataset, out, a.quick)
+    main(a.dataset, a.out, a.quick)

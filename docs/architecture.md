@@ -7,20 +7,20 @@ amount of matrix code is isolated in `_dense_solver.py`.
 
 ```text
 studies/policy_comparison/run.py
- ├─ data.py + datasets/adult.py    load and encode Adult
+ ├─ data.py + datasets/*.py        load and encode the chosen dataset
  ├─ aim.py                         run one AIM configuration
  │   ├─ policy.py                  apply Blowfish when requested
  │   │   └─ _dense_solver.py       direct matrix solver
  │   └─ pgm.py                     fit a Private-PGM model
  └─ metrics.py                     compare model with real data
       ↓
- experiment/results/policy_comparison/sweep.json
+ experiment/results/policy_comparison/<dataset>/sweep.json
       ↓
  studies/policy_comparison/analyze.py and figures.py
 ```
 
-The best reading order is the policy-comparison `run.py`, `aim.py`, `adult.py`,
-and `metrics.py`.
+The best reading order is the policy-comparison `run.py`, `aim.py`, one dataset
+declaration (`adult.py` or `diabetes.py`), and `metrics.py`.
 Treat `pgm.py` and `policy.py` as adapters with small public interfaces until
 you need implementation details.
 
@@ -30,7 +30,7 @@ you need implementation details.
 |---|---|
 | `experiment/studies/policy_comparison/run.py` | Loops over budgets, configurations, and seeds; saves results. |
 | `experiment/mechanism/aim.py` | Implements AIM's select–measure–fit loop. |
-| `experiment/mechanism/datasets/adult.py` | Lists the attributes, encodings, and policy chosen for each. |
+| `experiment/mechanism/datasets/*.py` | Lists each dataset's attributes, encodings, and declared policy. |
 | `experiment/mechanism/data.py` | Reads the CSV and converts values to integer codes. |
 | `experiment/mechanism/schema.py` | Stores attribute names, sizes, and graph types. |
 | `experiment/mechanism/policy.py` | Builds and applies the Blowfish graph transform. |
@@ -88,6 +88,9 @@ Each round does the following:
 3. `pgm.fit(...)` updates the model using every measurement collected so far.
 
 Half of each round's budget goes to selection and half to measurement.
+Exact true one- and two-way marginals are cached inside the process because
+SELECT revisits them across rounds and seeds. The cache changes no release or
+privacy accounting; it only avoids rescanning large source datasets.
 
 ### 3. Final fit
 
@@ -100,7 +103,8 @@ measured marginals.
 
 ## What Blowfish changes
 
-A policy graph is attached to each attribute in `datasets/adult.py`.
+A policy graph is attached to each attribute in its `datasets/*.py`
+declaration.
 
 | Graph type | Meaning | Example |
 |---|---|---|
@@ -187,8 +191,8 @@ For a shorter end-to-end check of all four configurations:
 .venv/bin/python experiment/studies/policy_comparison/run.py --quick
 ```
 
-This writes `experiment/results/policy_comparison/quick.json`. The full sweep
-is intentionally separate because it takes hours:
+This writes `experiment/results/policy_comparison/adult/quick.json`. The full
+sweep is intentionally separate because it takes hours:
 
 ```bash
 .venv/bin/python experiment/studies/policy_comparison/run.py

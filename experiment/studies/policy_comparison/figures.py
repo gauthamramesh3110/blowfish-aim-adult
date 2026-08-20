@@ -9,18 +9,28 @@ off the legend directly.
 
     python experiment/studies/policy_comparison/figures.py
 """
-import sys
+import argparse
+import re
+from pathlib import Path
 
 import numpy as np
 
 import results
 
-PATH = (sys.argv[1] if len(sys.argv) > 1
-        else "experiment/results/policy_comparison/sweep.json")
+AP = argparse.ArgumentParser(description=__doc__)
+AP.add_argument("path", nargs="?",
+                default="experiment/results/policy_comparison/adult/sweep.json")
+AP.add_argument("--out-dir", default="docs/figures/policy_comparison/adult",
+                help="directory for generated SVG files")
+ARGS = AP.parse_args()
+
+PATH = ARGS.path
 RES, ORD = results.load(PATH)          # ORD: ordinal axis -> (name, theta)
-OUT = "docs/figures/policy_comparison/"
+OUT = Path(ARGS.out_dir)
+OUT.mkdir(parents=True, exist_ok=True)
 
 RHOS = sorted({r["rho"] for r in RES})
+SEEDS = sorted({r["seed"] for r in RES})
 BANDS = ["1-2", "3-5", "6-10", "11-20", ">20"]
 
 # Two categorical slots, and deliberately only two: every figure here encodes
@@ -48,6 +58,11 @@ CSS = (":root{--sf:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--mut:#898781;"
        ".ti{font:600 15px system-ui,sans-serif;fill:var(--ink)}"
        ".sub{font:12px system-ui,sans-serif;fill:var(--mut)}"
        ".lb{font:600 12px system-ui,sans-serif}")
+
+
+def slug(name):
+    """Filesystem-safe attribute name for an individual range figure."""
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
 def mean(rho, bounded, policy, path):
@@ -130,9 +145,10 @@ class Plot:
                           f' fill="var(--{col})">{lab}</text>')
 
     def save(self, name):
-        with open(OUT + name, "w", encoding="utf-8") as f:
+        path = OUT / name
+        with path.open("w", encoding="utf-8") as f:
             f.write("\n".join(self.p) + "\n</svg>")
-        print("wrote", OUT + name)
+        print("wrote", path)
 
 
 def fig_workload():
@@ -140,7 +156,8 @@ def fig_workload():
     top = max(mean(r, b, p, ["wl_mean"]) for r in RHOS
               for b, p, _, _, _ in ARMS) * 1.15
     g = Plot("3-way workload error, all four arms",
-             "3-way workload error, AIM's native metric. Mean over 5 seeds. "
+             f"3-way workload error, AIM's native metric. Mean over "
+             f"{len(SEEDS)} seed{'s' if len(SEEDS) != 1 else ''}. "
              "Lower is better.",
              "zCDP budget rho (geometric, x4 per step)",
              [str(r) for r in RHOS], top, 0.0, "{:.2f}")
@@ -163,7 +180,8 @@ def fig_range(ax, rho, name):
         return
     top = max(vals) * 1.12
     g = Plot(f"Range error on {attr}, by interval width",
-             f"rho = {rho}, mean over 5 seeds, in records. Lower is better. "
+             f"rho = {rho}, mean over {len(SEEDS)} "
+             f"seed{'s' if len(SEEDS) != 1 else ''}, in records. Lower is better. "
              f"Policy threshold theta = {results.theta(theta)}.",
              "interval width (number of adjacent values summed)",
              BANDS, top)
@@ -257,9 +275,10 @@ def fig_ratio_facets(rho):
 
     p.append(f'<text x="26" y="{H2-8}" class="sub">interval width '
              f'(number of adjacent values summed)</text>')
-    with open(OUT + "range-ratio-by-attribute.svg", "w", encoding="utf-8") as f:
+    path = OUT / "range-ratio-by-attribute.svg"
+    with path.open("w", encoding="utf-8") as f:
         f.write("\n".join(p) + "\n</svg>")
-    print("wrote", OUT + "range-ratio-by-attribute.svg")
+    print("wrote", path)
 
 
 def fig_heatmap():
@@ -335,14 +354,16 @@ def fig_heatmap():
         p.append(f'<text x="{lx+28}" y="{yy+12}" class="t">{v:.1f}</text>')
     p.append(f'<text x="26" y="{H2-8}" class="sub">rows: zCDP budget rho'
              f'  |  columns: interval width band</text>')
-    with open(OUT + "range-ratio-grid.svg", "w", encoding="utf-8") as f:
+    path = OUT / "range-ratio-grid.svg"
+    with path.open("w", encoding="utf-8") as f:
         f.write("\n".join(p) + "\n</svg>")
-    print("wrote", OUT + "range-ratio-grid.svg")
+    print("wrote", path)
 
 
 if __name__ == "__main__":
     fig_workload()
-    fig_range("0", 0.16, "range-age.svg")
-    fig_range("1", 0.16, "range-hours.svg")
-    fig_ratio_facets(0.16)
+    rho = max(RHOS)
+    for ax, (name, _) in ORD.items():
+        fig_range(ax, rho, f"range-{slug(name)}.svg")
+    fig_ratio_facets(rho)
     fig_heatmap()

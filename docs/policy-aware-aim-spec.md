@@ -3,14 +3,14 @@
 > **Technical reference.** You do not need this document to understand or
 > present the experiment. Start with the project [README](../README.md), the
 > short [code walkthrough](architecture.md), and the simplified
-> [results](../experiment/studies/policy_comparison/RESULTS.md). This file preserves the formulas, privacy
+> [Adult résumé](../experiment/studies/policy_comparison/ADULT_RESUME.md). This file preserves the formulas, privacy
 > accounting, limitations, and exact regression values needed to audit changes.
 
 Specification of the built system: a Blowfish-policy-aware variant of AIM, run
 against standard-DP AIM on the Adult census dataset under matched privacy budget.
 
 This document describes what exists. Results are in
-`experiment/studies/policy_comparison/RESULTS.md`;
+`experiment/studies/policy_comparison/ADULT_RESUME.md`;
 module layout and mechanics are in `architecture.md`.
 
 ### Contents
@@ -43,7 +43,7 @@ reported.
 
 Whether an equal-`rho` comparison is symmetric depends on the baseline the
 policy is measured against, which is why the experiment runs both bounded and
-unbounded DP (Section 8). Readings are in the policy-comparison `RESULTS.md`;
+unbounded DP (Section 8). Readings are in `ADULT_RESUME.md`;
 mean is in `conclusions.md`.
 
 ## 2. Background: AIM in one page
@@ -81,8 +81,6 @@ It lives in `mechanism/datasets/adult.py` as a column list; `data.load` turns
 that into records plus a `Schema`, and every mechanism function takes the schema
 as an argument. What follows is therefore the *reported instance* — the dataset
 these results were measured on — rather than something the code is built around.
-`datasets/adult5.py` is a reduced five-attribute instance kept as a cheap test
-that the mechanism remains schema-driven.
 
 The CSV has fifteen columns. One is dropped: `education`, which is exactly 1:1
 with `education.num` — each of the sixteen labels maps to a single number and
@@ -616,7 +614,7 @@ caught a real convergence failure (§12). What replaced it as the useful reading
 is the recorded `picked` list itself: which marginals are chosen, and whether
 they touch an ordinal axis. On the fourteen-attribute sweep only 24 of the 91
 candidates are ever chosen, and 63% of picks are purely categorical against a
-31% share of the candidate set — see the policy-comparison `RESULTS.md` §6.
+31% share of the candidate set — see `ADULT_RESUME.md` §6.
 
 ## 10. Disclosure
 

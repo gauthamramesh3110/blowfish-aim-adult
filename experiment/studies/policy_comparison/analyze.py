@@ -12,7 +12,7 @@ import results
 
 AP = argparse.ArgumentParser(description=__doc__)
 AP.add_argument("path", nargs="?",
-                default="experiment/results/policy_comparison/sweep.json")
+                default="experiment/results/policy_comparison/adult/sweep.json")
 AP.add_argument("--full", action="store_true",
                 help="print every budget-by-attribute table")
 ARGS = AP.parse_args()
@@ -20,6 +20,7 @@ ARGS = AP.parse_args()
 PATH = ARGS.path
 RES, ORD = results.load(PATH)
 RHOS = sorted({r["rho"] for r in RES})
+SEEDS = sorted({r["seed"] for r in RES})
 BANDS = ["1-2", "3-5", "6-10", "11-20", ">20"]
 RELATIONS = [(True, "bounded"), (False, "unbounded")]
 
@@ -48,8 +49,8 @@ def stat(rho, bounded, policy, path):
 
 def wins(rho, bounded, path):
     """Paired seeds where the policy beats standard DP, same relation."""
-    n = 0
-    for seed in range(5):
+    n = total = 0
+    for seed in SEEDS:
         def get(pol):
             v = [r for r in rows(rho, bounded, pol) if r["seed"] == seed]
             if not v:
@@ -63,7 +64,9 @@ def wins(rho, bounded, path):
         s, p = get(False), get(True)
         if s is not None and p is not None and p < s:
             n += 1
-    return n
+        if s is not None and p is not None:
+            total += 1
+    return n, total
 
 
 def block(title, path, fmt="{:.4f}"):
@@ -77,10 +80,10 @@ def block(title, path, fmt="{:.4f}"):
         for bounded, _ in RELATIONS:
             s = stat(rho, bounded, False, path)
             p = stat(rho, bounded, True, path)
-            w = wins(rho, bounded, path)
+            w, n = wins(rho, bounded, path)
             ratio = p / s if s == s and s else float("nan")
             line += (f"{fmt.format(s):>10}{fmt.format(p):>10}"
-                     f"{ratio:>8.2f}{w:>4}/5")
+                     f"{ratio:>8.2f}{w:>4}/{n:<1}")
             if bounded:
                 line += "  |"
         print(line)
@@ -109,31 +112,33 @@ def summary():
                   / stat(rho, bounded, False, ["wl_mean"])
                   for rho in RHOS]
         ratio = float(np.mean(ratios))
-        print(f"  {name:<9} {ratio:.2f}x  ({(ratio - 1) * 100:.0f}% more error)")
+        change = (ratio - 1) * 100
+        direction = "less" if change < 0 else "more"
+        print(f"  {name:<9} {ratio:.2f}x  "
+              f"({abs(change):.0f}% {direction} error)")
 
     print("\nRange-query comparisons where policy is better:")
     for bounded, name in RELATIONS:
         won, total = range_score(bounded)
         print(f"  {name:<9} {won}/{total} ({100 * won / total:.0f}%)")
 
-    # Older sweeps store axis numbers but not attribute names. In that
-    # case axis 0 is the first ordinal attribute (age in the Adult experiments).
-    age = next((ax for ax, (name, _) in ORD.items() if name == "age"),
-               next(iter(ORD)))
-    age_name = ORD[age][0]
     rho = max(RHOS)
-    band = next(b for b in reversed(BANDS)
-                if stat(rho, True, False, ["range", age, b])
-                == stat(rho, True, False, ["range", age, b]))
-    print(f"\nWidest {age_name} ranges ({band}) at rho={rho} "
-          "(error in records):")
-    for bounded, name in RELATIONS:
-        s = stat(rho, bounded, False, ["range", age, band])
-        p = stat(rho, bounded, True, ["range", age, band])
-        print(f"  {name:<9} standard DP={s:.1f}, policy={p:.1f}, ratio={p/s:.2f}")
+    print(f"\nWidest available ranges at rho={rho} (error in records):")
+    for ax, (attr, _) in ORD.items():
+        available = [b for b in reversed(BANDS)
+                     if stat(rho, True, False, ["range", ax, b])
+                     == stat(rho, True, False, ["range", ax, b])]
+        if not available:
+            continue
+        band = available[0]
+        print(f"  {attr} ({band})")
+        for bounded, name in RELATIONS:
+            s = stat(rho, bounded, False, ["range", ax, band])
+            p = stat(rho, bounded, True, ["range", ax, band])
+            print(f"    {name:<9} standard DP={s:.1f}, policy={p:.1f}, "
+                  f"ratio={p/s:.2f}")
 
-    print("\nConclusion: policy helps wide ranges most under bounded DP, but")
-    print("slightly worsens general accuracy. Use --full for every table.")
+    print("\nUse --full for every budget-by-attribute table.")
     print(f"\nread {PATH}")
 
 
@@ -169,9 +174,6 @@ def full_report():
                         for bd, _ in RELATIONS for pol in (False, True)))
 
     print(f"\nread {PATH}")
-    print("for scale -- resampling n records from the true distribution, no DP:")
-    print("  3-way workload error 0.0777 on Adult's fourteen attributes"
-          "  (sd 0.0010 over 5 draws)")
 
 
 if ARGS.full:
