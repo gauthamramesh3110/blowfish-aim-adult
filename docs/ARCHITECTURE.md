@@ -57,16 +57,18 @@ repeated scans of large CSVs but does not affect releases or budget accounting.
 ## Policy integration
 
 For a measured marginal, `policy.graph(S, schema, bounded)` combines its
-attribute graphs. The solver computes the minimum-norm transform without
-forming `P_G` explicitly:
+attribute graphs. It stores the signed incidence matrix as a SciPy
+`csc_array`: every edge is a column with at most two nonzero entries. The
+minimum-norm transform is therefore written directly as the mathematics:
 
 ```text
 solve L z = x
-return z[source] - z[target] for every graph edge
+return P_Gᵀ z
 ```
 
 The result is measured with isotropic Gaussian noise in edge space.
-`pgm.Transform` gives Private-PGM the same query and its adjoint, so inference
+`pgm.Transform` converts the same matrix to JAX's sparse `BCOO` representation,
+giving Private-PGM the query and its autodiff-derived adjoint. Inference thus
 compares predictions with measurements in the space where the noise was added.
 This is the only integration point with Private-PGM; upstream `mbi` is not
 forked.

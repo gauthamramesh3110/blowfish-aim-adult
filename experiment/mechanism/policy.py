@@ -9,11 +9,12 @@ edge weights; AIM adds noise to these weights instead of directly to counts.
 the noise scale.
 
 The numerical details are hidden in ``_dense_solver.py``. The public code asks
-it to solve ``L z = x`` and then takes differences across graph edges. See
+it to solve ``L z = x`` and then computes ``P_G.T @ z``. See
 ``experiment/studies/policy_comparison/README.md`` only when the formulas or
 privacy accounting need to be audited.
 """
 import numpy as np
+from scipy.sparse import csc_array
 
 from _dense_solver import DenseGraphSolver
 
@@ -59,8 +60,24 @@ def components(k, source, target):
     return np.array([find(i) for i in range(k)])
 
 
+def incidence(k, source, target, bottom):
+    """Signed incidence matrix with the pinned bottom row omitted.
+
+    Every column is an edge: +1 at its source, -1 at an ordinary target, and
+    no target entry when the edge ends at the fixed-zero bottom vertex.
+    """
+    m = len(source)
+    columns = np.arange(m)
+    ordinary = target != bottom
+    return csc_array(
+        (np.concatenate([np.ones(m), -np.ones(ordinary.sum())]),
+         (np.concatenate([source, target[ordinary]]),
+          np.concatenate([columns, columns[ordinary]]))),
+        shape=(k, m))
+
+
 class Graph:
-    """P_G for one marginal: edge list, inverse Laplacian, sensitivity.
+    """P_G for one marginal: sparse incidence, inverse Laplacian, sensitivity.
 
     Vertex `k` is `bottom`.  It carries no row of P_G and its level is pinned
     at zero, so a bottom-edge column reads as a bare +1.
@@ -84,8 +101,9 @@ class Graph:
         self.k = k = int(np.prod(self.shape))
         self.bottom = k                 # one extra vertex, pinned at level 0
 
-        # the policy edges, plus the bottom edges.  `to_bottom` splits the two
-        # kinds thereafter.
+        # Build the policy edges and add the minimum grounding required by the
+        # neighbour relation.  The endpoint arrays are construction details;
+        # P_G is retained as the canonical graph representation.
         graph_source, graph_target = product_edges(S, sch)
         if bounded:
             # one ground per component: enough to make L positive definite,
@@ -94,29 +112,26 @@ class Graph:
             ground = np.unique(roots, return_index=True)[1]
         else:
             ground = np.arange(k)
-        self.source = np.concatenate([graph_source, ground])
-        self.target = np.concatenate([
+        source = np.concatenate([graph_source, ground])
+        target = np.concatenate([
             graph_target, np.full(len(ground), self.bottom)])
-        self.to_bottom = self.target == self.bottom
-        non_bottom_target = self.target[~self.to_bottom]
+        self.P_G = incidence(k, source, target, self.bottom)
 
         # L = P_G P_G^T. A bottom edge adds one diagonal entry. This is +I
         # under unbounded DP and a selected diagonal under bounded DP.
-        deg = (np.bincount(self.source, minlength=k)[:k]
-               + np.bincount(non_bottom_target, minlength=k)[:k])
-        self.solver = DenseGraphSolver(
-            k, self.source, self.target, self.bottom)
+        deg = np.asarray(self.P_G.multiply(self.P_G).sum(axis=1)).reshape(-1)
+        self.solver = DenseGraphSolver(self.P_G)
 
         # Delta_2 = max column L2 norm of P_G^-1 P_G.  Expanding one column,
         # ||P_G^T Z c||^2 = c^T Z c -- the edge's effective resistance.
         #
         # The max runs over the *neighbour moves*, which is not the same as the
-        # edge list.  Unbounded: a record may appear or vanish, so bottom edges
-        # are genuine moves and count -- and a bottom edge reads Z[u,u], since
-        # bottom itself is zero.  Bounded: n is public, so the bottom edges are
-        # only there to ground L -- a mathematical device, not something an
-        # adversary can do -- and including them would force Delta_2 = 1, since
-        # a lone ground edge is a bridge.
+        # columns of P_G.  Unbounded: a record may appear or vanish, so bottom
+        # edges are genuine moves and count -- and a bottom edge reads Z[u,u],
+        # since bottom itself is zero.  Bounded: n is public, so the bottom
+        # edges are only there to ground L -- a mathematical device, not
+        # something an adversary can do -- and including them would force
+        # Delta_2 = 1, since a lone ground edge is a bridge.
         worst = ([self.solver.resistances(graph_source, graph_target).max()]
                  if len(graph_source) else [])
         if not bounded:
@@ -130,7 +145,7 @@ class Graph:
         self.penalty = float(np.sqrt(deg).sum())
 
     def __repr__(self):
-        return (f"Graph{self.S} cells={self.k} edges={len(self.source)} "
+        return (f"Graph{self.S} cells={self.k} edges={self.P_G.shape[1]} "
                 f"delta={self.delta:.4f} "
                 f"{'bounded' if self.bounded else 'unbounded'}")
 
@@ -139,21 +154,16 @@ class Graph:
         return self.solver.solve(v)
 
     def levels(self, x):
-        """Solve ``L z = x`` and append the bottom vertex's fixed zero."""
-        z = np.zeros(self.bottom + 1)
-        z[:self.k] = self.solve(x.ravel())
-        return z
+        """Return the cell levels ``z = (P_G P_G.T)^-1 x``."""
+        return self.solve(x.ravel())
 
     def transform(self, x):
         """Cell-space marginal -> edge weights x_G = P_G^-1 x."""
-        z = self.levels(x)
-        return z[self.source] - z[self.target]
+        return np.asarray(self.P_G.T @ self.levels(x)).reshape(-1)
 
     def back(self, r):
         """Edge-space residual -> cell-shaped gradient, i.e. (P_G^-1)^T r."""
-        w = (np.bincount(self.source, weights=r, minlength=self.bottom + 1)
-             - np.bincount(self.target, weights=r, minlength=self.bottom + 1))
-        return self.solve(w[:self.k]).reshape(self.shape)
+        return self.solve(self.P_G @ r).reshape(self.shape)
 
 
 _CACHE = {}
@@ -186,7 +196,7 @@ if __name__ == "__main__":
     print(f"{'attr':<16}{'k':>5}{'edges':>8}{'Delta2':>10}{'penalty':>10}")
     for a, name in enumerate(sch.names):
         g = graph((a,), sch)
-        print(f"{name:<16}{g.k:>5}{len(g.source):>8}"
+        print(f"{name:<16}{g.k:>5}{g.P_G.shape[1]:>8}"
               f"{g.delta:>10.4f}{g.penalty:>10.1f}")
 
     print("\n--- 2-way candidates ---")
@@ -195,7 +205,7 @@ if __name__ == "__main__":
         for j in range(i + 1, NDIM):
             t = time.time()
             g = graph((i, j), sch)
-            print(f"{str((i,j)):<10}{g.k:>8}{len(g.source):>9}"
+            print(f"{str((i,j)):<10}{g.k:>8}{g.P_G.shape[1]:>9}"
                   f"{g.delta:>10.4f}{time.time()-t:>8.1f}s")
 
     print("\n--- round trip: P_G x_G must return every cell, not just some ---")
@@ -204,8 +214,7 @@ if __name__ == "__main__":
         g = graph(S, sch)
         x = marginal(true, S, sch)
         xg = g.transform(x)
-        back = (np.bincount(g.source, weights=xg, minlength=g.k + 1)
-                - np.bincount(g.target, weights=xg, minlength=g.k + 1))[:g.k]
+        back = np.asarray(g.P_G @ xg).reshape(-1)
         print(f"  S={str(S):<8} max |P_G x_G - x| = "
               f"{np.abs(back - x.ravel()).max():.3e}")
 
@@ -217,7 +226,7 @@ if __name__ == "__main__":
     assert np.isclose(g.delta, np.sqrt(2 / 3))
 
     print("\n--- dense solve residual, every marginal and both relations ---")
-    # Reapply P_G P_G^T through the edge list and check that it recovers v.
+    # Reapply P_G P_G^T and check that it recovers v.
     rng = np.random.default_rng(0)
     worst = 0.0
     for r in (1, 2):
@@ -226,12 +235,7 @@ if __name__ == "__main__":
                 g = graph(S, sch, bounded)
                 v = rng.normal(size=g.k)
                 z = g.solve(v)
-                levels = np.append(z, 0.0)
-                edge_values = levels[g.source] - levels[g.target]
-                rebuilt = (np.bincount(g.source, weights=edge_values,
-                                       minlength=g.bottom + 1)
-                           - np.bincount(g.target, weights=edge_values,
-                                         minlength=g.bottom + 1))[:g.k]
+                rebuilt = np.asarray(g.P_G @ (g.P_G.T @ z)).reshape(-1)
                 worst = max(worst, np.abs(rebuilt - v).max())
     print(f"  max |L @ solve(v) - v| = {worst:.2e}")
     assert worst < 1e-8

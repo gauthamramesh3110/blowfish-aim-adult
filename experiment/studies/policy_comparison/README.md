@@ -56,9 +56,10 @@ policy-aware release is the minimum-norm edge representation
 x_G = P_G⁻¹ x
 ```
 
-where `P_G` is the graph’s signed incidence matrix. Gaussian noise is added to
-`x_G`, and Private-PGM compares model predictions with measurements in the same
-edge space. The transform is lossless before noise.
+where `P_G` is the graph’s signed incidence matrix, stored as a SciPy
+`csc_array` with at most two nonzeros per edge column. Gaussian noise is added
+to `x_G`, and Private-PGM compares model predictions with measurements in the
+same edge space. The transform is lossless before noise.
 
 The exact L2 sensitivity is derived from the graph’s effective resistance. It
 depends only on the public policy, not on the data. The implementation computes

@@ -13,22 +13,16 @@ MAX_CELLS = 7_000
 class DenseGraphSolver:
     """Build and invert the grounded Laplacian for one policy graph."""
 
-    def __init__(self, k, source, target, bottom):
+    def __init__(self, P_G):
+        k = P_G.shape[0]
         if k > MAX_CELLS:
             raise ValueError(
                 f"dense policy solver supports at most {MAX_CELLS:,} cells; "
                 f"this marginal has {k:,}")
 
-        # Each ordinary edge column of P_G has +1 at its source and -1 at
-        # its target.  A bottom edge has only +1 because bottom is fixed at 0.
-        L = np.zeros((k, k), dtype=float)
-        np.add.at(L, (source, source), 1.0)
-
-        ordinary = target != bottom
-        u, v = source[ordinary], target[ordinary]
-        np.add.at(L, (v, v), 1.0)
-        np.add.at(L, (u, v), -1.0)
-        np.add.at(L, (v, u), -1.0)
+        # P_G is sparse, but its grounded Laplacian and inverse are deliberately
+        # dense: the inverse is reused on every Private-PGM query application.
+        L = (P_G @ P_G.T).toarray()
 
         # The inverse is cached because Private-PGM applies it repeatedly.
         self.inverse = np.linalg.inv(L)

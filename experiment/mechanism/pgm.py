@@ -45,6 +45,7 @@ jax.config.update("jax_persistent_cache_min_compile_time_secs", 0.0)
 
 import jax.numpy as jnp                                     # noqa: E402
 import numpy as np                                          # noqa: E402
+from jax.experimental.sparse import BCOO                    # noqa: E402
 from mbi import Dataset, Domain, Factor, LinearMeasurement, estimation  # noqa: E402
 
 _DOMAINS = {}
@@ -91,8 +92,8 @@ def total(p):
 class Transform:
     """P_G^-1 as an mbi query: cell-space marginal -> edge weights.
 
-    The same two steps as `policy.Graph.transform` -- levels, then differences
-    along each edge -- written in `jnp` so mbi can trace and differentiate it.
+    The same two steps as `policy.Graph.transform` -- solve for levels, then
+    multiply by `P_G.T` -- written in JAX so mbi can trace and differentiate it.
     Differentiating it is the point: the gradient mbi derives is `(P_G^-1)^T r`,
     which is what `Graph.back` computed explicitly.
 
@@ -104,13 +105,11 @@ class Transform:
     def __init__(self, G):
         self.G = G
         self.inverse = jnp.asarray(G.solver.inverse)
-        self.source = jnp.asarray(G.source)
-        self.target = jnp.asarray(G.target)
+        self.P_G_T = BCOO.from_scipy_sparse(G.P_G.T)
 
     def __call__(self, f):
-        z = jnp.concatenate([self.inverse @ f.datavector().reshape(-1),
-                             jnp.zeros(1)])
-        return z[self.source] - z[self.target]
+        z = self.inverse @ f.datavector().reshape(-1)
+        return self.P_G_T @ z
 
     __hash__ = object.__hash__
 
@@ -196,7 +195,7 @@ if __name__ == "__main__":
             f = Factor(domain(sch).project(clique(S, sch)), jnp.asarray(x))
             e_fwd = np.abs(np.asarray(q(f)) - G.transform(x)).max()
 
-            y = G.transform(x) + rng.normal(0, 5.0, size=len(G.source))
+            y = G.transform(x) + rng.normal(0, 5.0, size=G.P_G.shape[1])
             loss = lambda v: 0.5 * jnp.sum(                    # noqa: E731
                 (q(Factor(f.domain, v)) - jnp.asarray(y)) ** 2)
             e_adj = np.abs(np.asarray(jax.grad(loss)(jnp.asarray(x))
