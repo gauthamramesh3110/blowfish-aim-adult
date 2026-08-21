@@ -31,8 +31,9 @@ the transform or inference details.
 | `schema.py` | Immutable attribute names, domain sizes, ordinal axes, and graph declarations. |
 | `data.py` | CSV-to-integer encoding; builds a `Schema` from achieved domains. |
 | `datasets/*.py` | One dataset’s CSV path, columns, encoders, and policies. |
-| `_dense_solver.py` | Builds and inverts `L = P_G P_Gᵀ`. |
-| `policy.py` | Product graphs, transforms, sensitivity, and SELECT penalties. |
+| `_dense_solver.py` | Builds and inverts `L = P_G P_Gᵀ`; computes sensitivity and SELECT penalties. |
+| `policy.py` | Product incidence, bounded/unbounded grounding, and transforms. |
+| `_policy_checks.py` | Reference-value, round-trip, size-guard, and cache regression checks. |
 | `pgm.py` | Adapter between project marginals and Private-PGM. |
 | `aim.py` | Warm start plus ten SELECT–MEASURE–fit rounds. |
 | `evaluation/metrics.py` | Three-way workload and range-query errors. |

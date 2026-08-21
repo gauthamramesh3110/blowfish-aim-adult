@@ -170,7 +170,7 @@ if __name__ == "__main__":
     rng = np.random.default_rng(0)
 
     # 1. Axis alignment.  mbi flattens a marginal in the same C order that
-    # policy.product_edges assumes.  If it did not, the policy arm would be
+    # policy.product_incidence assumes.  If it did not, the policy arm would be
     # silently wrong rather than broken, so check it directly: project a Factor
     # built from one marginal down to every sub-clique.
     bad = 0

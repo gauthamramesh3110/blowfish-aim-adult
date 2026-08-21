@@ -23,6 +23,8 @@ class DenseGraphSolver:
         # P_G is sparse, but its grounded Laplacian and inverse are deliberately
         # dense: the inverse is reused on every Private-PGM query application.
         L = (P_G @ P_G.T).toarray()
+        # With A = P_G^-1, inv(A.T A) = L.  This is AIM's SELECT penalty.
+        self.penalty = float(np.sqrt(np.diag(L)).sum())
 
         # The inverse is cached because Private-PGM applies it repeatedly.
         self.inverse = np.linalg.inv(L)
@@ -31,12 +33,26 @@ class DenseGraphSolver:
         """Return ``L^-1 @ v``."""
         return self.inverse @ v.reshape(-1)
 
-    def diagonal(self):
-        """Return the inverse diagonal used by unbounded sensitivity."""
-        return np.diag(self.inverse)
+    def sensitivity(self, policy, include_ground):
+        """Exact L2 sensitivity over the columns that define neighbours.
 
-    def resistances(self, source, target):
-        """Return exact effective resistance for the requested graph edges."""
+        Policy columns are replacement moves.  Ground columns are add/remove
+        moves under unbounded privacy, but mathematical anchors only under
+        bounded privacy.
+        """
+        worst = []
+        if policy.shape[1]:
+            starts = policy.indptr[:-1]
+            assert np.all(np.diff(policy.indptr) == 2), "incidence columns"
+            source = policy.indices[starts]
+            target = policy.indices[starts + 1]
+            worst.append(self._resistances(source, target).max())
+        if include_ground:
+            worst.append(np.diag(self.inverse).max())
+        return float(np.sqrt(max(worst, default=0.0)))
+
+    def _resistances(self, source, target):
+        """Effective resistance of each requested policy edge."""
         Z = self.inverse
         return (Z[source, source] + Z[target, target]
                 - 2.0 * Z[source, target])
