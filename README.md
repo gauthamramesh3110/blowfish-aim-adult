@@ -73,6 +73,9 @@ full joint table is ever formed.
 Run commands from the repository root:
 
 ```bash
+# Run the Adult, Diabetes, and theta sweeps concurrently.
+.venv/bin/python -m experiment.studies.run_all
+
 # Read the saved Adult results.
 .venv/bin/python -m experiment.studies.policy_comparison.analyze
 
@@ -82,6 +85,9 @@ Run commands from the repository root:
 # Full Adult sweep: 5 budgets × 4 arms × 5 seeds = 100 runs.
 .venv/bin/python -m experiment.studies.policy_comparison.run
 ```
+
+Add `--quick` to the parallel command for a concurrent smoke test. Each child
+uses a distinct JAX cache and writes only its own study result file.
 
 For Diabetes, add `--dataset diabetes`. Saved results live under
 `experiment/studies/policy_comparison/<dataset>/results/`; figures live beside each

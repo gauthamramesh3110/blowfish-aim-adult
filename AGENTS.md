@@ -9,6 +9,9 @@ Run from the repository root. The experiment is a package; do not set
 `PYTHONPATH`.
 
 ```bash
+.venv/bin/python -m experiment.studies.run_all
+.venv/bin/python -m experiment.studies.run_all --quick
+
 .venv/bin/python -m experiment.studies.policy_comparison.run --quick
 .venv/bin/python -m experiment.studies.policy_comparison.run
 .venv/bin/python -m experiment.studies.policy_comparison.run --dataset diabetes --quick

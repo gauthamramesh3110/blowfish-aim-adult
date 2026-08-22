@@ -15,6 +15,16 @@ metrics live in `experiment/evaluation/`.
 Run every command from the repository root with `.venv/bin/python -m` and the
 module name shown in each study README. No `PYTHONPATH` setup is required.
 
+Run all three committed sweeps concurrently with:
+
+```bash
+.venv/bin/python -m experiment.studies.run_all
+```
+
+Use `--quick` for a smoke test or `--resume` to resume all three checkpoints.
+The coordinator gives each subprocess a distinct JAX cache and each study
+continues to own its result file.
+
 Only study runners import both the mechanism and evaluation layers. Analyzers
 and figure generators read saved JSON, normalize it into temporary long-form
 Pandas tables, and share a small Seaborn presentation layer. JSON remains the

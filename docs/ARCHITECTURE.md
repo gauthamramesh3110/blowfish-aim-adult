@@ -114,6 +114,10 @@ used by the text reports, so aggregation logic is not duplicated in plots.
 checkpointing, while each study runner still declares its cases, evaluation,
 and result rows explicitly.
 
+`studies.run_all` can launch the two dataset sweeps and the theta sweep as three
+independent subprocesses. Each process keeps its existing sequential case loop,
+owns one result file, and uses a distinct JAX cache.
+
 ## Privacy boundary
 
 ```text
