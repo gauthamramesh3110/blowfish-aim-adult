@@ -50,14 +50,16 @@ rg -n 'experiment\.evaluation|from experiment\.evaluation' experiment/mechanism
 
 | Module | Role |
 |---|---|
-| `mechanism/data.py` | Named `Domain` and CSV encoding. |
+| `mechanism/data.py` | Named `Domain` and vectorized Pandas CSV encoding. |
 | `<dataset>/encoding.py` | CSV path, dropped columns, public fixed-width bins. |
 | `<dataset>/policy_spec.py` | Name-to-threshold dictionary; omitted attributes are full. |
 | `mechanism/policy.py` | Explicit CSC `P_G`, grounding, inverse Laplacian, exact sensitivity. |
 | `mechanism/pgm.py` | Named marginal projection and the `PolicyQuery` hook into `mbi`. |
 | `mechanism/aim.py` | Warm start and ten SELECT-MEASURE-refit rounds. |
 | `evaluation/metrics.py` | Three-way workload and range-query errors. |
-| `studies/sweep.py` | Dataset loading and atomic readable-JSON checkpoints. |
+| `evaluation/results.py` | Readable JSON to run, metric, and selection tables. |
+| `studies/sweep.py` | Dataset loading, resume filtering, and JSON checkpoints. |
+| `studies/plotting.py` | Shared Seaborn theme, ratio heatmaps, and figure output. |
 | `checks/` | Regression code kept out of runtime modules. |
 
 Marginals are named everywhere, for example `("age", "income")`; numeric axis
@@ -81,6 +83,8 @@ models, while `pgm.Data` caches exact true marginals.
 Saved sweeps are pretty-printed JSON with `domain`, `encoding`, `thresholds`,
 `grid`, and `runs`. Relations and measurement kinds are strings, range errors
 and selected cliques use attribute names, and derived fields are not stored.
+Analyzers create temporary long-form Pandas tables from this JSON; these tables
+are never a second saved result format.
 
 ## Things that will bite you
 

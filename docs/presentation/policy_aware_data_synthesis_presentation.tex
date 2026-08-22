@@ -26,13 +26,10 @@
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
 
 \definecolor{dpblue}{RGB}{0,80,158}
 \definecolor{dpgreen}{RGB}{0,128,64}
 \definecolor{dpred}{RGB}{180,30,30}
-\definecolor{dporange}{RGB}{210,105,30}
 \definecolor{dpgray}{RGB}{100,100,100}
 \definecolor{highlight}{RGB}{255,240,200}
 \definecolor{lightblue}{RGB}{220,235,255}
@@ -45,37 +42,6 @@
   \end{beamercolorbox}%
 }
 \newcommand{\source}[1]{\vfill{\tiny\color{dpgray}Source: #1}}
-
-\newcommand{\fourarmplot}[8]{%
-\begin{tikzpicture}
-\begin{axis}[
-  width=0.95\textwidth,
-  height=0.54\textheight,
-  xtick={1,2,3,4,5},
-  xticklabels={#1},
-  xticklabel style={font=\tiny},
-  yticklabel style={font=\tiny,/pgf/number format/fixed,/pgf/number format/precision=3},
-  label style={font=\scriptsize},
-  ymin=#2,
-  ymax=#3,
-  enlarge x limits=0.08,
-  scaled y ticks=false,
-  grid=major,
-  grid style={draw=black!12},
-  axis line style={draw=black!45},
-  tick style={draw=black!45},
-  every axis plot/.append style={line width=0.9pt,mark=*,mark size=1.5pt},
-  legend pos=#8,
-  legend style={font=\tiny,draw=none,fill=white,fill opacity=0.82,text opacity=1}
-]
-\addplot[dpblue,dashed] coordinates {#4};
-\addplot[dpblue] coordinates {#5};
-\addplot[dporange,dashed] coordinates {#6};
-\addplot[dporange] coordinates {#7};
-\legend{bounded standard DP,bounded policy,unbounded standard DP,unbounded policy}
-\end{axis}
-\end{tikzpicture}%
-}
 
 \title[Policy-Aware AIM]{Policy-Aware Data Synthesis via Select-Measure-Reconstruct}
 \subtitle{A Blowfish-aware implementation of AIM\\
@@ -395,7 +361,7 @@ All intervals are grouped by width: 1--2, 3--5, 6--10, 11--20, and $>20$.
 \textbf{Dataset} & \textbf{B. workload} & \textbf{U. workload} & \textbf{B. range wins} & \textbf{U. range wins} \\
 \midrule
 Adult & 0.99 & 1.07 & \textcolor{dpgreen}{97\%} & 57\% \\
-Diabetes & 1.00 & 1.00 & \textcolor{dpgreen}{87\%} & 47\% \\
+Diabetes & 1.00 & 1.00 & \textcolor{dpgreen}{87\%} & 46\% \\
 \bottomrule
 \end{tabular}
 \end{center}

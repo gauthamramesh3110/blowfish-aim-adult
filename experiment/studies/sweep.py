@@ -1,20 +1,38 @@
 """Small shared helpers for loading a study and checkpointing readable JSON."""
 import importlib
 import json
+import time
 from pathlib import Path
 
 from experiment.mechanism import pgm, policy
 from experiment.mechanism.data import encode
 
 
-def load_dataset(dataset):
-    root = f"experiment.studies.policy_comparison.{dataset}"
+def load_dataset(dataset, study="policy_comparison"):
+    """Load one dataset declaration from an explicit owning study."""
+    root = f"experiment.studies.{study}.{dataset}"
     encoding = importlib.import_module(f"{root}.encoding")
     policy_spec = importlib.import_module(f"{root}.policy_spec")
     records, domain = encode(encoding)
     thresholds = dict(policy_spec.THRESHOLDS)
     policy.validate(domain, thresholds)
     return pgm.dataset(records, domain), domain, thresholds
+
+
+def run_cases(cases, result, out, key, execute, describe):
+    """Run, checkpoint, and report every unfinished explicit study case."""
+    cases = list(cases)
+    complete = {key(row) for row in result["runs"]}
+    started = time.time()
+    for case in cases:
+        if key(case) in complete:
+            continue
+        row = execute(case)
+        result["runs"].append(row)
+        save(out, result)
+        print(f"[{len(result['runs']):>3}/{len(cases)} "
+              f"{time.time()-started:6.0f}s] {describe(case, row)}", flush=True)
+    return time.time() - started
 
 
 def metadata(domain, thresholds):

@@ -1,7 +1,6 @@
 """Sweep one attribute's threshold radius at a fixed privacy budget."""
 import argparse
 import os
-import time
 from pathlib import Path
 
 os.environ.setdefault("BLOWFISH_JAX_CACHE", ".jaxcache-theta-sweep")
@@ -29,7 +28,8 @@ def default_out(dataset, attribute, quick=False):
 
 def main(dataset="adult", attribute="age", rho=DEFAULT_RHO, thetas=None,
          seeds=None, relations=None, out=None, quick=False, resume=False):
-    true, domain, base_thresholds = sweep.load_dataset(dataset)
+    true, domain, base_thresholds = sweep.load_dataset(
+        dataset, "policy_comparison")
     attribute = domain.canonical(attribute)
     if attribute not in base_thresholds:
         raise ValueError(f"{attribute} does not have a threshold policy")
@@ -64,43 +64,46 @@ def main(dataset="adult", attribute="age", rho=DEFAULT_RHO, thetas=None,
         "runs": [],
     }
     result = sweep.start(out, result, resume)
-    complete = {(row["seed"], row["relation"], row["measurement"], row["theta"])
-                for row in result["runs"]}
-    total = len(relations) * len(seeds) * (1 + len(thetas))
-    started = time.time()
+    arms = [("standard", None, base_thresholds)]
+    arms += [("policy", theta, {**base_thresholds, attribute: theta})
+             for theta in thetas]
+    cases = [
+        {"rho": rho, "seed": seed, "relation": relation,
+         "measurement": measurement, "theta": theta,
+         "thresholds": thresholds}
+        for measurement, theta, thresholds in arms
+        for relation in relations
+        for seed in seeds
+    ]
 
-    cases = [("standard", None, base_thresholds)]
-    cases += [("policy", theta, {**base_thresholds, attribute: theta})
-              for theta in thetas]
-    for measurement, theta, thresholds in cases:
-        for relation in relations:
-            for seed in seeds:
-                key = (seed, relation, measurement, theta)
-                if key in complete:
-                    continue
-                estimate, selected = aim.run(
-                    true, domain, thresholds, rho, seed,
-                    relation=relation, measurement=measurement)
-                row = {
-                    "rho": rho,
-                    "seed": seed,
-                    "relation": relation,
-                    "measurement": measurement,
-                    "theta": theta,
-                    "range_error": {
-                        attribute: metrics.range_by_stratum(
-                            true, estimate, attribute, domain)
-                    },
-                    "selected": [list(clique) for clique in selected],
-                }
-                result["runs"].append(row)
-                sweep.save(out, result)
-                widest = next(reversed(row["range_error"][attribute]))
-                print(f"[{len(result['runs']):>3}/{total} "
-                      f"{time.time()-started:6.0f}s] {relation:<9} "
-                      f"theta={str(theta):<8} seed={seed} "
-                      f"{widest}={row['range_error'][attribute][widest]:.1f}", flush=True)
-    print(f"done in {time.time()-started:.0f}s -> {out}")
+    def key(row):
+        return row["seed"], row["relation"], row["measurement"], row["theta"]
+
+    def execute(case):
+        estimate, selected = aim.run(
+            true, domain, case["thresholds"], case["rho"], case["seed"],
+            relation=case["relation"], measurement=case["measurement"])
+        return {
+            "rho": case["rho"],
+            "seed": case["seed"],
+            "relation": case["relation"],
+            "measurement": case["measurement"],
+            "theta": case["theta"],
+            "range_error": {
+                attribute: metrics.range_by_stratum(
+                    true, estimate, attribute, domain)
+            },
+            "selected": [list(clique) for clique in selected],
+        }
+
+    def describe(case, row):
+        widest = next(reversed(row["range_error"][attribute]))
+        return (f"{case['relation']:<9} theta={str(case['theta']):<8} "
+                f"seed={case['seed']} "
+                f"{widest}={row['range_error'][attribute][widest]:.1f}")
+
+    elapsed = sweep.run_cases(cases, result, out, key, execute, describe)
+    print(f"done in {elapsed:.0f}s -> {out}")
 
 
 if __name__ == "__main__":

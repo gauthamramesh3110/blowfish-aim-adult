@@ -1,9 +1,9 @@
 """Encode a study CSV into integer records and a data-only domain."""
-import csv
 import itertools
 from dataclasses import dataclass
 
 import numpy as np
+import pandas as pd
 
 
 @dataclass(frozen=True)
@@ -84,29 +84,28 @@ def fixed_width(raw, lower, upper, width):
 
 def categorical(raw):
     """Assign deterministic integer codes; category order has no policy role."""
-    values, codes = np.unique(np.asarray(raw, dtype=str), return_inverse=True)
+    codes, values = pd.factorize(raw, sort=True)
     return codes.astype(np.int64), len(values)
 
 
 def encode(spec):
     """Return integer records and a ``Domain`` from an encoding declaration."""
-    with open(spec.CSV, newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        rows = list(reader)
-        source_names = reader.fieldnames or []
-    if not rows:
+    # Read strings to preserve the old deterministic lexical category order.
+    frame = pd.read_csv(spec.CSV, dtype=str, keep_default_na=False)
+    if frame.empty:
         raise ValueError(f"{spec.CSV} is empty")
 
     drop = set(getattr(spec, "DROP", ()))
     bins = dict(getattr(spec, "BINS", {}))
-    names = tuple(name for name in source_names if name not in drop)
-    unknown = (drop | set(bins)) - set(source_names)
+    unknown = (drop | set(bins)) - set(frame.columns)
     if unknown:
         raise ValueError(f"unknown CSV columns in encoding: {sorted(unknown)}")
+    frame = frame.drop(columns=list(drop))
+    names = tuple(frame.columns)
 
     columns, sizes, bin_specs = [], [], []
     for name in names:
-        raw = [row[name] for row in rows]
+        raw = frame[name]
         if name in bins:
             codes, size = fixed_width(raw, *bins[name])
             bin_spec = tuple(bins[name])

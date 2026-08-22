@@ -16,7 +16,7 @@ The answer is qualified:
 | Dataset | General workload, policy / standard | Bounded range wins | Unbounded range wins |
 |---|---:|---:|---:|
 | Adult | 0.99 bounded; 1.07 unbounded | 112/115 (97%) | 65/115 (57%) |
-| Diabetes | 1.00 bounded; 1.00 unbounded | 83/95 (87%) | 45/95 (47%) |
+| Diabetes | 1.00 bounded; 1.00 unbounded | 83/95 (87%) | 44/95 (46%) |
 
 Lower workload ratios are better. Adult's bounded general workload is
 effectively neutral and Diabetes is neutral under both relations. Adult's

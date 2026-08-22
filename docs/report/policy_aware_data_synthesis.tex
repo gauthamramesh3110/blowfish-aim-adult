@@ -14,13 +14,11 @@
 \usepackage{array}
 \usepackage{longtable}
 \usepackage{float}
+\usepackage{graphicx}
 \usepackage{txfonts}
 \usepackage{tocloft}
-\usepackage{xcolor}
-\usepackage{pgfplots}
 \usepackage[hidelinks]{hyperref}
 
-\pgfplotsset{compat=1.18}
 \numberwithin{figure}{chapter}
 \numberwithin{table}{chapter}
 
@@ -107,50 +105,6 @@
 \newcommand{\PG}{P_G}
 \newcommand{\R}{\mathbb{R}}
 
-\definecolor{boundedblue}{HTML}{2A78D6}
-\definecolor{unboundedorange}{HTML}{EB6834}
-\definecolor{seriesgreen}{HTML}{2E8B57}
-\definecolor{seriespurple}{HTML}{7A58B5}
-
-\newcommand{\fourarmplot}[8]{%
-\begin{tikzpicture}
-\begin{axis}[
-  width=0.94\textwidth,
-  height=0.38\textwidth,
-  title={#1},
-  title style={font=\small\bfseries},
-  xlabel={#2},
-  ylabel={Mean error},
-  xtick={1,2,3,4,5},
-  xticklabels={#3},
-  xticklabel style={font=\scriptsize},
-  yticklabel style={font=\scriptsize,/pgf/number format/fixed},
-  label style={font=\scriptsize},
-  ymin=0,
-  ymax=#4,
-  scaled y ticks=false,
-  grid=major,
-  grid style={draw=black!12},
-  axis line style={draw=black!40},
-  tick style={draw=black!40},
-  every axis plot/.append style={line width=0.9pt,mark=*,mark size=1.7pt},
-  legend style={
-    font=\scriptsize,
-    at={(0.5,-0.25)},
-    anchor=north,
-    legend columns=2,
-    draw=none
-  }
-]
-\addplot[boundedblue,dashed] coordinates {#5};
-\addplot[boundedblue] coordinates {#6};
-\addplot[unboundedorange,dashed] coordinates {#7};
-\addplot[unboundedorange] coordinates {#8};
-\legend{bounded standard DP,bounded policy,unbounded standard DP,unbounded policy}
-\end{axis}
-\end{tikzpicture}%
-}
-
 \begin{document}
 
 \begin{preliminary}
@@ -187,7 +141,7 @@ range queries over ordered attributes. On Adult, bounded general error is
 effectively unchanged and 112 of 115 bounded range comparisons improve; under
 unbounded privacy general error increases by 7 percent and 65 of 115 range
 comparisons improve. On Diabetes, general error is unchanged under both
-relations, while 83 of 95 bounded and 45 of 95 unbounded range comparisons
+relations, while 83 of 95 bounded and 44 of 95 unbounded range comparisons
 improve. The results show a targeted utility shift rather than a universal
 improvement. The gain is strongest for wide ranges under bounded privacy, where
 interior edge contributions cancel; unbounded bottom edges weaken this effect.
@@ -685,8 +639,8 @@ BMI & 20/20 & 0.381 & 10/20 & 1.084 \\
 General health & 10/10 & 0.657 & 5/10 & 0.992 \\
 Mental-health days & 5/15 & 1.054 & 10/15 & 0.933 \\
 Physical-health days & 15/15 & 0.723 & 0/15 & 1.096 \\
-Age & 20/20 & 0.577 & 8/20 & 1.136 \\
-Education & 13/15 & 0.619 & 12/15 & 0.869 \\
+Age & 20/20 & 0.576 & 8/20 & 1.136 \\
+Education & 13/15 & 0.643 & 11/15 & 0.869 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -720,7 +674,7 @@ Dataset & \shortstack{Bounded\\workload} & \shortstack{Unbounded\\workload} &
 \shortstack{Bounded\\range wins} & \shortstack{Unbounded\\range wins} \\
 \midrule
 Adult & 0.99 & 1.07 & 97\% & 57\% \\
-Diabetes & 1.00 & 1.00 & 87\% & 47\% \\
+Diabetes & 1.00 & 1.00 & 87\% & 46\% \\
 \bottomrule
 \end{tabular}
 \end{table}

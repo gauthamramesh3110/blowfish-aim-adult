@@ -29,7 +29,7 @@ general accuracy improvement.
 | Dataset | General workload, policy / standard | Bounded range wins | Unbounded range wins |
 |---|---:|---:|---:|
 | Adult | 0.99 bounded; 1.07 unbounded | 97% | 57% |
-| Diabetes | 1.00 bounded; 1.00 unbounded | 87% | 47% |
+| Diabetes | 1.00 bounded; 1.00 unbounded | 87% | 46% |
 
 Lower ratios are better. Two examples at the largest budget:
 

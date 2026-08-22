@@ -9,16 +9,11 @@ are not sampled, so sampling error does not obscure the mechanism comparison.
 """
 import numpy as np
 
+from experiment.evaluation.results import RANGE_STRATA
 from experiment.mechanism import pgm
 
 # Range-query axes come from the encoding, independently of the privacy policy.
 # Categorical axes are excluded because an interval on them has no meaning.
-
-# interval widths, in domain steps, for bucketing range-query error.  The wider
-# bands are empty for the short axes -- capital.gain is 9 values, so it has no
-# interval wider than 8 -- and `range_by_stratum` drops bands it cannot fill.
-BANDS = [("1-2", 1, 2), ("3-5", 3, 5), ("6-10", 6, 10),
-         ("11-20", 11, 20), (">20", 21, 10 ** 9)]
 
 def workload_error(true, est, dom):
     """Mean L1 error over all 3-way marginals, normalised by n."""
@@ -44,7 +39,7 @@ def range_by_stratum(true, est, attribute, dom):
     """Mean interval error, bucketed by interval width."""
     err, w = range_errors(true, est, attribute, dom)
     out = {}
-    for name, lo, hi in BANDS:
+    for name, lo, hi in RANGE_STRATA:
         m = (w >= lo) & (w <= hi)
         if m.any():
             out[name] = float(err[m].mean())

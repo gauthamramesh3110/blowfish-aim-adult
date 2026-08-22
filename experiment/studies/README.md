@@ -16,4 +16,6 @@ Run every command from the repository root with `.venv/bin/python -m` and the
 module name shown in each study README. No `PYTHONPATH` setup is required.
 
 Only study runners import both the mechanism and evaluation layers. Analyzers
-and figure generators read saved JSON.
+and figure generators read saved JSON, normalize it into temporary long-form
+Pandas tables, and share a small Seaborn presentation layer. JSON remains the
+only saved result format.

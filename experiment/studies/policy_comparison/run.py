@@ -1,6 +1,5 @@
 """Run the matched 2 x 2 policy comparison."""
 import argparse
-import time
 from pathlib import Path
 
 from experiment.evaluation import metrics
@@ -30,7 +29,7 @@ def evaluate(true, estimate, domain):
 
 
 def main(dataset="adult", out=None, quick=False, resume=False):
-    true, domain, thresholds = sweep.load_dataset(dataset)
+    true, domain, thresholds = sweep.load_dataset(dataset, "policy_comparison")
     rhos = [max(RHOS)] if quick else RHOS
     seeds = [0] if quick else SEEDS
     out = out or default_out(dataset, quick)
@@ -46,36 +45,35 @@ def main(dataset="adult", out=None, quick=False, resume=False):
         "runs": [],
     }
     result = sweep.start(out, result, resume)
-    complete = {(row["rho"], row["seed"], row["relation"], row["measurement"])
-                for row in result["runs"]}
-    total = len(rhos) * len(seeds) * len(RELATIONS) * len(MEASUREMENTS)
-    started = time.time()
+    cases = [
+        {"rho": rho, "seed": seed, "relation": relation,
+         "measurement": measurement}
+        for rho in rhos
+        for relation in RELATIONS
+        for measurement in MEASUREMENTS
+        for seed in seeds
+    ]
 
-    for rho in rhos:
-        for relation in RELATIONS:
-            for measurement in MEASUREMENTS:
-                for seed in seeds:
-                    key = (rho, seed, relation, measurement)
-                    if key in complete:
-                        continue
-                    estimate, selected = aim.run(
-                        true, domain, thresholds, rho, seed,
-                        relation=relation, measurement=measurement)
-                    row = {
-                        "rho": rho,
-                        "seed": seed,
-                        "relation": relation,
-                        "measurement": measurement,
-                        **evaluate(true, estimate, domain),
-                        "selected": [list(clique) for clique in selected],
-                    }
-                    result["runs"].append(row)
-                    sweep.save(out, result)
-                    print(f"[{len(result['runs']):>3}/{total} "
-                          f"{time.time()-started:6.0f}s] rho={rho:<9} "
-                          f"{relation:<9} {measurement:<8} seed={seed} "
-                          f"wl={row['workload_error']:.4f}", flush=True)
-    print(f"done in {time.time()-started:.0f}s -> {out}")
+    def key(row):
+        return row["rho"], row["seed"], row["relation"], row["measurement"]
+
+    def execute(case):
+        estimate, selected = aim.run(
+            true, domain, thresholds, case["rho"], case["seed"],
+            relation=case["relation"], measurement=case["measurement"])
+        return {
+            **case,
+            **evaluate(true, estimate, domain),
+            "selected": [list(clique) for clique in selected],
+        }
+
+    def describe(case, row):
+        return (f"rho={case['rho']:<9} {case['relation']:<9} "
+                f"{case['measurement']:<8} seed={case['seed']} "
+                f"wl={row['workload_error']:.4f}")
+
+    elapsed = sweep.run_cases(cases, result, out, key, execute, describe)
+    print(f"done in {elapsed:.0f}s -> {out}")
 
 
 if __name__ == "__main__":

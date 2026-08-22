@@ -9,7 +9,7 @@ fixed-width encoding and threshold-only policy. Lower error is better. See the
 
 > The policy leaves general three-way accuracy unchanged. Under bounded
 > privacy it improves 83 of 95 range-query comparisons; under unbounded privacy
-> it improves 45 of 95, with strongly attribute-dependent behavior.
+> it improves 44 of 95, with strongly attribute-dependent behavior.
 
 ### General three-way accuracy
 
@@ -35,11 +35,11 @@ The average policy/standard ratio is `1.00` under both neighbour relations.
 | general health | 10/10 | 0.657 | 5/10 | 0.992 |
 | mental-health days | 5/15 | 1.054 | 10/15 | 0.933 |
 | physical-health days | 15/15 | 0.723 | 0/15 | 1.096 |
-| age | 20/20 | 0.577 | 8/20 | 1.136 |
-| education | 13/15 | 0.619 | 12/15 | 0.869 |
+| age | 20/20 | 0.576 | 8/20 | 1.136 |
+| education | 13/15 | 0.643 | 11/15 | 0.869 |
 
-Overall, policy-aware AIM wins 83 of 95 bounded comparisons (87%) and 45 of
-95 unbounded comparisons (47%).
+Overall, policy-aware AIM wins 83 of 95 bounded comparisons (87%) and 44 of
+95 unbounded comparisons (46%).
 
 ![Range-query ratios](figures/range-ratio-grid.svg)
 

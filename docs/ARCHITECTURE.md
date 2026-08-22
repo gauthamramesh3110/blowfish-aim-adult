@@ -19,7 +19,7 @@ The private mechanism has four runtime modules:
 
 | Module | Responsibility |
 |---|---|
-| `data.py` | Named encoded domain plus fixed-width/categorical CSV encoding. |
+| `data.py` | Named domain plus vectorized Pandas CSV encoding. |
 | `policy.py` | Explicit CSC policy matrix, grounding, exact sensitivity, and inverse Laplacian. |
 | `pgm.py` | The small adapter from named marginals and policy queries to `mbi`. |
 | `aim.py` | Warm start and ten SELECT-MEASURE-refit rounds. |
@@ -104,6 +104,16 @@ Each run uses named selections and named `range_error` blocks. Checkpointing
 atomically rewrites this small document after each completed run. The committed
 sweeps use this schema directly and contain no derived or historical fields.
 
+`evaluation.results.tables()` turns that document into three long-form Pandas
+views for reporting: one row per run, one row per metric, and one row per
+selected clique. JSON remains the saved format; the tables exist only while an
+analyzer or figure generator is running. Seaborn consumes the same metric table
+used by the text reports, so aggregation logic is not duplicated in plots.
+
+`studies.sweep.run_cases()` contains resume filtering, progress, and atomic
+checkpointing, while each study runner still declares its cases, evaluation,
+and result rows explicitly.
+
 ## Privacy boundary
 
 ```text
@@ -112,7 +122,8 @@ evaluation/  reads ground truth only to score a completed model
 ```
 
 Nothing in `mechanism/` imports `evaluation/`. Only study runners use both.
-Analyzers and figures read JSON without importing the mechanism.
+Analyzers and figures read JSON without importing the mechanism. Shared figure
+theme, heatmap, and SVG/PDF output code lives in `studies/plotting.py`.
 
 ## Checks
 
