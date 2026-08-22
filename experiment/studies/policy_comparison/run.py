@@ -1,107 +1,88 @@
-"""Run the 2 x 2 policy comparison and save its study-local result JSON.
-
-The two choices are the neighbour rule (bounded or unbounded) and the
-measurement (standard marginal counts or the Blowfish graph transform). Five
-privacy budgets x four configurations x five seeds gives 100 runs.
-
-This is orchestration code, so it may import both the private mechanism and
-evaluation metrics. The mechanism itself remains independent of evaluation.
-"""
+"""Run the matched 2 x 2 policy comparison."""
 import argparse
-import importlib
-import json
 import time
 from pathlib import Path
 
-import aim
-import metrics
-import pgm
-from data import encode
-from policy import make_policy
+from experiment.evaluation import metrics
+from experiment.mechanism import aim
+from experiment.studies import sweep
+
 
 RHOS = [0.000625, 0.0025, 0.01, 0.04, 0.16]
 SEEDS = list(range(5))
-# (bounded, use_policy), in the same order used by the results tables.
-ARMS = [
-    (True, False),    # bounded-standard
-    (True, True),     # bounded-policy
-    (False, False),   # unbounded-standard
-    (False, True),    # unbounded-policy
-]
+RELATIONS = ["bounded", "unbounded"]
+MEASUREMENTS = ["standard", "policy"]
 STUDY = Path("experiment/studies/policy_comparison")
 
 
-def label(bounded, policy):
-    return f"{'bounded' if bounded else 'unbounded'}-{'policy' if policy else 'standard'}"
-
-
 def default_out(dataset, quick):
-    """Keep each dataset's artifacts in a sibling result directory."""
-    name = "quick.json" if quick else "sweep.json"
-    return str(STUDY / dataset / "results" / name)
+    return str(STUDY / dataset / "results" / ("quick.json" if quick else "sweep.json"))
 
 
-def evaluate(true, est, domain):
-    """Both metrics for one fitted model, against the true data."""
+def evaluate(true, estimate, domain):
     return {
-        "wl_mean": metrics.workload_error(true, est, domain),
-        "range": {str(axis): metrics.range_by_stratum(true, est, axis, domain)
-                  for axis in domain.ordinal_axes},
+        "workload_error": metrics.workload_error(true, estimate, domain),
+        "range_error": {
+            attribute: metrics.range_by_stratum(true, estimate, attribute, domain)
+            for attribute in domain.ordered
+        },
     }
 
 
-def main(dataset="adult", out=None, quick=False):
-    encoding = importlib.import_module(
-        f"policy_comparison.{dataset}.encoding")
-    policy_spec = importlib.import_module(
-        f"policy_comparison.{dataset}.policy_spec")
-
-    recs, domain = encode(encoding)
-    policy = make_policy(domain, policy_spec.THRESHOLDS)
-    out = out or default_out(dataset, quick)
-    true = pgm.dataset(recs, domain)
+def main(dataset="adult", out=None, quick=False, resume=False):
+    true, domain, thresholds = sweep.load_dataset(dataset)
     rhos = [max(RHOS)] if quick else RHOS
-    seeds = [SEEDS[0]] if quick else SEEDS
-    print(f"{domain}: {len(domain.candidates())} candidates, "
-          f"{len(domain.three_way())} 3-way workload", flush=True)
-    if quick:
-        print(f"quick run: rho={rhos[0]}, seed={seeds[0]}, four configurations",
-              flush=True)
-    rows = []
-    t0 = time.time()
+    seeds = [0] if quick else SEEDS
+    out = out or default_out(dataset, quick)
+    result = {
+        "study": "policy_comparison",
+        **sweep.metadata(domain, thresholds),
+        "grid": {
+            "rho": rhos,
+            "seeds": seeds,
+            "relations": RELATIONS,
+            "measurements": MEASUREMENTS,
+        },
+        "runs": [],
+    }
+    result = sweep.start(out, result, resume)
+    complete = {(row["rho"], row["seed"], row["relation"], row["measurement"])
+                for row in result["runs"]}
+    total = len(rhos) * len(seeds) * len(RELATIONS) * len(MEASUREMENTS)
+    started = time.time()
 
     for rho in rhos:
-        for bounded, use_policy in ARMS:
-            for seed in seeds:
-                est, picked = aim.run(true, domain, policy, rho, seed,
-                                      use_policy=use_policy, bounded=bounded)
-                row = evaluate(true, est, domain)
-                row.update(rho=rho, seed=seed, policy=use_policy,
-                           bounded=bounded, arm=label(bounded, use_policy),
-                           distinct=len(set(picked)),
-                           picked=[list(S) for S in picked])
-                rows.append(row)
-                print(f"[{time.time()-t0:6.0f}s] rho={rho:<9} "
-                      f"{label(bounded, use_policy):<18} seed={seed} "
-                      f"wl={row['wl_mean']:.4f}", flush=True)
-        # The schema travels with the results.  It is what lets `analyze.py` and
-        # `figures.py` stay JSON-only across more than one dataset -- they read
-        # the attribute names, the thetas and which axes are ordinal from here
-        # instead of holding a literal -- and it makes a saved sweep
-        # self-describing.
-        Path(out).parent.mkdir(parents=True, exist_ok=True)
-        with open(out, "w", encoding="utf-8") as f:
-            json.dump({"schema": policy.describe(domain), "rows": rows}, f)
-
-    print(f"done in {time.time()-t0:.0f}s -> {out}")
+        for relation in RELATIONS:
+            for measurement in MEASUREMENTS:
+                for seed in seeds:
+                    key = (rho, seed, relation, measurement)
+                    if key in complete:
+                        continue
+                    estimate, selected = aim.run(
+                        true, domain, thresholds, rho, seed,
+                        relation=relation, measurement=measurement)
+                    row = {
+                        "rho": rho,
+                        "seed": seed,
+                        "relation": relation,
+                        "measurement": measurement,
+                        **evaluate(true, estimate, domain),
+                        "selected": [list(clique) for clique in selected],
+                    }
+                    result["runs"].append(row)
+                    sweep.save(out, result)
+                    print(f"[{len(result['runs']):>3}/{total} "
+                          f"{time.time()-started:6.0f}s] rho={rho:<9} "
+                          f"{relation:<9} {measurement:<8} seed={seed} "
+                          f"wl={row['workload_error']:.4f}", flush=True)
+    print(f"done in {time.time()-started:.0f}s -> {out}")
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--dataset", default="adult",
-                    help="dataset under policy_comparison/ (default: adult)")
-    ap.add_argument("--out", help="result JSON path")
-    ap.add_argument("--quick", action="store_true",
-                    help="run rho=0.16, seed=0 for all four configurations")
-    a = ap.parse_args()
-    main(a.dataset, a.out, a.quick)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", default="adult")
+    parser.add_argument("--out")
+    parser.add_argument("--quick", action="store_true")
+    parser.add_argument("--resume", action="store_true")
+    args = parser.parse_args()
+    main(args.dataset, args.out, args.quick, args.resume)

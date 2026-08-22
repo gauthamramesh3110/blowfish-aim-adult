@@ -1,13 +1,71 @@
-"""Encode a study CSV into integer records and a data-only domain.
-
-Categorical values are discovered from these public benchmark files. A real
-deployment must supply an equally public category universe.
-"""
+"""Encode a study CSV into integer records and a data-only domain."""
 import csv
+import itertools
+from dataclasses import dataclass
 
 import numpy as np
 
-from schema import Domain
+
+@dataclass(frozen=True)
+class Domain:
+    """Names, encoded sizes, and public fixed-width bin declarations."""
+
+    name: str
+    names: tuple
+    sizes: tuple
+    bins: tuple = ()
+
+    def __post_init__(self):
+        if len(self.names) != len(self.sizes) or len(set(self.names)) != len(self.names):
+            raise ValueError("domain names must be unique and align with sizes")
+        if not self.bins:
+            object.__setattr__(self, "bins", (None,) * len(self.names))
+        if len(self.bins) != len(self.names) or any(size < 1 for size in self.sizes):
+            raise ValueError("bins must align and every domain must be non-empty")
+
+    def size(self, attribute):
+        try:
+            return self.sizes[self.names.index(attribute)]
+        except ValueError:
+            matches = [i for i, name in enumerate(self.names)
+                       if name.casefold() == attribute.casefold()]
+            if len(matches) == 1:
+                return self.sizes[matches[0]]
+            raise ValueError(f"unknown attribute {attribute!r}; choose from {list(self.names)}")
+
+    def canonical(self, attribute):
+        """Return the canonical spelling of an attribute name."""
+        if attribute in self.names:
+            return attribute
+        matches = [name for name in self.names if name.casefold() == attribute.casefold()]
+        if len(matches) == 1:
+            return matches[0]
+        raise ValueError(f"unknown attribute {attribute!r}; choose from {list(self.names)}")
+
+    def bin(self, attribute):
+        return self.bins[self.names.index(self.canonical(attribute))]
+
+    def shape(self, clique):
+        return tuple(self.size(attribute) for attribute in clique)
+
+    def cells(self, clique):
+        return int(np.prod(self.shape(clique)))
+
+    @property
+    def ordered(self):
+        return tuple(name for name, bins in zip(self.names, self.bins) if bins is not None)
+
+    def one_way(self):
+        return [(name,) for name in self.names]
+
+    def two_way(self):
+        return list(itertools.combinations(self.names, 2))
+
+    def three_way(self):
+        return list(itertools.combinations(self.names, 3))
+
+    def __repr__(self):
+        return f"Domain({self.name}, {len(self.names)} attrs, {len(self.ordered)} ordered)"
 
 
 def fixed_width(raw, lower, upper, width):
@@ -66,26 +124,10 @@ def encode(spec):
 
 
 def check(records, domain):
-    if records.shape[1] != domain.ndim:
+    if records.shape[1] != len(domain.names):
         raise ValueError("record columns do not match the encoded domain")
     for axis, (name, size) in enumerate(zip(domain.names, domain.sizes)):
         values = records[:, axis]
         if values.min() < 0 or values.max() >= size:
             raise ValueError(
                 f"{name}: codes {values.min()}..{values.max()} outside 0..{size-1}")
-
-
-if __name__ == "__main__":
-    from policy_comparison.adult import encoding
-
-    toy, size = fixed_width([0, 4.9, 5, 9.9], 0, 10, 5)
-    assert size == 2 and toy.tolist() == [0, 0, 1, 1]
-    print("fixed-width boundary encoding agrees")
-
-    records, domain = encode(encoding)
-    print(domain)
-    for name, size, bins in zip(domain.names, domain.sizes, domain.bins):
-        kind = f"width {bins[2]:g}" if bins else "categorical"
-        print(f"  {name:<22} {size:>3}  {kind}")
-    print(f"records {records.shape}; implied joint "
-          f"{np.prod([float(size) for size in domain.sizes]):.3e} cells")

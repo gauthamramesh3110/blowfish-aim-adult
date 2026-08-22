@@ -972,35 +972,34 @@ policy semantics that produced them.
 \label{app:reproduction}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-All commands are run from the repository root after setting the module paths:
+All commands are run from the repository root:
 
 \begin{verbatim}
-export PYTHONPATH=experiment/mechanism:experiment/evaluation:experiment/studies
-
 # Analyze saved Adult and Diabetes sweeps.
-.venv/bin/python experiment/studies/policy_comparison/analyze.py
-.venv/bin/python experiment/studies/policy_comparison/analyze.py \
+.venv/bin/python -m experiment.studies.policy_comparison.analyze
+.venv/bin/python -m experiment.studies.policy_comparison.analyze \
   experiment/studies/policy_comparison/diabetes/results/sweep.json
 
 # Four-arm smoke checks.
-.venv/bin/python experiment/studies/policy_comparison/run.py --quick
-.venv/bin/python experiment/studies/policy_comparison/run.py \
+.venv/bin/python -m experiment.studies.policy_comparison.run --quick
+.venv/bin/python -m experiment.studies.policy_comparison.run \
   --dataset diabetes --quick
 
 # Full 100-run sweeps.
-.venv/bin/python experiment/studies/policy_comparison/run.py
-.venv/bin/python experiment/studies/policy_comparison/run.py \
+.venv/bin/python -m experiment.studies.policy_comparison.run
+.venv/bin/python -m experiment.studies.policy_comparison.run \
   --dataset diabetes
 \end{verbatim}
 
-The mechanism modules each provide a self-test:
+Regression checks are separate from the mechanism modules:
 
 \begin{verbatim}
-.venv/bin/python experiment/mechanism/schema.py
-.venv/bin/python experiment/mechanism/data.py
-.venv/bin/python experiment/mechanism/policy.py
-.venv/bin/python experiment/mechanism/pgm.py
-.venv/bin/python experiment/mechanism/aim.py
+.venv/bin/python -m experiment.checks.data_checks
+.venv/bin/python -m experiment.checks.policy_checks
+BLOWFISH_JAX_CACHE=/tmp/pgm \
+  .venv/bin/python -m experiment.checks.pgm_checks
+BLOWFISH_JAX_CACHE=/tmp/aim \
+  .venv/bin/python -m experiment.checks.aim_checks
 \end{verbatim}
 
 On Windows with MiKTeX, change to the report directory and run pdfLaTeX three

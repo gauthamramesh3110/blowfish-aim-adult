@@ -1,9 +1,10 @@
 """Render a threshold-radius sweep as report-ready SVG figures."""
 import argparse
-import json
 import math
 import statistics
 from pathlib import Path
+
+from experiment.evaluation import results
 
 
 BANDS = ["1-2", "3-5", "6-10", "11-20", ">20"]
@@ -22,34 +23,26 @@ def avg(values):
     return statistics.fmean(values)
 
 
-def range_values(row):
-    """Read current results and the historical Adult-age result format."""
-    return row.get("range", row.get("age_range", {}))
-
-
 def load(path, relation):
-    with open(path, encoding="utf-8") as f:
-        result = json.load(f)
-    if result.get("experiment") not in {"theta-sweep", "age-theta"}:
-        raise ValueError(f"not a theta-sweep result: {path}")
-    if relation not in result["relations"]:
+    result = results.load(path, "theta_sweep")
+    if relation not in result["grid"]["relations"]:
         raise ValueError(f"relation {relation!r} is absent from {path}")
 
-    bounded = relation == "bounded"
-    rows = [r for r in result["rows"] if bool(r["bounded"]) == bounded]
-    standard = [r for r in rows if not r["policy"]]
+    name = result["sweep"]["attribute"]
+    rows = [r for r in result["runs"] if r["relation"] == relation]
+    standard = [r for r in rows if r["measurement"] == "standard"]
     if not standard:
         raise ValueError("result has no standard-DP baseline")
     bands = [band for band in BANDS
-             if all(band in range_values(r) for r in rows)]
+             if all(band in r["range_error"][name] for r in rows)]
     result["_bands"] = bands
-    standard_mean = {band: avg([range_values(r)[band] for r in standard])
+    standard_mean = {band: avg([r["range_error"][name][band] for r in standard])
                      for band in bands}
     policy_mean = {
-        theta: {band: avg([range_values(r)[band] for r in rows
-                           if r["policy"] and r["theta"] == theta])
+        theta: {band: avg([r["range_error"][name][band] for r in rows
+                           if r["measurement"] == "policy" and r["theta"] == theta])
                 for band in bands}
-        for theta in result["thetas"]
+        for theta in result["sweep"]["values"]
     }
     return result, standard_mean, policy_mean
 
@@ -63,11 +56,11 @@ def save(path, parts):
 
 def error_curves(result, standard, policy, relation, out):
     """Five panels: absolute error against theta and standard-DP baseline."""
-    thetas = result["thetas"]
+    thetas = result["sweep"]["values"]
     bands = result["_bands"]
-    units = result["axis"]["theta_units"]
-    current = result["axis"]["base_theta"]
-    name = result["axis"]["name"]
+    name = result["sweep"]["attribute"]
+    units = result["sweep"]["units"]
+    current = result["thresholds"][name]
     title = name.replace("_", " ").title()
     w, h = 760, 690
     left, right, top, bottom = 92, 154, 82, 54
@@ -86,7 +79,7 @@ def error_curves(result, standard, policy, relation, out):
         f'<rect width="{w}" height="{h}" fill="var(--sf)"/>',
         f'<text x="26" y="28" class="ti">{title} range error by policy threshold</text>',
         f'<text x="26" y="48" class="sub">{relation.capitalize()} DP, '
-        f'rho = {result["rho"]}, mean over {len(result["seeds"])} seeds. '
+        f'rho = {result["grid"]["rho"][0]}, mean over {len(result["grid"]["seeds"])} seeds. '
         'Lower is better; each panel has its own error scale.</text>',
     ]
 
@@ -163,11 +156,11 @@ def error_curves(result, standard, policy, relation, out):
 
 def ratio_grid(result, standard, policy, relation, out):
     """The complete theta x range-width ratio matrix."""
-    thetas = result["thetas"]
+    thetas = result["sweep"]["values"]
     bands = result["_bands"]
-    units = result["axis"]["theta_units"]
-    current = result["axis"]["base_theta"]
-    name = result["axis"]["name"]
+    name = result["sweep"]["attribute"]
+    units = result["sweep"]["units"]
+    current = result["thresholds"][name]
     title = name.replace("_", " ").title()
     cw, ch = 92, 38
     left, top, right, bottom = 104, 92, 92, 54
@@ -187,7 +180,7 @@ def ratio_grid(result, standard, policy, relation, out):
         f'<rect width="{w}" height="{h}" fill="var(--sf)"/>',
         f'<text x="26" y="28" class="ti">{title} range error ratio, policy / standard DP</text>',
         f'<text x="26" y="48" class="sub">{relation.capitalize()} DP, '
-        f'rho = {result["rho"]}, mean over {len(result["seeds"])} seeds. '
+        f'rho = {result["grid"]["rho"][0]}, mean over {len(result["grid"]["seeds"])} seeds. '
         'Blue is better than standard DP; orange is worse.</text>',
     ]
 

@@ -16,7 +16,7 @@ protects more. The result is therefore a privacy-policy/utility curve, not a
 hyperparameter search for free accuracy. Age is encoded in public five-year
 bands, so `theta` is measured in five-year bin steps.
 
-The [shared theta-sweep runner](../../README.md) creates schema variants in
+The [shared theta-sweep runner](../../README.md) creates threshold variants in
 memory and does not modify the Adult dataset declaration. Results live in
 `experiment/studies/theta_sweep/adult/age/results/`; figures and the
 [result](RESULT.md) live in this directory.
@@ -26,20 +26,18 @@ memory and does not modify the Adult dataset declaration. Results live in
 From the repository root:
 
 ```bash
-export PYTHONPATH=experiment/mechanism:experiment/evaluation:experiment/studies
-
 # Four-run smoke test: bounded, seed 0, theta 1/2/15 plus standard.
-.venv/bin/python experiment/studies/theta_sweep/run.py --quick
-.venv/bin/python experiment/studies/theta_sweep/analyze.py \
+.venv/bin/python -m experiment.studies.theta_sweep.run --quick
+.venv/bin/python -m experiment.studies.theta_sweep.analyze \
   experiment/studies/theta_sweep/adult/age/results/quick.json
 
 # Bounded study: 40 runs.
-.venv/bin/python experiment/studies/theta_sweep/run.py --relations bounded
+.venv/bin/python -m experiment.studies.theta_sweep.run --relations bounded
 
 # Full bounded and unbounded study: 80 runs.
-.venv/bin/python experiment/studies/theta_sweep/run.py
-.venv/bin/python experiment/studies/theta_sweep/analyze.py
-.venv/bin/python experiment/studies/theta_sweep/figures.py
+.venv/bin/python -m experiment.studies.theta_sweep.run
+.venv/bin/python -m experiment.studies.theta_sweep.analyze
+.venv/bin/python -m experiment.studies.theta_sweep.figures
 ```
 
 Use `--resume` to continue a compatible interrupted sweep. This runner uses a

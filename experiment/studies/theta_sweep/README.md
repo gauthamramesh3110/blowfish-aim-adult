@@ -18,16 +18,14 @@ Current instance: [Adult age](adult/age/README.md).
 From the repository root:
 
 ```bash
-export PYTHONPATH=experiment/mechanism:experiment/evaluation:experiment/studies
-
 # Adult age (the defaults).
-.venv/bin/python experiment/studies/theta_sweep/run.py --quick
-.venv/bin/python experiment/studies/theta_sweep/analyze.py \
+.venv/bin/python -m experiment.studies.theta_sweep.run --quick
+.venv/bin/python -m experiment.studies.theta_sweep.analyze \
   experiment/studies/theta_sweep/adult/age/results/quick.json
-.venv/bin/python experiment/studies/theta_sweep/figures.py
+.venv/bin/python -m experiment.studies.theta_sweep.figures
 
 # The same code can target another declared ordered attribute.
-.venv/bin/python experiment/studies/theta_sweep/run.py \
+.venv/bin/python -m experiment.studies.theta_sweep.run \
   --dataset diabetes --attribute bmi --quick
 ```
 

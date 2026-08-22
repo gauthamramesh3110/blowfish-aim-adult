@@ -1,8 +1,9 @@
 """Summarise a fixed-rho threshold-radius sweep from saved JSON only."""
 import argparse
-import json
 import math
 import statistics
+
+from experiment.evaluation import results
 
 
 BANDS = ["1-2", "3-5", "6-10", "11-20", ">20"]
@@ -13,42 +14,29 @@ def mean(values):
     return statistics.fmean(values) if values else float("nan")
 
 
-def range_values(row):
-    """Read current results and the historical Adult-age result format."""
-    return row.get("range", row.get("age_range", {}))
-
-
-def axis_picks(row):
-    return row.get("axis_picks", row.get("age_picks", 0))
-
-
 def main(path):
-    with open(path, encoding="utf-8") as f:
-        result = json.load(f)
-    if result.get("experiment") not in {"theta-sweep", "age-theta"}:
-        raise ValueError(f"not a theta-sweep result: {path}")
+    result = results.load(path, "theta_sweep")
 
-    rows = result["rows"]
-    thetas = result["thetas"]
-    seeds = result["seeds"]
-    axis = result["axis"]
-    name = axis["name"]
+    rows = result["runs"]
+    thetas = result["sweep"]["values"]
+    seeds = result["grid"]["seeds"]
+    name = result["sweep"]["attribute"]
+    units = result["sweep"]["units"]
     print(f"{name.upper()} THETA SWEEP (lower error is better)\n")
-    print(f"rho={result['rho']}, {name} domain={axis['size']}, "
-          f"theta units={axis['theta_units']}")
+    print(f"rho={result['grid']['rho'][0]}, {name} domain={result['domain'][name]}, "
+          f"theta units={units}")
     print(f"seeds={seeds}\n")
 
-    for relation in result["relations"]:
-        bounded = relation == "bounded"
+    for relation in result["grid"]["relations"]:
         standard = [r for r in rows
-                    if not r["policy"] and bool(r["bounded"]) == bounded]
+                    if r["measurement"] == "standard" and r["relation"] == relation]
         if not standard:
             print(f"{relation.upper()}: no completed standard-DP baseline\n")
             continue
 
         standard_mean = {
-            band: mean([range_values(r)[band] for r in standard
-                        if band in range_values(r)])
+            band: mean([r["range_error"][name][band] for r in standard
+                        if band in r["range_error"][name]])
             for band in BANDS
         }
         present = [band for band in BANDS if not math.isnan(standard_mean[band])]
@@ -62,24 +50,24 @@ def main(path):
 
         standard_by_seed = {r["seed"]: r for r in standard}
         for theta in thetas:
-            policy = [r for r in rows
-                      if r["policy"] and r["theta"] == theta
-                      and bool(r["bounded"]) == bounded]
+            policy = [r for r in rows if r["measurement"] == "policy"
+                      and r["theta"] == theta and r["relation"] == relation]
             if not policy:
                 continue
             cells = []
             for band in present:
-                value = mean([range_values(r)[band] for r in policy
-                              if band in range_values(r)])
+                value = mean([r["range_error"][name][band] for r in policy
+                              if band in r["range_error"][name]])
                 ratio = value / standard_mean[band]
                 cells.append(f"{value:7.1f}/{ratio:<5.2f}")
             widest = present[-1]
             wins = sum(
-                range_values(r)[widest]
-                < range_values(standard_by_seed[r["seed"]])[widest]
+                r["range_error"][name][widest]
+                < standard_by_seed[r["seed"]]["range_error"][name][widest]
                 for r in policy if r["seed"] in standard_by_seed
             )
-            picks = mean([axis_picks(r) for r in policy])
+            picks = mean([sum(name in clique for clique in r["selected"])
+                          for r in policy])
             print(f"  {theta:>5} {picks:>12.1f} " + " ".join(cells)
                   + f" {wins:>5}/{len(policy):<6}")
         print()

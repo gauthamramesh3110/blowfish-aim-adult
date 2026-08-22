@@ -8,7 +8,7 @@ import argparse
 
 import numpy as np
 
-import results
+from experiment.evaluation import results
 
 AP = argparse.ArgumentParser(description=__doc__)
 AP.add_argument("path", nargs="?",
@@ -18,7 +18,10 @@ AP.add_argument("--full", action="store_true",
 ARGS = AP.parse_args()
 
 PATH = ARGS.path
-RES, ORD = results.load(PATH)
+RESULT = results.load(PATH, "policy_comparison")
+RES = RESULT["runs"]
+ORD = {name: (name, RESULT["thresholds"].get(name))
+       for name in RESULT["encoding"]}
 RHOS = sorted({r["rho"] for r in RES})
 SEEDS = sorted({r["seed"] for r in RES})
 BANDS = ["1-2", "3-5", "6-10", "11-20", ">20"]
@@ -28,20 +31,15 @@ RELATIONS = [(True, "bounded"), (False, "unbounded")]
 def rows(rho, bounded, policy):
     return [r for r in RES
             if r["rho"] == rho
-            and bool(r.get("bounded", False)) == bounded
-            and bool(r.get("policy", False)) == policy]
+            and r["relation"] == ("bounded" if bounded else "unbounded")
+            and r["measurement"] == ("policy" if policy else "standard")]
 
 
 def stat(rho, bounded, policy, path):
     """Mean over seeds of one metric, for one cell of the 2x2."""
     vals = []
     for r in rows(rho, bounded, policy):
-        v = r
-        for k in path:
-            if k not in v:
-                v = None
-                break
-            v = v[k]
+        v = results.value(r, path)
         if v is not None and v == v:
             vals.append(v)
     return float(np.mean(vals)) if vals else float("nan")
@@ -56,11 +54,7 @@ def wins(rho, bounded, path):
             if not v:
                 return None
             v = v[0]
-            for k in path:
-                if k not in v:
-                    return None
-                v = v[k]
-            return v
+            return results.value(v, path)
         s, p = get(False), get(True)
         if s is not None and p is not None and p < s:
             n += 1
@@ -95,8 +89,8 @@ def range_score(bounded):
     for rho in RHOS:
         for ax in ORD:
             for band in BANDS:
-                s = stat(rho, bounded, False, ["range", ax, band])
-                p = stat(rho, bounded, True, ["range", ax, band])
+                s = stat(rho, bounded, False, ["range_error", ax, band])
+                p = stat(rho, bounded, True, ["range_error", ax, band])
                 if s == s and p == p:  # skip missing width bands (NaN)
                     won += p < s
                     total += 1
@@ -108,8 +102,8 @@ def summary():
     print("2 x 2 EXPERIMENT SUMMARY (lower error is better)\n")
     print("General 3-way marginal error, average policy/standard-DP ratio:")
     for bounded, name in RELATIONS:
-        ratios = [stat(rho, bounded, True, ["wl_mean"])
-                  / stat(rho, bounded, False, ["wl_mean"])
+        ratios = [stat(rho, bounded, True, ["workload_error"])
+                  / stat(rho, bounded, False, ["workload_error"])
                   for rho in RHOS]
         ratio = float(np.mean(ratios))
         change = (ratio - 1) * 100
@@ -126,15 +120,15 @@ def summary():
     print(f"\nWidest available ranges at rho={rho} (error in records):")
     for ax, (attr, _) in ORD.items():
         available = [b for b in reversed(BANDS)
-                     if stat(rho, True, False, ["range", ax, b])
-                     == stat(rho, True, False, ["range", ax, b])]
+                     if stat(rho, True, False, ["range_error", ax, b])
+                     == stat(rho, True, False, ["range_error", ax, b])]
         if not available:
             continue
         band = available[0]
         print(f"  {attr} ({band})")
         for bounded, name in RELATIONS:
-            s = stat(rho, bounded, False, ["range", ax, band])
-            p = stat(rho, bounded, True, ["range", ax, band])
+            s = stat(rho, bounded, False, ["range_error", ax, band])
+            p = stat(rho, bounded, True, ["range_error", ax, band])
             print(f"    {name:<9} standard DP={s:.1f}, policy={p:.1f}, "
                   f"ratio={p/s:.2f}")
 
@@ -147,7 +141,7 @@ def full_report():
     print("=" * 96)
     print("CELL-LEVEL ACCURACY       ratio = policy / standard DP within one relation")
     print("=" * 96)
-    block("3-way workload error (AIM's own metric)", ["wl_mean"])
+    block("3-way workload error (AIM's own metric)", ["workload_error"])
 
     print("\n" + "=" * 96)
     print("RANGE QUERIES              where the threshold policy should pay off")
@@ -155,13 +149,13 @@ def full_report():
     for ax, (name, theta) in ORD.items():
         for band in BANDS:
             missing = all(
-                stat(rho, bd, False, ["range", ax, band])
-                != stat(rho, bd, False, ["range", ax, band])
+                stat(rho, bd, False, ["range_error", ax, band])
+                != stat(rho, bd, False, ["range_error", ax, band])
                 for rho in RHOS for bd, _ in RELATIONS)
             if not missing:
                 block(f"{name} (theta={results.theta(theta)}), "
                       f"interval width {band}",
-                      ["range", ax, band], "{:.1f}")
+                      ["range_error", ax, band], "{:.1f}")
 
     print("\n" + "=" * 96)
     print("SELECT diversity (distinct marginals chosen in 10 rounds) -- diagnostic")

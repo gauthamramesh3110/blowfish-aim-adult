@@ -1,169 +1,104 @@
 # AGENTS.md
 
-This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
-
-A research implementation of **AIM under a Blowfish privacy policy**, measured
-against standard-DP AIM on the Adult census and BRFSS diabetes datasets. The
-question is what a policy-aware release buys and what it costs at matched
-privacy budget.
+A research implementation of AIM under a Blowfish privacy policy, compared
+with standard-DP AIM on Adult and BRFSS Diabetes at matched zCDP budgets.
 
 ## Commands
 
-**`PYTHONPATH` is mandatory.** `experiment/mechanism/` and
-`experiment/evaluation/` are flat directories, not packages — modules import
-each other by bare name (`import aim`). Nothing runs without this:
+Run from the repository root. The experiment is a package; do not set
+`PYTHONPATH`.
 
 ```bash
-export PYTHONPATH=experiment/mechanism:experiment/evaluation:experiment/studies
+.venv/bin/python -m experiment.studies.policy_comparison.run --quick
+.venv/bin/python -m experiment.studies.policy_comparison.run
+.venv/bin/python -m experiment.studies.policy_comparison.run --dataset diabetes --quick
+.venv/bin/python -m experiment.studies.policy_comparison.run --dataset diabetes
+.venv/bin/python -m experiment.studies.policy_comparison.analyze
+.venv/bin/python -m experiment.studies.policy_comparison.analyze --full
+.venv/bin/python -m experiment.studies.policy_comparison.figures
+
+.venv/bin/python -m experiment.studies.theta_sweep.run --quick
+.venv/bin/python -m experiment.studies.theta_sweep.analyze \
+  experiment/studies/theta_sweep/adult/age/results/quick.json
+.venv/bin/python -m experiment.studies.theta_sweep.figures
 ```
 
-Everything runs from the **project root**; paths inside the code are relative
-to it. `.vscode/settings.json` sets the same three paths for the editor.
+Use an isolated JAX cache for checks; never run two JAX processes against the
+same cache.
 
 ```bash
-.venv/bin/python experiment/studies/policy_comparison/run.py  # sweep: 100 runs, ~2.8 h
-.venv/bin/python experiment/studies/policy_comparison/run.py --quick  # 4-run check
-.venv/bin/python experiment/studies/policy_comparison/run.py --dataset diabetes --quick
-.venv/bin/python experiment/studies/policy_comparison/run.py --dataset diabetes  # 100 runs
-.venv/bin/python experiment/studies/policy_comparison/analyze.py  # headline summary
-.venv/bin/python experiment/studies/policy_comparison/analyze.py --full
-.venv/bin/python experiment/studies/policy_comparison/figures.py
-.venv/bin/python experiment/studies/policy_comparison/figures.py experiment/studies/policy_comparison/diabetes/results/sweep.json --out-dir experiment/studies/policy_comparison/diabetes/figures
-.venv/bin/python experiment/studies/theta_sweep/run.py --quick  # Adult-age theta smoke test
-.venv/bin/python experiment/studies/theta_sweep/analyze.py experiment/studies/theta_sweep/adult/age/results/quick.json
-.venv/bin/python experiment/studies/theta_sweep/figures.py  # -> theta_sweep/adult/age/figures/*.svg
+.venv/bin/python -m experiment.checks.data_checks
+.venv/bin/python -m experiment.checks.policy_checks
+BLOWFISH_JAX_CACHE=/tmp/blowfish-pgm-checks .venv/bin/python -m experiment.checks.pgm_checks
+BLOWFISH_JAX_CACHE=/tmp/blowfish-aim-checks .venv/bin/python -m experiment.checks.aim_checks
 ```
 
-`analyze.py` and `figures.py` take an optional sweep path, so another saved run
-can be re-read without moving files.
+The exact sensitivity/penalty values in
+`experiment/studies/policy_comparison/adult/POLICY.md` must not drift.
 
-**There is no test framework.** Each module's `__main__` is its self-test, and
-they are the regression suite — run the one for whatever you touched:
+## Privacy boundary
+
+`experiment/mechanism/` is the private mechanism. `experiment/evaluation/`
+uses ground truth only to score a completed model. Nothing in `mechanism/` may
+import `evaluation/`; only study runners import both.
 
 ```bash
-.venv/bin/python experiment/mechanism/schema.py   # threshold/full edges, hashing
-.venv/bin/python experiment/mechanism/data.py     # public domain sizes and bounds
-.venv/bin/python experiment/mechanism/policy.py   # Delta_2, solver vs dense inv(L), cache isolation
-.venv/bin/python experiment/mechanism/pgm.py      # axis alignment, the P_G query, its adjoint
-.venv/bin/python experiment/mechanism/aim.py      # end-to-end smoke test, 4 configs
+rg -n 'experiment\.evaluation|from experiment\.evaluation' experiment/mechanism
 ```
-
-Expected values for all of these are in **`experiment/studies/policy_comparison/adult/POLICY.md`**,
-under "Reference values". The `Δ₂`/penalty table there is data-independent —
-it must reproduce *exactly*, and any drift is a bug, not noise.
-
-## The privacy boundary
-
-The `mechanism/` / `evaluation/` split is a hard invariant, not tidiness.
-`mechanism/` is what would ship: it reads real data and spends budget.
-`evaluation/` reads ground truth to score the output, which no real deployment
-could do. **Nothing in `mechanism/` may import `evaluation/`**, and the
-dependency runs one way only (`evaluation/metrics.py` imports *from*
-`mechanism/`). Check it:
-
-```bash
-grep -rn -e "import metrics" -e "import analyze" -e "import figures" experiment/mechanism/
-```
-
-Only orchestration runners under `experiment/studies/` import both sides.
-Study analyzers read saved JSON only.
 
 ## Architecture
 
-Mechanism modules, in dependency order:
-
-| module | role |
+| Module | Role |
 |---|---|
-| `schema.py` | immutable encoded `Domain`: names, sizes, and bin metadata |
-| `data.py` | CSV → integer records + `Domain`; knows nothing about policy graphs |
-| `<dataset>/encoding.py` | CSV path, dropped columns, and public fixed-width bins |
-| `<dataset>/policy_spec.py` | threshold radii only; omitted attributes are full |
-| `_dense_solver.py` | builds and inverts `L = P_G P_Gᵀ` for `policy.py` |
-| `policy.py` | Blowfish policy graphs: `P_G`, transforms, sensitivity |
-| `pgm.py` | Private-PGM (`mbi`) adapter: clique naming, the `P_G` query, the fit |
-| `aim.py` | the SELECT / MEASURE / refit loop |
+| `mechanism/data.py` | Named `Domain` and CSV encoding. |
+| `<dataset>/encoding.py` | CSV path, dropped columns, public fixed-width bins. |
+| `<dataset>/policy_spec.py` | Name-to-threshold dictionary; omitted attributes are full. |
+| `mechanism/policy.py` | Explicit CSC `P_G`, grounding, inverse Laplacian, exact sensitivity. |
+| `mechanism/pgm.py` | Named marginal projection and the `PolicyQuery` hook into `mbi`. |
+| `mechanism/aim.py` | Warm start and ten SELECT-MEASURE-refit rounds. |
+| `evaluation/metrics.py` | Three-way workload and range-query errors. |
+| `studies/sweep.py` | Dataset loading and atomic readable-JSON checkpoints. |
+| `checks/` | Regression code kept out of runtime modules. |
 
-Four things about the design are load-bearing and not obvious from any single
-file:
+Marginals are named everywhere, for example `("age", "income")`; numeric axis
+tuples no longer exist. Encoding and policy remain separate. Thresholds are
+plain dictionaries and every omitted attribute receives a full graph.
 
-**Encoding and policy are separate.** `data.encode(encoding)` produces integer
-records and a data-only `Domain`. `policy.make_policy(domain, THRESHOLDS)` then
-aligns the declared radii; every omitted attribute receives a full graph. AIM
-receives both objects explicitly. Graph caches key on sizes, thresholds, axes,
-and relation, while Private-PGM domains key on the encoded domain.
+`policy.py` explicitly creates every CSC source/target edge column in C-order.
+Do not introduce Kronecker products. Supported threshold/full graphs are
+connected, so bounded `P_G` has one anchor column and unbounded `P_G` has one
+ground column per cell.
 
-**Nothing ever forms the joint.** The 14-attribute domain is 7.32e13 cells. The
-data stays as records and the model is a graphical model over measured cliques.
-The dense policy solver is limited to the one- and two-way marginals AIM
-measures, at most 1,260 cells here; it rejects more than 7,000 cells rather than
-risk an accidental allocation of a higher-dimensional transform.
+Nothing forms the joint domain. The dense inverse is limited to 7,000 cells and
+is used only for one- and two-way marginals. Sensitivity is exact effective
+resistance, never an approximation.
 
-**`pgm.marginal(p, S, domain)` is the single accessor**, and `p` is *either* the true
-`mbi.Dataset` or a fitted model — `mbi` gives both the same `project` interface.
-That is why `aim.select`'s two terms are the same call with different arguments,
-and why `aim.run` returns the model rather than a joint.
+Private-PGM receives `LinearMeasurement` objects. Standard measurements use
+`Factor.datavector`; policy measurements use `PolicyQuery = P_G.T L^-1`. Noise
+and residuals therefore live in the same space. `pgm.project` works for fitted
+models, while `pgm.Data` caches exact true marginals.
 
-**The Blowfish transform enters through one hook.** `mbi`'s `LinearMeasurement`
-carries a `query` field and minimises `‖query(μ) − y‖²/σ²`. `pgm.Transform` *is*
-`P_G⁻¹`, so the residual is taken in edge space where the noise is isotropic, and
-`mbi`'s autodiff supplies the adjoint that `policy.Graph.back` used to compute by
-hand. This is the entire integration point — there is no fork of upstream `mbi`.
-
-### Coordinate conventions
-
-The codebase names marginals by **axis-index tuple** — `(0, 3)` — because
-`policy` and the scoring index into the domain. `mbi` names them by
-**attribute** — `("age", "workclass")`. `pgm.clique` converts, and **order
-matters**: `mbi`'s `project` is order-sensitive and `policy.product_edges` lays
-cells out in C order over `S`. A mismatch would be silently wrong rather than
-fatal, which is why `pgm.py`'s self-test checks it directly.
-
-**Ordered domains are public and fixed-width.** Their lower bound, exclusive
-upper bound, and width live only in `encoding.py`; threshold radii live only in
-`policy_spec.py`. Empty numeric bins remain vertices. Categorical values are
-encoded deterministically and receive full graphs by default.
+Saved sweeps are pretty-printed JSON with `domain`, `encoding`, `thresholds`,
+`grid`, and `runs`. Relations and measurement kinds are strings, range errors
+and selected cliques use attribute names, and derived fields are not stored.
 
 ## Things that will bite you
 
-**Never run another JAX process against `.jaxcache/` while a sweep is running.**
-It cost an 11× slowdown on one run before the cause was found. Use
-`BLOWFISH_JAX_CACHE` to point a side job elsewhere.
+- Never share a JAX cache between concurrent processes.
+- Keep `jax.disable_jit()` around marginal projection; fitting stays jitted.
+- Keep `iters=1000` until convergence is recalibrated.
+- Under unbounded DP, the row count is private and consumes budget.
+- Budget accounting is zCDP: Gaussian `rho=1/(2 sigma^2)`, exponential
+  `rho=epsilon^2/8`.
+- Preserve named-clique order because both `mbi` and the CSC construction are
+  order-sensitive.
 
-**Do not "optimise" `pgm.marginal` by removing `jax.disable_jit()`.** The read
-side is deliberately eager and the fit is deliberately jitted; the reasoning is
-at the top of `pgm.py`. Reversing it costs ~18× on a sweep.
+## Results and docs
 
-**Keep `iters=1000` until convergence is recalibrated.** The previous policy
-needed all 1,000 mirror-descent steps in its bounded-policy arm. That evidence
-is stale for the fixed-width/full-categorical policy, but lowering the setting
-without a new convergence study would be unsafe.
+Study results live with their study under `results/`. Historical committed
+sweeps have `historical: true`; they use the previous encoding/policies but were
+value-preservingly migrated to the readable JSON format. Mechanism changes
+require rerunning sweeps or explicitly retaining the stale-result warning.
 
-**`Δ₂` is a privacy parameter and must be exact.** `DenseGraphSolver` reads the
-needed diagonal and edge-resistance entries directly from `L⁻¹`. Do not
-substitute an approximation.
-
-**Budget accounting is zCDP throughout**: Gaussian costs `rho = 1/(2σ²)`,
-exponential costs `rho = ε²/8`. Under unbounded DP `n` is *not* public — it is
-exactly what differs between neighbours — so it is measured and costs budget.
-
-## Docs
-
-Read these before changing behaviour; they are current and detailed.
-
-| file | what it holds |
-|---|---|
-| `experiment/studies/policy_comparison/README.md` | the `P_G` transform, algorithm, sensitivity, protocol, metrics, disclosure, limitations — common across datasets |
-| `experiment/studies/policy_comparison/adult/POLICY.md` | Adult's data, per-attribute policy, disclosure numbers, and regression reference values |
-| `experiment/studies/policy_comparison/diabetes/POLICY.md` | Diabetes's data and per-attribute policy |
-| `experiment/studies/theta_sweep/README.md` | generic threshold-radius runner and result format |
-| `docs/ARCHITECTURE.md` | module layout, the privacy boundary, mechanics of the transform |
-| `experiment/studies/policy_comparison/adult/RESULT.md` | Adult 2 × 2 readings, figures, and tables |
-| `experiment/studies/policy_comparison/diabetes/RESULT.md` | Diabetes 2 × 2 readings, figures, and tables |
-| `experiment/studies/theta_sweep/adult/age/RESULT.md` | focused age-threshold readings and figure links |
-| `docs/CONCLUSIONS.md` | what the readings support, and next steps |
-| `docs/papers/` | the six source papers |
-
-**Study results are load-bearing documentation.** Changing the mechanism
-invalidates every number in the relevant `RESULT.md` and `POLICY.md` reference
-values. Either re-run the sweep and update them, or say explicitly which
-numbers are now stale — do not leave them silently wrong.
+Read `docs/ARCHITECTURE.md`, the policy-comparison README, dataset `POLICY.md`
+files, and the relevant `RESULT.md` before changing behavior.

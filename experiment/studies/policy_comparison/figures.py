@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-import results
+from experiment.evaluation import results
 
 AP = argparse.ArgumentParser(description=__doc__)
 AP.add_argument("path", nargs="?",
@@ -25,7 +25,10 @@ AP.add_argument("--out-dir", default="experiment/studies/policy_comparison/adult
 ARGS = AP.parse_args()
 
 PATH = ARGS.path
-RES, ORD = results.load(PATH)          # ORD: ordinal axis -> (name, theta)
+RESULT = results.load(PATH, "policy_comparison")
+RES = RESULT["runs"]
+ORD = {name: (name, RESULT["thresholds"].get(name))
+       for name in RESULT["encoding"]}
 OUT = Path(ARGS.out_dir)
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -69,15 +72,11 @@ def mean(rho, bounded, policy, path):
     """Mean over seeds of one metric, for one cell of the 2x2."""
     vals = []
     for r in RES:
-        if (r["rho"] != rho or bool(r.get("bounded", False)) != bounded
-                or bool(r.get("policy", False)) != policy):
+        if (r["rho"] != rho
+                or r["relation"] != ("bounded" if bounded else "unbounded")
+                or r["measurement"] != ("policy" if policy else "standard")):
             continue
-        v = r
-        for k in path:
-            if k not in v:
-                v = None
-                break
-            v = v[k]
+        v = results.value(r, path)
         if v is not None:
             vals.append(v)
     return float(np.mean(vals)) if vals else float("nan")
@@ -153,7 +152,7 @@ class Plot:
 
 def fig_workload():
     """AIM's own metric across the budget sweep, all four arms."""
-    top = max(mean(r, b, p, ["wl_mean"]) for r in RHOS
+    top = max(mean(r, b, p, ["workload_error"]) for r in RHOS
               for b, p, _, _, _ in ARMS) * 1.15
     g = Plot("3-way workload error, all four arms",
              f"3-way workload error, AIM's native metric. Mean over "
@@ -162,7 +161,7 @@ def fig_workload():
              "zCDP budget rho (geometric, x4 per step)",
              [str(r) for r in RHOS], top, 0.0, "{:.2f}")
     for bounded, pol, lab, col, dash in ARMS:
-        g.line([mean(r, bounded, pol, ["wl_mean"]) for r in RHOS], col, dash)
+        g.line([mean(r, bounded, pol, ["workload_error"]) for r in RHOS], col, dash)
     g.legend([(l, c, d) for _, _, l, c, d in ARMS])
     g.save("workload-error.svg")
 
@@ -170,7 +169,7 @@ def fig_workload():
 def fig_range(ax, rho, name):
     """Absolute range error against interval width, all four arms."""
     attr, theta = ORD[ax]
-    series = {(b, p): [mean(rho, b, p, ["range", ax, w]) for w in BANDS]
+    series = {(b, p): [mean(rho, b, p, ["range_error", ax, w]) for w in BANDS]
               for b, p, _, _, _ in ARMS}
     # An axis absent from this sweep -- an older results file, or one whose
     # bands are all narrower than the first band -- has nothing to draw.
@@ -245,8 +244,8 @@ def fig_ratio_facets(rho):
                          f' text-anchor="end">theta = {results.theta(theta)}</text>')
             pts, labels = [], []
             for j, b in enumerate(BANDS):
-                sv = mean(rho, bounded, False, ["range", ax, b])
-                qv = mean(rho, bounded, True, ["range", ax, b])
+                sv = mean(rho, bounded, False, ["range_error", ax, b])
+                qv = mean(rho, bounded, True, ["range_error", ax, b])
                 if sv == sv and qv == qv:
                     pts.append((px(i, j), py(r, qv / sv)))
                     labels.append((px(i, j), py(r, qv / sv), qv / sv))
@@ -324,8 +323,8 @@ def fig_heatmap():
                     p.append(f'<text x="{left-10}" y="{y0+i*ch+ch/2+4:.0f}"'
                              f' class="t" text-anchor="end">{rho}</text>')
                 for j, b in enumerate(BANDS):
-                    s = mean(rho, bounded, False, ["range", ax, b])
-                    q = mean(rho, bounded, True, ["range", ax, b])
+                    s = mean(rho, bounded, False, ["range_error", ax, b])
+                    q = mean(rho, bounded, True, ["range_error", ax, b])
                     x, y = x0 + j * cw, y0 + i * ch
                     if s != s or q != q:
                         p.append(f'<rect x="{x}" y="{y}" width="{cw}"'

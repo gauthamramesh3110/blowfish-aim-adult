@@ -12,11 +12,8 @@ declarations, results, and interpretation live beneath that study.
 Shared private mechanism code lives in `experiment/mechanism/`; ground-truth
 metrics live in `experiment/evaluation/`.
 
-Run every command from the repository root with:
-
-```bash
-export PYTHONPATH=experiment/mechanism:experiment/evaluation:experiment/studies
-```
+Run every command from the repository root with `.venv/bin/python -m` and the
+module name shown in each study README. No `PYTHONPATH` setup is required.
 
 Only study runners import both the mechanism and evaluation layers. Analyzers
 and figure generators read saved JSON.

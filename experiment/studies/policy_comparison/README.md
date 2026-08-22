@@ -62,7 +62,7 @@ Graphs for a multi-attribute marginal are combined by Cartesian product. The
 policy-aware release is the minimum-norm edge representation
 
 ```text
-x_G = P_G⁻¹ x
+x_G = P_Gᵀ (P_G P_Gᵀ)⁻¹ x
 ```
 
 where `P_G` is the graph’s signed incidence matrix, stored as a SciPy
@@ -72,8 +72,8 @@ same edge space. The transform is lossless before noise.
 
 The exact L2 sensitivity is derived from the graph’s effective resistance. It
 depends only on the public policy, not on the data. The implementation computes
-it with the dense solver in `_dense_solver.py`; it never approximates this
-privacy parameter.
+it directly from the dense inverse Laplacian stored beside `P_G`; it never
+approximates this privacy parameter.
 
 ## Why bounded and unbounded differ
 
@@ -166,25 +166,28 @@ standard DP only at the same budget and under the same neighbour rule.
 Run from the repository root:
 
 ```bash
-export PYTHONPATH=experiment/mechanism:experiment/evaluation:experiment/studies
-
 # Adult: analyze saved data, smoke test, full sweep, figures.
-.venv/bin/python experiment/studies/policy_comparison/analyze.py
-.venv/bin/python experiment/studies/policy_comparison/run.py --quick
-.venv/bin/python experiment/studies/policy_comparison/run.py
-.venv/bin/python experiment/studies/policy_comparison/figures.py
+.venv/bin/python -m experiment.studies.policy_comparison.analyze
+.venv/bin/python -m experiment.studies.policy_comparison.run --quick
+.venv/bin/python -m experiment.studies.policy_comparison.run
+.venv/bin/python -m experiment.studies.policy_comparison.figures
 
 # Diabetes equivalents.
-.venv/bin/python experiment/studies/policy_comparison/run.py --dataset diabetes --quick
-.venv/bin/python experiment/studies/policy_comparison/run.py --dataset diabetes
-.venv/bin/python experiment/studies/policy_comparison/analyze.py experiment/studies/policy_comparison/diabetes/results/sweep.json
-.venv/bin/python experiment/studies/policy_comparison/figures.py experiment/studies/policy_comparison/diabetes/results/sweep.json --out-dir experiment/studies/policy_comparison/diabetes/figures
+.venv/bin/python -m experiment.studies.policy_comparison.run --dataset diabetes --quick
+.venv/bin/python -m experiment.studies.policy_comparison.run --dataset diabetes
+.venv/bin/python -m experiment.studies.policy_comparison.analyze experiment/studies/policy_comparison/diabetes/results/sweep.json
+.venv/bin/python -m experiment.studies.policy_comparison.figures experiment/studies/policy_comparison/diabetes/results/sweep.json --out-dir experiment/studies/policy_comparison/diabetes/figures
 ```
 
 Saved results are under
 `experiment/studies/policy_comparison/<dataset>/results/`, beside each study's
 policy, figures, and interpretation.
 Quick runs use separate ignored files and cannot overwrite a full sweep.
+
+Each sweep is one pretty-printed JSON document with readable `domain`,
+`encoding`, `thresholds`, `grid`, and `runs` sections. Runs use attribute names,
+`bounded`/`unbounded`, and `standard`/`policy`; no numeric axis decoding is
+required.
 
 ## Sources
 

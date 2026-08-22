@@ -1,148 +1,122 @@
-"""Form and apply a Blowfish policy graph over an encoded data domain."""
-from dataclasses import dataclass
+"""Build and apply the explicit sparse Blowfish policy matrix ``P_G``."""
 from functools import cache
 
 import numpy as np
-from scipy.sparse import csc_array, hstack
-from scipy.sparse.csgraph import connected_components
-
-from _dense_solver import DenseGraphSolver
+from scipy.sparse import csc_array, eye, hstack
 
 
-@dataclass(frozen=True)
-class Policy:
-    """One threshold radius per axis; ``None`` means a full graph."""
-
-    thresholds: tuple
-
-    def edges(self, axis, size):
-        theta = self.thresholds[axis]
-        if theta is None:
-            return [(u, v) for u in range(size) for v in range(u + 1, size)]
-        return [(u, v) for u in range(size)
-                for v in range(u + 1, min(u + theta + 1, size))]
-
-    def with_threshold(self, axis, theta):
-        if not 1 <= theta:
-            raise ValueError(f"theta must be positive, got {theta}")
-        values = list(self.thresholds)
-        values[axis] = theta
-        return Policy(tuple(values))
-
-    def describe(self, domain):
-        """JSON-safe study metadata; not used to construct any graph."""
-        attrs = []
-        for axis, (name, size, bins) in enumerate(
-                zip(domain.names, domain.sizes, domain.bins)):
-            theta = self.thresholds[axis]
-            item = {"name": name, "size": size, "ordinal": bins is not None,
-                    "kind": "full" if theta is None else "threshold"}
-            if theta is not None:
-                item["theta"] = theta
-            if bins is not None:
-                lower, upper, width = bins
-                item["encoding"] = {"kind": "fixed-width", "lower": lower,
-                                    "upper": upper, "width": width}
-            attrs.append(item)
-        return {"name": domain.name, "attrs": attrs}
+MAX_CELLS = 7_000
 
 
-def make_policy(domain, thresholds):
-    """Align a name-to-theta declaration with an encoded domain."""
+def validate(domain, thresholds):
+    """Validate the study's name-to-radius policy declaration."""
     unknown = set(thresholds) - set(domain.names)
     if unknown:
         raise ValueError(f"policy names absent from domain: {sorted(unknown)}")
-    values = []
-    for axis, name in enumerate(domain.names):
-        theta = thresholds.get(name)
-        if theta is not None:
-            if domain.bins[axis] is None:
-                raise ValueError(f"threshold policy requires ordered encoding: {name}")
-            if not 1 <= theta < domain.sizes[axis]:
-                raise ValueError(
-                    f"{name} theta must be in 1..{domain.sizes[axis] - 1}")
-        values.append(theta)
-    return Policy(tuple(values))
+    for name, theta in thresholds.items():
+        if domain.bin(name) is None:
+            raise ValueError(f"threshold policy requires ordered encoding: {name}")
+        if not 1 <= theta < domain.size(name):
+            raise ValueError(f"{name} theta must be in 1..{domain.size(name) - 1}")
 
 
-def product_incidence(S, sizes, policy):
-    """Sparse incidence of the Cartesian product of the attribute graphs."""
-    shape = [sizes[axis] for axis in S]
-    idx = np.arange(int(np.prod(shape))).reshape(shape)
+def attribute_edges(size, theta):
+    """Edges for one attribute; ``None`` means the complete graph."""
+    radius = size - 1 if theta is None else theta
+    return [(source, target)
+            for source in range(size)
+            for target in range(source + 1, min(source + radius + 1, size))]
+
+
+def incidence(shape, radii):
+    """Signed CSC incidence of the Cartesian product, in C-order.
+
+    For each attribute edge, connect its source and target cells in every
+    remaining coordinate. No Kronecker products or implicit tensor operators
+    are used.
+    """
+    cell = np.arange(int(np.prod(shape))).reshape(shape)
     sources, targets = [], []
-    for local_axis, domain_axis in enumerate(S):
-        for u, v in policy.edges(domain_axis, sizes[domain_axis]):
-            sources.append(np.take(idx, u, axis=local_axis).ravel())
-            targets.append(np.take(idx, v, axis=local_axis).ravel())
+    for axis, (size, theta) in enumerate(zip(shape, radii)):
+        for source, target in attribute_edges(size, theta):
+            sources.append(np.take(cell, source, axis=axis).ravel())
+            targets.append(np.take(cell, target, axis=axis).ravel())
     if not sources:
-        return csc_array((idx.size, 0), dtype=float)
+        return csc_array((cell.size, 0), dtype=float)
 
     source = np.concatenate(sources)
     target = np.concatenate(targets)
-    count = len(source)
-    columns = np.arange(count)
+    columns = np.arange(len(source))
     return csc_array(
-        (np.concatenate([np.ones(count), -np.ones(count)]),
+        (np.concatenate([np.ones(len(source)), -np.ones(len(source))]),
          (np.concatenate([source, target]),
           np.concatenate([columns, columns]))),
-        shape=(idx.size, count))
+        shape=(cell.size, len(source)))
 
 
-def add_ground_columns(policy, bounded):
-    """Append one anchor per component (bounded) or per cell (unbounded)."""
-    cells = policy.shape[0]
-    if bounded:
-        _, labels = connected_components(policy @ policy.T, directed=False)
-        vertices = np.unique(labels, return_index=True)[1]
+def ground(edges, relation):
+    """Make the connected incidence full-rank for the neighbour relation."""
+    cells = edges.shape[0]
+    if relation == "bounded":
+        anchors = csc_array(([1.0], ([0], [0])), shape=(cells, 1))
+    elif relation == "unbounded":
+        anchors = eye(cells, format="csc")
     else:
-        vertices = np.arange(cells)
-    ground = csc_array(
-        (np.ones(len(vertices)), (vertices, np.arange(len(vertices)))),
-        shape=(cells, len(vertices)))
-    return csc_array(hstack([policy, ground], format="csc"))
+        raise ValueError("relation must be 'bounded' or 'unbounded'")
+    return csc_array(hstack([edges, anchors], format="csc"))
 
 
-class Graph:
-    """Sparse ``P_G``, its inverse-Laplacian solver, and exact sensitivity."""
+class PolicyGraph:
+    """One marginal's ``P_G``, exact sensitivity, and inverse Laplacian."""
 
-    def __init__(self, S, sizes, policy, bounded=False):
-        self.S = S
-        self.bounded = bounded
-        self.shape = [sizes[axis] for axis in S]
-        self.k = int(np.prod(self.shape))
+    def __init__(self, clique, shape, radii, relation):
+        self.clique = clique
+        self.shape = shape
+        self.relation = relation
+        self.cells = int(np.prod(shape))
+        if self.cells > MAX_CELLS:
+            raise ValueError(
+                f"dense policy solver supports at most {MAX_CELLS:,} cells; "
+                f"this marginal has {self.cells:,}")
+        self.edges = incidence(shape, radii)
+        self.P_G = ground(self.edges, relation)
 
-        incidence = product_incidence(S, sizes, policy)
-        self.P_G = add_ground_columns(incidence, bounded)
-        self.solver = DenseGraphSolver(self.P_G)
-        self.delta = self.solver.sensitivity(
-            incidence, include_ground=not bounded)
-        self.penalty = self.solver.penalty
+        laplacian = (self.P_G @ self.P_G.T).toarray()
+        self.penalty = float(np.sqrt(np.diag(laplacian)).sum())
+        self.inverse = np.linalg.inv(laplacian)
+        self.sensitivity = self._sensitivity(relation == "unbounded")
 
-    def __repr__(self):
-        relation = "bounded" if self.bounded else "unbounded"
-        return (f"Graph{self.S} cells={self.k} edges={self.P_G.shape[1]} "
-                f"delta={self.delta:.4f} {relation}")
+    def _sensitivity(self, include_ground):
+        resistance = []
+        if self.edges.shape[1]:
+            starts = self.edges.indptr[:-1]
+            source = self.edges.indices[starts]
+            target = self.edges.indices[starts + 1]
+            Z = self.inverse
+            resistance.append((Z[source, source] + Z[target, target]
+                               - 2.0 * Z[source, target]).max())
+        if include_ground:
+            resistance.append(np.diag(self.inverse).max())
+        return float(np.sqrt(max(resistance, default=0.0)))
 
-    def transform(self, x):
-        """Cell-space marginal to minimum-norm edge weights."""
-        levels = self.solver.solve(np.asarray(x).ravel())
+    def transform(self, marginal):
+        levels = self.inverse @ np.asarray(marginal).reshape(-1)
         return np.asarray(self.P_G.T @ levels).reshape(-1)
 
-    def back(self, residual):
-        """Edge-space residual to the cell-shaped adjoint gradient."""
-        return self.solver.solve(self.P_G @ residual).reshape(self.shape)
+    def __repr__(self):
+        return (f"PolicyGraph{self.clique} cells={self.cells} "
+                f"edges={self.P_G.shape[1]} sensitivity={self.sensitivity:.4f} "
+                f"{self.relation}")
 
 
 @cache
-def _graph(S, sizes, policy, bounded):
-    return Graph(S, sizes, policy, bounded)
+def _graph(clique, shape, radii, relation):
+    return PolicyGraph(clique, shape, radii, relation)
 
 
-def graph(S, domain, policy, bounded=False):
-    """Build once per marginal shape, policy, and neighbour relation."""
-    return _graph(tuple(S), tuple(domain.sizes), policy, bounded)
-
-
-if __name__ == "__main__":
-    from _policy_checks import run
-    run(graph)
+def graph(clique, domain, thresholds, relation):
+    """Build once per named clique, selected radii, and relation."""
+    clique = tuple(clique)
+    shape = domain.shape(clique)
+    radii = tuple(thresholds.get(attribute) for attribute in clique)
+    return _graph(clique, shape, radii, relation)

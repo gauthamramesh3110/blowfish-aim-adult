@@ -1,131 +1,131 @@
 # Architecture
 
-This document is a short guide to the code. Read the
-[policy-comparison method](../experiment/studies/policy_comparison/README.md)
-for the experiment and privacy semantics.
-
 ## Data flow
 
 ```text
-studies/policy_comparison/run.py
- ├─ <dataset>/encoding.py → data.py      encode records and domain
- ├─ <dataset>/policy_spec.py → policy.py form policy graphs from thresholds
- ├─ aim.py                      run one mechanism arm
- │  ├─ policy.py               build the Blowfish transform
- │  │  └─ _dense_solver.py     solve the policy Laplacian
- │  └─ pgm.py                  fit a Private-PGM model
- └─ metrics.py                 compare the model with real data
-       ↓
-experiment/studies/policy_comparison/<dataset>/results/sweep.json
-       ↓
-analyze.py and figures.py
+<dataset>/encoding.py -> data.encode() -> records + named Domain
+<dataset>/policy_spec.py -------------> threshold dictionary
+                                              |
+aim.run() -> policy.graph() -> explicit sparse P_G
+    |
+    +-> pgm.fit() -> Private-PGM model
+                          |
+                     metrics.py
+                          |
+              <dataset>/results/sweep.json
 ```
 
-For a first pass, read `run.py`, `aim.py`, one dataset's `encoding.py` and
-`policy_spec.py`, and `metrics.py`. Read `policy.py`, `_dense_solver.py`, and
-`pgm.py` when you need
-the transform or inference details.
-
-## Modules
+The private mechanism has four runtime modules:
 
 | Module | Responsibility |
 |---|---|
-| `schema.py` | Immutable encoded names, sizes, and bin metadata. No policy objects. |
-| `data.py` | Generic fixed-width and categorical encoding; knows no policy. |
-| `<dataset>/encoding.py` | CSV path, dropped columns, and public bin bounds. |
-| `<dataset>/policy_spec.py` | Threshold radii; every omitted attribute is full. |
-| `_dense_solver.py` | Builds and inverts `L = P_G P_Gᵀ`; computes sensitivity and SELECT penalties. |
-| `policy.py` | Product incidence, bounded/unbounded grounding, and transforms. |
-| `_policy_checks.py` | Reference-value, round-trip, size-guard, and cache regression checks. |
-| `pgm.py` | Adapter between project marginals and Private-PGM. |
-| `aim.py` | Warm start plus ten SELECT–MEASURE–fit rounds. |
-| `evaluation/metrics.py` | Three-way workload and range-query errors. |
-| `studies/*` | Orchestration, saved-result analysis, figures, and reports. |
+| `data.py` | Named encoded domain plus fixed-width/categorical CSV encoding. |
+| `policy.py` | Explicit CSC policy matrix, grounding, exact sensitivity, and inverse Laplacian. |
+| `pgm.py` | The small adapter from named marginals and policy queries to `mbi`. |
+| `aim.py` | Warm start and ten SELECT-MEASURE-refit rounds. |
 
-## One AIM run
+Regression code lives under `experiment/checks/`; study orchestration and saved
+results live under `experiment/studies/`.
 
-`aim.run(true, domain, policy, rho, seed, use_policy, bounded)` performs:
+## Named cliques
 
-1. **Warm start:** measure every one-way marginal. Under unbounded privacy it
-   also measures the private row count.
-2. **Ten rounds:** privately select a two-way marginal, measure it with noise,
-   and refit the model using all measurements so far.
-3. **Final fit:** run a longer Private-PGM fit and return the model.
+Every marginal is named by attributes, for example `("age", "income")`.
+The same tuple is used by policy graphs, AIM, Private-PGM, evaluation, saved
+selections, analyzers, and figures. There is no numeric-axis representation to
+translate or decode. Tuple order remains significant and follows the CSV/domain
+order used to flatten marginal cells in C-order.
 
-The domain and policy are always explicit arguments. Graph caches use only the
-domain sizes, thresholds, axes, and neighbour relation. Private-PGM caches use
-the encoded domain, including names and sizes.
+## Policy matrix
 
-True one- and two-way marginals are cached process-locally. The cache avoids
-repeated scans of large CSVs but does not affect releases or budget accounting.
+`policy.py` constructs the product incidence explicitly. For each attribute
+edge, it adds one CSC column connecting the corresponding source and target
+cells in every remaining coordinate. No Kronecker products or implicit tensor
+operators are used.
 
-## Policy integration
-
-For a measured marginal, `policy.graph(S, domain, policy, bounded)` combines its
-attribute graphs. It stores the signed incidence matrix as a SciPy
-`csc_array`: every edge is a column with at most two nonzero entries. The
-minimum-norm transform is therefore written directly as the mathematics:
+All supported attribute graphs are connected: a threshold graph has radius at
+least one, while a full graph joins every pair. Their Cartesian products are
+therefore connected. The full-rank policy matrix is
 
 ```text
-solve L z = x
-return P_Gᵀ z
+bounded:    P_G = [incidence | one anchor at the first cell]
+unbounded:  P_G = [incidence | one ground edge per cell]
 ```
 
-The result is measured with isotropic Gaussian noise in edge space.
-`pgm.Transform` converts the same matrix to JAX's sparse `BCOO` representation,
-giving Private-PGM the query and its autodiff-derived adjoint. Inference thus
-compares predictions with measurements in the space where the noise was added.
-This is the only integration point with Private-PGM; upstream `mbi` is not
-forked.
+For a marginal `x`, the released policy representation is
 
-The dense inverse is cached and limited to 7,000 cells. AIM builds transforms
-only for one- and two-way marginals; it never forms a dataset’s full joint
-table.
+```text
+L^-1 = inverse(P_G P_G^T)
+x_G  = P_G^T L^-1 x
+```
 
-## Coordinate convention
+The exact sensitivity is the maximum effective resistance over protected
+neighbour edges, plus ground edges under unbounded privacy. The dense inverse is
+limited to 7,000 cells; AIM only requests one- and two-way graphs and never
+forms the dataset's full joint domain.
 
-Project code identifies a marginal by axis tuple, such as `(0, 3)`. Private-PGM
-uses attribute names, such as `("age", "workclass")`. `pgm.clique` converts
-between them without reordering axes. Order matters because both marginal cells
-and product-graph edges use C-order layout.
+## Private-PGM
+
+`pgm.Data` wraps the true `mbi.Dataset` and caches exact requested marginals.
+Fitted models are projected through the same named-clique interface.
+
+Standard measurements use `Factor.datavector`. Policy measurements use
+`PolicyQuery`, the JAX form of `P_G^T L^-1`. `LinearMeasurement` compares the
+model prediction and noisy observation in the same space where noise was added;
+JAX supplies the adjoint by autodiff. Upstream `mbi` is unchanged.
+
+Marginal projection deliberately runs under `jax.disable_jit()` because changing
+clique sets otherwise causes repeated one-use compilations. Mirror descent stays
+jitted. Persistent cache settings are configured at the top of `pgm.py`.
+
+## AIM state
+
+One `Measurement` object contains a clique's noisy values, standard deviation,
+policy graph, and repeat count. Repeated equal-variance observations are averaged
+and their standard deviation is divided by the square root of the repeat count,
+which is exactly the previous least-squares objective.
+
+Arms are named explicitly by `relation` (`bounded` or `unbounded`) and
+`measurement` (`standard` or `policy`); the code and saved data contain no
+boolean arm encoding.
+
+## Result format
+
+Every sweep is one pretty-printed JSON document:
+
+```text
+study, dataset
+domain, encoding, thresholds
+grid (rho, seeds, relations, measurements)
+sweep (theta study only)
+runs
+```
+
+Each run uses named selections and named `range_error` blocks. Checkpointing
+atomically rewrites this small document after each completed run. The historical
+committed sweeps were value-preservingly migrated to this format and retain a
+`historical: true` marker.
 
 ## Privacy boundary
 
 ```text
-mechanism/   may read real data and spend privacy budget
-evaluation/  may use ground truth only to score a completed output
+mechanism/   reads private data and spends privacy budget
+evaluation/  reads ground truth only to score a completed model
 ```
 
-Nothing in `mechanism/` may import `evaluation/`. Only study runners use both;
-analyzers and figure generators read saved JSON. Check the boundary with:
-
-```bash
-rg -n "import (metrics|analyze|figures)" experiment/mechanism/
-```
-
-No output means the boundary is intact.
+Nothing in `mechanism/` imports `evaluation/`. Only study runners use both.
+Analyzers and figures read JSON without importing the mechanism.
 
 ## Checks
 
-Run from the repository root with `PYTHONPATH` set:
+Run from the repository root; no `PYTHONPATH` is required:
 
 ```bash
-export PYTHONPATH=experiment/mechanism:experiment/evaluation:experiment/studies
-
-.venv/bin/python experiment/mechanism/schema.py
-.venv/bin/python experiment/mechanism/data.py
-.venv/bin/python experiment/mechanism/policy.py
-.venv/bin/python experiment/mechanism/pgm.py
-.venv/bin/python experiment/mechanism/aim.py
+.venv/bin/python -m experiment.checks.data_checks
+.venv/bin/python -m experiment.checks.policy_checks
+BLOWFISH_JAX_CACHE=/tmp/blowfish-pgm-checks .venv/bin/python -m experiment.checks.pgm_checks
+BLOWFISH_JAX_CACHE=/tmp/blowfish-aim-checks .venv/bin/python -m experiment.checks.aim_checks
 ```
 
-The exact Adult regression values are in
-[`adult/POLICY.md`](../experiment/studies/policy_comparison/adult/POLICY.md#reference-values).
-
-Do not simplify away these invariants:
-
-- never build the full joint distribution;
-- keep exact Blowfish sensitivity—it controls privacy noise;
-- keep the mechanism/evaluation boundary;
-- key caches by encoded domain and policy geometry; and
-- keep 1,000 fitting iterations because the bounded-policy arm needs them.
+Do not simplify away exact sensitivity, the mechanism/evaluation boundary,
+unbounded row-count measurement, eager projections, or the calibrated fitting
+iterations without a replacement study.

@@ -1,2924 +1,2846 @@
 {
-  "experiment": "age-theta",
+  "study": "theta_sweep",
+  "historical": true,
   "dataset": "adult",
-  "base_schema": {
-    "name": "adult",
-    "attrs": [
-      {
-        "name": "age",
-        "size": 73,
-        "ordinal": true,
-        "kind": "threshold",
-        "theta": 7
-      },
-      {
-        "name": "hours.per.week",
-        "size": 94,
-        "ordinal": true,
-        "kind": "threshold",
-        "theta": 8
-      },
-      {
-        "name": "education.num",
-        "size": 16,
-        "ordinal": true,
-        "kind": "threshold",
-        "theta": 2
-      },
-      {
-        "name": "workclass",
-        "size": 9,
-        "ordinal": false,
-        "kind": "partition",
-        "blocks": [
-          {
-            "name": "Government",
-            "values": [
-              "Federal-gov",
-              "State-gov",
-              "Local-gov"
-            ]
-          },
-          {
-            "name": "Private",
-            "values": [
-              "Private"
-            ]
-          },
-          {
-            "name": "SelfEmp",
-            "values": [
-              "Self-emp-not-inc",
-              "Self-emp-inc"
-            ]
-          },
-          {
-            "name": "Unclear",
-            "values": [
-              "Without-pay",
-              "Never-worked",
-              "?"
-            ]
-          }
-        ]
-      },
-      {
-        "name": "income",
-        "size": 2,
-        "ordinal": false,
-        "kind": "full"
-      },
-      {
-        "name": "fnlwgt",
-        "size": 20,
-        "ordinal": true,
-        "kind": "threshold",
-        "theta": 2
-      },
-      {
-        "name": "capital.gain",
-        "size": 9,
-        "ordinal": true,
-        "kind": "threshold",
-        "theta": 2
-      },
-      {
-        "name": "capital.loss",
-        "size": 10,
-        "ordinal": true,
-        "kind": "threshold",
-        "theta": 2
-      },
-      {
-        "name": "marital.status",
-        "size": 7,
-        "ordinal": false,
-        "kind": "full"
-      },
-      {
-        "name": "occupation",
-        "size": 15,
-        "ordinal": false,
-        "kind": "partition",
-        "blocks": [
-          {
-            "name": "Professional",
-            "values": [
-              "Prof-specialty",
-              "Exec-managerial",
-              "Tech-support"
-            ]
-          },
-          {
-            "name": "AdminSales",
-            "values": [
-              "Adm-clerical",
-              "Sales"
-            ]
-          },
-          {
-            "name": "BlueCollar",
-            "values": [
-              "Craft-repair",
-              "Machine-op-inspct",
-              "Transport-moving",
-              "Handlers-cleaners",
-              "Farming-fishing"
-            ]
-          },
-          {
-            "name": "Service",
-            "values": [
-              "Other-service",
-              "Priv-house-serv",
-              "Protective-serv"
-            ]
-          },
-          {
-            "name": "Unclear",
-            "values": [
-              "?",
-              "Armed-Forces"
-            ]
-          }
-        ]
-      },
-      {
-        "name": "relationship",
-        "size": 6,
-        "ordinal": false,
-        "kind": "full"
-      },
-      {
-        "name": "race",
-        "size": 5,
-        "ordinal": false,
-        "kind": "full"
-      },
-      {
-        "name": "sex",
-        "size": 2,
-        "ordinal": false,
-        "kind": "full"
-      },
-      {
-        "name": "native.country",
-        "size": 42,
-        "ordinal": false,
-        "kind": "partition",
-        "blocks": [
-          {
-            "name": "NorthAmerica",
-            "values": [
-              "United-States",
-              "Canada"
-            ]
-          },
-          {
-            "name": "LatinAmerica",
-            "values": [
-              "Mexico",
-              "Puerto-Rico",
-              "El-Salvador",
-              "Cuba",
-              "Jamaica",
-              "Dominican-Republic",
-              "Guatemala",
-              "Columbia",
-              "Haiti",
-              "Nicaragua",
-              "Peru",
-              "Ecuador",
-              "Trinadad&Tobago",
-              "Honduras"
-            ]
-          },
-          {
-            "name": "Europe",
-            "values": [
-              "Germany",
-              "England",
-              "Italy",
-              "Poland",
-              "Portugal",
-              "Greece",
-              "France",
-              "Ireland",
-              "Yugoslavia",
-              "Hungary",
-              "Scotland",
-              "Holand-Netherlands"
-            ]
-          },
-          {
-            "name": "Asia",
-            "values": [
-              "Philippines",
-              "India",
-              "China",
-              "Vietnam",
-              "Japan",
-              "Taiwan",
-              "Iran",
-              "Hong",
-              "Cambodia",
-              "Laos",
-              "Thailand"
-            ]
-          },
-          {
-            "name": "Unclear",
-            "values": [
-              "?",
-              "South",
-              "Outlying-US(Guam-USVI-etc)"
-            ]
-          }
-        ]
-      }
+  "domain": {
+    "age": 73,
+    "hours.per.week": 94,
+    "education.num": 16,
+    "workclass": 9,
+    "income": 2,
+    "fnlwgt": 20,
+    "capital.gain": 9,
+    "capital.loss": 10,
+    "marital.status": 7,
+    "occupation": 15,
+    "relationship": 6,
+    "race": 5,
+    "sex": 2,
+    "native.country": 42
+  },
+  "encoding": {
+    "age": {
+      "description": "historical encoded domain"
+    },
+    "hours.per.week": {
+      "description": "historical encoded domain"
+    },
+    "education.num": {
+      "description": "historical encoded domain"
+    },
+    "fnlwgt": {
+      "description": "historical encoded domain"
+    },
+    "capital.gain": {
+      "description": "historical encoded domain"
+    },
+    "capital.loss": {
+      "description": "historical encoded domain"
+    }
+  },
+  "thresholds": {
+    "age": 7,
+    "hours.per.week": 8,
+    "education.num": 2,
+    "fnlwgt": 2,
+    "capital.gain": 2,
+    "capital.loss": 2
+  },
+  "historical_non_threshold_policies": {
+    "workclass": {
+      "kind": "partition",
+      "blocks": [
+        {
+          "name": "Government",
+          "values": [
+            "Federal-gov",
+            "State-gov",
+            "Local-gov"
+          ]
+        },
+        {
+          "name": "Private",
+          "values": [
+            "Private"
+          ]
+        },
+        {
+          "name": "SelfEmp",
+          "values": [
+            "Self-emp-not-inc",
+            "Self-emp-inc"
+          ]
+        },
+        {
+          "name": "Unclear",
+          "values": [
+            "Without-pay",
+            "Never-worked",
+            "?"
+          ]
+        }
+      ]
+    },
+    "occupation": {
+      "kind": "partition",
+      "blocks": [
+        {
+          "name": "Professional",
+          "values": [
+            "Prof-specialty",
+            "Exec-managerial",
+            "Tech-support"
+          ]
+        },
+        {
+          "name": "AdminSales",
+          "values": [
+            "Adm-clerical",
+            "Sales"
+          ]
+        },
+        {
+          "name": "BlueCollar",
+          "values": [
+            "Craft-repair",
+            "Machine-op-inspct",
+            "Transport-moving",
+            "Handlers-cleaners",
+            "Farming-fishing"
+          ]
+        },
+        {
+          "name": "Service",
+          "values": [
+            "Other-service",
+            "Priv-house-serv",
+            "Protective-serv"
+          ]
+        },
+        {
+          "name": "Unclear",
+          "values": [
+            "?",
+            "Armed-Forces"
+          ]
+        }
+      ]
+    },
+    "native.country": {
+      "kind": "partition",
+      "blocks": [
+        {
+          "name": "NorthAmerica",
+          "values": [
+            "United-States",
+            "Canada"
+          ]
+        },
+        {
+          "name": "LatinAmerica",
+          "values": [
+            "Mexico",
+            "Puerto-Rico",
+            "El-Salvador",
+            "Cuba",
+            "Jamaica",
+            "Dominican-Republic",
+            "Guatemala",
+            "Columbia",
+            "Haiti",
+            "Nicaragua",
+            "Peru",
+            "Ecuador",
+            "Trinadad&Tobago",
+            "Honduras"
+          ]
+        },
+        {
+          "name": "Europe",
+          "values": [
+            "Germany",
+            "England",
+            "Italy",
+            "Poland",
+            "Portugal",
+            "Greece",
+            "France",
+            "Ireland",
+            "Yugoslavia",
+            "Hungary",
+            "Scotland",
+            "Holand-Netherlands"
+          ]
+        },
+        {
+          "name": "Asia",
+          "values": [
+            "Philippines",
+            "India",
+            "China",
+            "Vietnam",
+            "Japan",
+            "Taiwan",
+            "Iran",
+            "Hong",
+            "Cambodia",
+            "Laos",
+            "Thailand"
+          ]
+        },
+        {
+          "name": "Unclear",
+          "values": [
+            "?",
+            "South",
+            "Outlying-US(Guam-USVI-etc)"
+          ]
+        }
+      ]
+    }
+  },
+  "grid": {
+    "rho": [
+      0.16
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "relations": [
+      "bounded"
+    ],
+    "measurements": [
+      "standard",
+      "policy"
     ]
   },
-  "axis": {
-    "index": 0,
-    "name": "age",
-    "size": 73,
-    "base_theta": 7,
-    "theta_units": "observed-value rank steps"
+  "sweep": {
+    "parameter": "theta",
+    "attribute": "age",
+    "values": [
+      1,
+      2,
+      4,
+      7,
+      10,
+      20,
+      40,
+      72
+    ],
+    "units": "observed-value rank steps"
   },
-  "rho": 0.16,
-  "thetas": [
-    1,
-    2,
-    4,
-    7,
-    10,
-    20,
-    40,
-    72
-  ],
-  "seeds": [
-    0,
-    1,
-    2,
-    3,
-    4
-  ],
-  "relations": [
-    "bounded"
-  ],
-  "rows": [
+  "runs": [
     {
+      "rho": 0.16,
+      "seed": 0,
+      "relation": "bounded",
+      "measurement": "standard",
       "theta": null,
-      "rho": 0.16,
-      "seed": 0,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": false,
-      "age_range": {
-        "1-2": 21.730173509697114,
-        "3-5": 43.12679800337063,
-        "6-10": 78.09382094116128,
-        "11-20": 142.75116192782008,
-        ">20": 167.2962854074996
+      "range_error": {
+        "age": {
+          "1-2": 21.730173509697114,
+          "3-5": 43.12679800337063,
+          "6-10": 78.09382094116128,
+          "11-20": 142.75116192782008,
+          ">20": 167.2962854074996
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 1,
+      "relation": "bounded",
+      "measurement": "standard",
       "theta": null,
-      "rho": 0.16,
-      "seed": 1,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": false,
-      "age_range": {
-        "1-2": 19.722946399178696,
-        "3-5": 34.69100195735573,
-        "6-10": 54.93071934252793,
-        "11-20": 85.51251927618924,
-        ">20": 120.52141903259403
+      "range_error": {
+        "age": {
+          "1-2": 19.722946399178696,
+          "3-5": 34.69100195735573,
+          "6-10": 54.93071934252793,
+          "11-20": 85.51251927618924,
+          ">20": 120.52141903259403
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 2,
+      "relation": "bounded",
+      "measurement": "standard",
       "theta": null,
-      "rho": 0.16,
-      "seed": 2,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": false,
-      "age_range": {
-        "1-2": 15.249486755347544,
-        "3-5": 20.62967208269562,
-        "6-10": 23.141414943721507,
-        "11-20": 31.009937244773315,
-        ">20": 53.58099375119002
+      "range_error": {
+        "age": {
+          "1-2": 15.249486755347544,
+          "3-5": 20.62967208269562,
+          "6-10": 23.141414943721507,
+          "11-20": 31.009937244773315,
+          ">20": 53.58099375119002
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 3,
+      "relation": "bounded",
+      "measurement": "standard",
       "theta": null,
-      "rho": 0.16,
-      "seed": 3,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": false,
-      "age_range": {
-        "1-2": 20.207413382953575,
-        "3-5": 34.07876471850592,
-        "6-10": 51.82570953717554,
-        "11-20": 71.4593382200738,
-        ">20": 75.05870401029551
+      "range_error": {
+        "age": {
+          "1-2": 20.207413382953575,
+          "3-5": 34.07876471850592,
+          "6-10": 51.82570953717554,
+          "11-20": 71.4593382200738,
+          ">20": 75.05870401029551
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 4,
+      "relation": "bounded",
+      "measurement": "standard",
       "theta": null,
-      "rho": 0.16,
-      "seed": 4,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": false,
-      "age_range": {
-        "1-2": 20.04295960815588,
-        "3-5": 37.403311669695526,
-        "6-10": 61.4659104283161,
-        "11-20": 102.88708917243709,
-        ">20": 150.55665024838206
+      "range_error": {
+        "age": {
+          "1-2": 20.04295960815588,
+          "3-5": 37.403311669695526,
+          "6-10": 61.4659104283161,
+          "11-20": 102.88708917243709,
+          ">20": 150.55665024838206
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 0,
+      "relation": "bounded",
+      "measurement": "policy",
       "theta": 1,
-      "rho": 0.16,
-      "seed": 0,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 10.241243871399142,
-        "3-5": 9.99954291605313,
-        "6-10": 11.010331264708144,
-        "11-20": 10.72557403198244,
-        ">20": 10.482705323995727
+      "range_error": {
+        "age": {
+          "1-2": 10.241243871399142,
+          "3-5": 9.99954291605313,
+          "6-10": 11.010331264708144,
+          "11-20": 10.72557403198244,
+          ">20": 10.482705323995727
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 1,
+      "relation": "bounded",
+      "measurement": "policy",
       "theta": 1,
-      "rho": 0.16,
-      "seed": 1,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 8.600004443764368,
-        "3-5": 8.75125240820399,
-        "6-10": 8.97746594865496,
-        "11-20": 9.17063511531659,
-        ">20": 9.080944221410068
+      "range_error": {
+        "age": {
+          "1-2": 8.600004443764368,
+          "3-5": 8.75125240820399,
+          "6-10": 8.97746594865496,
+          "11-20": 9.17063511531659,
+          ">20": 9.080944221410068
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 2,
+      "relation": "bounded",
+      "measurement": "policy",
       "theta": 1,
-      "rho": 0.16,
-      "seed": 2,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 10.684299467340962,
-        "3-5": 11.62733133066907,
-        "6-10": 10.65423297045581,
-        "11-20": 11.438439879339404,
-        ">20": 10.450694210870942
+      "range_error": {
+        "age": {
+          "1-2": 10.684299467340962,
+          "3-5": 11.62733133066907,
+          "6-10": 10.65423297045581,
+          "11-20": 11.438439879339404,
+          ">20": 10.450694210870942
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 3,
+      "relation": "bounded",
+      "measurement": "policy",
       "theta": 1,
-      "rho": 0.16,
-      "seed": 3,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 9.957946392936302,
-        "3-5": 10.730522461081565,
-        "6-10": 10.509383752599133,
-        "11-20": 10.510280284447317,
-        ">20": 10.118376239999106
+      "range_error": {
+        "age": {
+          "1-2": 9.957946392936302,
+          "3-5": 10.730522461081565,
+          "6-10": 10.509383752599133,
+          "11-20": 10.510280284447317,
+          ">20": 10.118376239999106
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 4,
+      "relation": "bounded",
+      "measurement": "policy",
       "theta": 1,
-      "rho": 0.16,
-      "seed": 4,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 9.39827231050658,
-        "3-5": 10.069092194826204,
-        "6-10": 10.906380509744324,
-        "11-20": 9.748192147450181,
-        ">20": 9.768386703365119
+      "range_error": {
+        "age": {
+          "1-2": 9.39827231050658,
+          "3-5": 10.069092194826204,
+          "6-10": 10.906380509744324,
+          "11-20": 9.748192147450181,
+          ">20": 9.768386703365119
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 0,
+      "relation": "bounded",
+      "measurement": "policy",
       "theta": 2,
-      "rho": 0.16,
-      "seed": 0,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 11.596227994640842,
-        "3-5": 13.869885645391737,
-        "6-10": 13.675045955569642,
-        "11-20": 13.49349970252383,
-        ">20": 13.46983185858154
+      "range_error": {
+        "age": {
+          "1-2": 11.596227994640842,
+          "3-5": 13.869885645391737,
+          "6-10": 13.675045955569642,
+          "11-20": 13.49349970252383,
+          ">20": 13.46983185858154
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 1,
+      "relation": "bounded",
+      "measurement": "policy",
       "theta": 2,
-      "rho": 0.16,
-      "seed": 1,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 13.300691951399862,
-        "3-5": 15.021204735548126,
-        "6-10": 15.991847107486109,
-        "11-20": 16.692848632513922,
-        ">20": 15.277425242525855
+      "range_error": {
+        "age": {
+          "1-2": 13.300691951399862,
+          "3-5": 15.021204735548126,
+          "6-10": 15.991847107486109,
+          "11-20": 16.692848632513922,
+          ">20": 15.277425242525855
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 2,
+      "relation": "bounded",
+      "measurement": "policy",
       "theta": 2,
-      "rho": 0.16,
-      "seed": 2,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 12.92930106074999,
-        "3-5": 15.56905398082586,
-        "6-10": 16.065092647249035,
-        "11-20": 15.383361585377429,
-        ">20": 14.54866400215749
+      "range_error": {
+        "age": {
+          "1-2": 12.92930106074999,
+          "3-5": 15.56905398082586,
+          "6-10": 16.065092647249035,
+          "11-20": 15.383361585377429,
+          ">20": 14.54866400215749
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 3,
+      "relation": "bounded",
+      "measurement": "policy",
       "theta": 2,
-      "rho": 0.16,
-      "seed": 3,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 13.295537363438909,
-        "3-5": 17.02026000513266,
-        "6-10": 15.727894488387722,
-        "11-20": 15.645270275141975,
-        ">20": 14.593761598177345
+      "range_error": {
+        "age": {
+          "1-2": 13.295537363438909,
+          "3-5": 17.02026000513266,
+          "6-10": 15.727894488387722,
+          "11-20": 15.645270275141975,
+          ">20": 14.593761598177345
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 4,
+      "relation": "bounded",
+      "measurement": "policy",
       "theta": 2,
-      "rho": 0.16,
-      "seed": 4,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 15.30745477838754,
-        "3-5": 16.029014338128817,
-        "6-10": 15.65528857489689,
-        "11-20": 16.06177043223152,
-        ">20": 15.588821112381924
+      "range_error": {
+        "age": {
+          "1-2": 15.30745477838754,
+          "3-5": 16.029014338128817,
+          "6-10": 15.65528857489689,
+          "11-20": 16.06177043223152,
+          ">20": 15.588821112381924
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 0,
+      "relation": "bounded",
+      "measurement": "policy",
       "theta": 4,
-      "rho": 0.16,
-      "seed": 0,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 15.235994888038189,
-        "3-5": 22.231408412587037,
-        "6-10": 24.755515300380537,
-        "11-20": 22.492814545221368,
-        ">20": 23.37451299970661
+      "range_error": {
+        "age": {
+          "1-2": 15.235994888038189,
+          "3-5": 22.231408412587037,
+          "6-10": 24.755515300380537,
+          "11-20": 22.492814545221368,
+          ">20": 23.37451299970661
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 1,
+      "relation": "bounded",
+      "measurement": "policy",
       "theta": 4,
-      "rho": 0.16,
-      "seed": 1,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 14.247115626242788,
-        "3-5": 20.451970401937235,
-        "6-10": 22.47246606677291,
-        "11-20": 23.939741309600446,
-        ">20": 20.068503507988645
+      "range_error": {
+        "age": {
+          "1-2": 14.247115626242788,
+          "3-5": 20.451970401937235,
+          "6-10": 22.47246606677291,
+          "11-20": 23.939741309600446,
+          ">20": 20.068503507988645
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 2,
+      "relation": "bounded",
+      "measurement": "policy",
       "theta": 4,
-      "rho": 0.16,
-      "seed": 2,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 16.09370164738223,
-        "3-5": 20.824086182825457,
-        "6-10": 24.99125915597503,
-        "11-20": 24.949104690472588,
-        ">20": 25.512166939298957
+      "range_error": {
+        "age": {
+          "1-2": 16.09370164738223,
+          "3-5": 20.824086182825457,
+          "6-10": 24.99125915597503,
+          "11-20": 24.949104690472588,
+          ">20": 25.512166939298957
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 3,
+      "relation": "bounded",
+      "measurement": "policy",
       "theta": 4,
-      "rho": 0.16,
-      "seed": 3,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 12.95265822117522,
-        "3-5": 19.91399601906722,
-        "6-10": 22.69261906781269,
-        "11-20": 20.735948076509583,
-        ">20": 18.921350748897375
+      "range_error": {
+        "age": {
+          "1-2": 12.95265822117522,
+          "3-5": 19.91399601906722,
+          "6-10": 22.69261906781269,
+          "11-20": 20.735948076509583,
+          ">20": 18.921350748897375
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
+      "rho": 0.16,
+      "seed": 4,
+      "relation": "bounded",
+      "measurement": "policy",
       "theta": 4,
-      "rho": 0.16,
-      "seed": 4,
-      "bounded": true,
-      "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 16.165705968370137,
-        "3-5": 21.668367266468028,
-        "6-10": 23.022597202181075,
-        "11-20": 23.06778701499504,
-        ">20": 20.523361407252366
+      "range_error": {
+        "age": {
+          "1-2": 16.165705968370137,
+          "3-5": 21.668367266468028,
+          "6-10": 23.022597202181075,
+          "11-20": 23.06778701499504,
+          ">20": 20.523361407252366
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ]
       ]
     },
     {
-      "theta": 7,
       "rho": 0.16,
       "seed": 0,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 17.532450953577953,
-        "3-5": 26.937531508495397,
-        "6-10": 25.924885840084343,
-        "11-20": 26.97758495645424,
-        ">20": 31.148531072946046
+      "measurement": "policy",
+      "theta": 7,
+      "range_error": {
+        "age": {
+          "1-2": 17.532450953577953,
+          "3-5": 26.937531508495397,
+          "6-10": 25.924885840084343,
+          "11-20": 26.97758495645424,
+          ">20": 31.148531072946046
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ]
       ]
     },
     {
-      "theta": 7,
       "rho": 0.16,
       "seed": 1,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 17.020806993753336,
-        "3-5": 23.92745713864018,
-        "6-10": 34.36194461979619,
-        "11-20": 40.66538325215444,
-        ">20": 35.43111146414154
+      "measurement": "policy",
+      "theta": 7,
+      "range_error": {
+        "age": {
+          "1-2": 17.020806993753336,
+          "3-5": 23.92745713864018,
+          "6-10": 34.36194461979619,
+          "11-20": 40.66538325215444,
+          ">20": 35.43111146414154
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ]
       ]
     },
     {
-      "theta": 7,
       "rho": 0.16,
       "seed": 2,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 17.376854225060075,
-        "3-5": 27.72576223478319,
-        "6-10": 34.50569005282038,
-        "11-20": 31.78270715587399,
-        ">20": 31.768341348714294
+      "measurement": "policy",
+      "theta": 7,
+      "range_error": {
+        "age": {
+          "1-2": 17.376854225060075,
+          "3-5": 27.72576223478319,
+          "6-10": 34.50569005282038,
+          "11-20": 31.78270715587399,
+          ">20": 31.768341348714294
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 7,
       "rho": 0.16,
       "seed": 3,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 18.552358362075342,
-        "3-5": 25.612512267949178,
-        "6-10": 29.03260787359233,
-        "11-20": 26.06305708723158,
-        ">20": 26.111737123394853
+      "measurement": "policy",
+      "theta": 7,
+      "range_error": {
+        "age": {
+          "1-2": 18.552358362075342,
+          "3-5": 25.612512267949178,
+          "6-10": 29.03260787359233,
+          "11-20": 26.06305708723158,
+          ">20": 26.111737123394853
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 7,
       "rho": 0.16,
       "seed": 4,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 19.30773686934363,
-        "3-5": 29.50458478044746,
-        "6-10": 29.692319481142558,
-        "11-20": 35.21795437914241,
-        ">20": 35.70061850598783
+      "measurement": "policy",
+      "theta": 7,
+      "range_error": {
+        "age": {
+          "1-2": 19.30773686934363,
+          "3-5": 29.50458478044746,
+          "6-10": 29.692319481142558,
+          "11-20": 35.21795437914241,
+          ">20": 35.70061850598783
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 10,
       "rho": 0.16,
       "seed": 0,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 17.55528614016013,
-        "3-5": 29.911922389440836,
-        "6-10": 43.947032121423454,
-        "11-20": 53.938342761869784,
-        ">20": 56.196427065680304
+      "measurement": "policy",
+      "theta": 10,
+      "range_error": {
+        "age": {
+          "1-2": 17.55528614016013,
+          "3-5": 29.911922389440836,
+          "6-10": 43.947032121423454,
+          "11-20": 53.938342761869784,
+          ">20": 56.196427065680304
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 10,
       "rho": 0.16,
       "seed": 1,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 19.416288217882393,
-        "3-5": 31.78865425903589,
-        "6-10": 47.43151009479914,
-        "11-20": 54.619309574929474,
-        ">20": 50.57002873089393
+      "measurement": "policy",
+      "theta": 10,
+      "range_error": {
+        "age": {
+          "1-2": 19.416288217882393,
+          "3-5": 31.78865425903589,
+          "6-10": 47.43151009479914,
+          "11-20": 54.619309574929474,
+          ">20": 50.57002873089393
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 10,
       "rho": 0.16,
       "seed": 2,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 18.252524978501963,
-        "3-5": 25.577725538289016,
-        "6-10": 26.11443874552782,
-        "11-20": 26.850201330522925,
-        ">20": 34.493377963507555
+      "measurement": "policy",
+      "theta": 10,
+      "range_error": {
+        "age": {
+          "1-2": 18.252524978501963,
+          "3-5": 25.577725538289016,
+          "6-10": 26.11443874552782,
+          "11-20": 26.850201330522925,
+          ">20": 34.493377963507555
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 10,
       "rho": 0.16,
       "seed": 3,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 15.509289901588168,
-        "3-5": 21.42436922504636,
-        "6-10": 28.55004616113496,
-        "11-20": 30.671441761138045,
-        ">20": 24.095456509915
+      "measurement": "policy",
+      "theta": 10,
+      "range_error": {
+        "age": {
+          "1-2": 15.509289901588168,
+          "3-5": 21.42436922504636,
+          "6-10": 28.55004616113496,
+          "11-20": 30.671441761138045,
+          ">20": 24.095456509915
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 10,
       "rho": 0.16,
       "seed": 4,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 16.676175600624696,
-        "3-5": 22.29072718255282,
-        "6-10": 30.06059779512251,
-        "11-20": 41.35160457496372,
-        ">20": 39.573975724702834
+      "measurement": "policy",
+      "theta": 10,
+      "range_error": {
+        "age": {
+          "1-2": 16.676175600624696,
+          "3-5": 22.29072718255282,
+          "6-10": 30.06059779512251,
+          "11-20": 41.35160457496372,
+          ">20": 39.573975724702834
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 20,
       "rho": 0.16,
       "seed": 0,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 22.123485759191542,
-        "3-5": 36.67201662479573,
-        "6-10": 44.91713632738099,
-        "11-20": 53.806739671320436,
-        ">20": 80.73898164502731
+      "measurement": "policy",
+      "theta": 20,
+      "range_error": {
+        "age": {
+          "1-2": 22.123485759191542,
+          "3-5": 36.67201662479573,
+          "6-10": 44.91713632738099,
+          "11-20": 53.806739671320436,
+          ">20": 80.73898164502731
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ]
       ]
     },
     {
-      "theta": 20,
       "rho": 0.16,
       "seed": 1,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 20.49565297989938,
-        "3-5": 42.4907107921027,
-        "6-10": 58.209757584784064,
-        "11-20": 57.12450745708406,
-        ">20": 71.22162352859013
+      "measurement": "policy",
+      "theta": 20,
+      "range_error": {
+        "age": {
+          "1-2": 20.49565297989938,
+          "3-5": 42.4907107921027,
+          "6-10": 58.209757584784064,
+          "11-20": 57.12450745708406,
+          ">20": 71.22162352859013
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ]
       ]
     },
     {
-      "theta": 20,
       "rho": 0.16,
       "seed": 2,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 22.087636022794985,
-        "3-5": 38.301121062952674,
-        "6-10": 49.18527574258394,
-        "11-20": 61.33717282377293,
-        ">20": 121.23851048815973
+      "measurement": "policy",
+      "theta": 20,
+      "range_error": {
+        "age": {
+          "1-2": 22.087636022794985,
+          "3-5": 38.301121062952674,
+          "6-10": 49.18527574258394,
+          "11-20": 61.33717282377293,
+          ">20": 121.23851048815973
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 20,
       "rho": 0.16,
       "seed": 3,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 24.828734878460537,
-        "3-5": 34.487911636157875,
-        "6-10": 41.526077139371054,
-        "11-20": 46.82077633023597,
-        ">20": 56.98242828898855
+      "measurement": "policy",
+      "theta": 20,
+      "range_error": {
+        "age": {
+          "1-2": 24.828734878460537,
+          "3-5": 34.487911636157875,
+          "6-10": 41.526077139371054,
+          "11-20": 46.82077633023597,
+          ">20": 56.98242828898855
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 20,
       "rho": 0.16,
       "seed": 4,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 25.865111828772374,
-        "3-5": 43.60688721977808,
-        "6-10": 66.61224621715108,
-        "11-20": 98.06010421628511,
-        ">20": 139.98914872282333
+      "measurement": "policy",
+      "theta": 20,
+      "range_error": {
+        "age": {
+          "1-2": 25.865111828772374,
+          "3-5": 43.60688721977808,
+          "6-10": 66.61224621715108,
+          "11-20": 98.06010421628511,
+          ">20": 139.98914872282333
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 40,
       "rho": 0.16,
       "seed": 0,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 20.785425564933057,
-        "3-5": 38.49433081891843,
-        "6-10": 55.7478430331816,
-        "11-20": 68.89942393830113,
-        ">20": 112.0232024193611
+      "measurement": "policy",
+      "theta": 40,
+      "range_error": {
+        "age": {
+          "1-2": 20.785425564933057,
+          "3-5": 38.49433081891843,
+          "6-10": 55.7478430331816,
+          "11-20": 68.89942393830113,
+          ">20": 112.0232024193611
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 40,
       "rho": 0.16,
       "seed": 1,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 19.464522563226407,
-        "3-5": 28.787624684876832,
-        "6-10": 35.406054111869835,
-        "11-20": 49.70458563579614,
-        ">20": 61.3127851042461
+      "measurement": "policy",
+      "theta": 40,
+      "range_error": {
+        "age": {
+          "1-2": 19.464522563226407,
+          "3-5": 28.787624684876832,
+          "6-10": 35.406054111869835,
+          "11-20": 49.70458563579614,
+          ">20": 61.3127851042461
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ]
       ]
     },
     {
-      "theta": 40,
       "rho": 0.16,
       "seed": 2,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 22.309779866873164,
-        "3-5": 44.883435756145126,
-        "6-10": 79.73281567941123,
-        "11-20": 132.26163500475593,
-        ">20": 211.52116540425115
+      "measurement": "policy",
+      "theta": 40,
+      "range_error": {
+        "age": {
+          "1-2": 22.309779866873164,
+          "3-5": 44.883435756145126,
+          "6-10": 79.73281567941123,
+          "11-20": 132.26163500475593,
+          ">20": 211.52116540425115
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 40,
       "rho": 0.16,
       "seed": 3,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 17.091014968521918,
-        "3-5": 30.130981856550907,
-        "6-10": 41.806144413727225,
-        "11-20": 57.159924315002065,
-        ">20": 102.53352279755593
+      "measurement": "policy",
+      "theta": 40,
+      "range_error": {
+        "age": {
+          "1-2": 17.091014968521918,
+          "3-5": 30.130981856550907,
+          "6-10": 41.806144413727225,
+          "11-20": 57.159924315002065,
+          ">20": 102.53352279755593
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 40,
       "rho": 0.16,
       "seed": 4,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 22.727148881078303,
-        "3-5": 37.09313433688246,
-        "6-10": 53.22902527870159,
-        "11-20": 80.76656255199877,
-        ">20": 150.77259562441057
+      "measurement": "policy",
+      "theta": 40,
+      "range_error": {
+        "age": {
+          "1-2": 22.727148881078303,
+          "3-5": 37.09313433688246,
+          "6-10": 53.22902527870159,
+          "11-20": 80.76656255199877,
+          ">20": 150.77259562441057
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 72,
       "rho": 0.16,
       "seed": 0,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 18.59996655348479,
-        "3-5": 32.28823363091949,
-        "6-10": 48.880669190063756,
-        "11-20": 56.534691070743605,
-        ">20": 105.87531002807367
+      "measurement": "policy",
+      "theta": 72,
+      "range_error": {
+        "age": {
+          "1-2": 18.59996655348479,
+          "3-5": 32.28823363091949,
+          "6-10": 48.880669190063756,
+          "11-20": 56.534691070743605,
+          ">20": 105.87531002807367
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 72,
       "rho": 0.16,
       "seed": 1,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 19.019772024762165,
-        "3-5": 31.235533949038775,
-        "6-10": 45.40359101929673,
-        "11-20": 70.22756733946146,
-        ">20": 97.15703125617766
+      "measurement": "policy",
+      "theta": 72,
+      "range_error": {
+        "age": {
+          "1-2": 19.019772024762165,
+          "3-5": 31.235533949038775,
+          "6-10": 45.40359101929673,
+          "11-20": 70.22756733946146,
+          ">20": 97.15703125617766
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 72,
       "rho": 0.16,
       "seed": 2,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 19.506802953779797,
-        "3-5": 37.94939782621105,
-        "6-10": 59.43690083737532,
-        "11-20": 94.84687547244314,
-        ">20": 167.4673700843314
+      "measurement": "policy",
+      "theta": 72,
+      "range_error": {
+        "age": {
+          "1-2": 19.506802953779797,
+          "3-5": 37.94939782621105,
+          "6-10": 59.43690083737532,
+          "11-20": 94.84687547244314,
+          ">20": 167.4673700843314
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 72,
       "rho": 0.16,
       "seed": 3,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 17.391892530768676,
-        "3-5": 29.790231192010705,
-        "6-10": 44.13915394294809,
-        "11-20": 67.22752027642252,
-        ">20": 122.69267506571175
+      "measurement": "policy",
+      "theta": 72,
+      "range_error": {
+        "age": {
+          "1-2": 17.391892530768676,
+          "3-5": 29.790231192010705,
+          "6-10": 44.13915394294809,
+          "11-20": 67.22752027642252,
+          ">20": 122.69267506571175
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     },
     {
-      "theta": 72,
       "rho": 0.16,
       "seed": 4,
-      "bounded": true,
       "relation": "bounded",
-      "policy": true,
-      "age_range": {
-        "1-2": 19.00254314506341,
-        "3-5": 35.15089775895711,
-        "6-10": 51.63871943305279,
-        "11-20": 59.05463896534196,
-        ">20": 115.63221078771542
+      "measurement": "policy",
+      "theta": 72,
+      "range_error": {
+        "age": {
+          "1-2": 19.00254314506341,
+          "3-5": 35.15089775895711,
+          "6-10": 51.63871943305279,
+          "11-20": 59.05463896534196,
+          ">20": 115.63221078771542
+        }
       },
-      "age_picks": 1,
-      "distinct": 10,
-      "picked": [
+      "selected": [
         [
-          8,
-          10
+          "marital.status",
+          "relationship"
         ],
         [
-          10,
-          12
+          "relationship",
+          "sex"
         ],
         [
-          2,
-          9
+          "education.num",
+          "occupation"
         ],
         [
-          4,
-          10
+          "income",
+          "relationship"
         ],
         [
-          3,
-          9
+          "workclass",
+          "occupation"
         ],
         [
-          0,
-          8
+          "age",
+          "marital.status"
         ],
         [
-          9,
-          12
+          "occupation",
+          "sex"
         ],
         [
-          4,
-          9
+          "income",
+          "occupation"
         ],
         [
-          1,
-          4
+          "hours.per.week",
+          "income"
         ],
         [
-          2,
-          10
+          "education.num",
+          "relationship"
         ]
       ]
     }
