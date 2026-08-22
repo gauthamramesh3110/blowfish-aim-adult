@@ -108,10 +108,8 @@ income × sex                   4 cells       8 edges  0.7303 / 0.8660
 
 ### Result status
 
-The committed sweep and its convergence readings were produced with the
-previous quantile/rank encoding and partition policies. They are stale for this
-fixed-width, full-categorical policy and must be regenerated before drawing
-utility conclusions.
+The committed 100-run sweep uses this fixed-width, threshold-only policy. Its
+measured utility is documented in [`RESULT.md`](RESULT.md).
 
 ### Core invariants
 
@@ -125,5 +123,4 @@ utility conclusions.
 | Private-PGM marginal order | matches product-edge C order |
 | Private-PGM query and adjoint | equal `Graph.transform` and `Graph.back` |
 
-The algebraic invariants above are current. Utility reference values will be
-added only after a new matched sweep is complete.
+The algebraic invariants above and the saved utility sweep are current.

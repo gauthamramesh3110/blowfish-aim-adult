@@ -1,238 +1,169 @@
-"""Render a threshold-radius sweep as report-ready SVG figures."""
+"""Regenerate threshold-radius SVG and PDF figures with Matplotlib."""
 import argparse
-import math
 import statistics
 from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.colors import TwoSlopeNorm  # noqa: E402
+import numpy as np  # noqa: E402
 
 from experiment.evaluation import results
 
 
 BANDS = ["1-2", "3-5", "6-10", "11-20", ">20"]
-CSS = (":root{--sf:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--mut:#898781;"
-       "--gr:#e1e0d9;--ax:#c3c2b7;--s1:#2a78d6;--s2:#eb6834;}"
-       "@media (prefers-color-scheme:dark){:root{--sf:#1a1a19;--ink:#ffffff;"
-       "--ink2:#c3c2b7;--mut:#898781;--gr:#2c2c2a;--ax:#383835;--s1:#3987e5;"
-       "--s2:#d95926;}}"
-       ".t{font:13px system-ui,sans-serif;fill:var(--ink2)}"
-       ".ti{font:600 15px system-ui,sans-serif;fill:var(--ink)}"
-       ".sub{font:12px system-ui,sans-serif;fill:var(--mut)}"
-       ".lb{font:600 12px system-ui,sans-serif;fill:var(--ink)}")
+COLORS = {"bounded": "#2a78d6", "unbounded": "#eb6834"}
 
 
-def avg(values):
-    return statistics.fmean(values)
+def style():
+    plt.rcParams.update({
+        "figure.facecolor": "white",
+        "axes.facecolor": "#fcfcfb",
+        "axes.edgecolor": "#b8b7b0",
+        "axes.labelcolor": "#52514e",
+        "axes.titleweight": "bold",
+        "axes.titlesize": 11,
+        "axes.labelsize": 9,
+        "font.family": "DejaVu Sans",
+        "font.size": 9,
+        "grid.color": "#deddd6",
+        "grid.linewidth": 0.7,
+        "legend.frameon": False,
+        "svg.hashsalt": "blowfish-aim-theta",
+        "xtick.color": "#52514e",
+        "ytick.color": "#52514e",
+    })
 
 
-def load(path, relation):
-    result = results.load(path, "theta_sweep")
-    if relation not in result["grid"]["relations"]:
-        raise ValueError(f"relation {relation!r} is absent from {path}")
-
-    name = result["sweep"]["attribute"]
-    rows = [r for r in result["runs"] if r["relation"] == relation]
-    standard = [r for r in rows if r["measurement"] == "standard"]
-    if not standard:
-        raise ValueError("result has no standard-DP baseline")
+def summary(result, relation):
+    attribute = result["sweep"]["attribute"]
+    rows = [run for run in result["runs"] if run["relation"] == relation]
+    standard_rows = [run for run in rows if run["measurement"] == "standard"]
     bands = [band for band in BANDS
-             if all(band in r["range_error"][name] for r in rows)]
-    result["_bands"] = bands
-    standard_mean = {band: avg([r["range_error"][name][band] for r in standard])
-                     for band in bands}
-    policy_mean = {
-        theta: {band: avg([r["range_error"][name][band] for r in rows
-                           if r["measurement"] == "policy" and r["theta"] == theta])
-                for band in bands}
+             if all(band in run["range_error"][attribute] for run in rows)]
+    standard = {
+        band: statistics.fmean(
+            run["range_error"][attribute][band] for run in standard_rows)
+        for band in bands
+    }
+    policy = {
+        theta: {
+            band: statistics.fmean(
+                run["range_error"][attribute][band] for run in rows
+                if run["measurement"] == "policy" and run["theta"] == theta)
+            for band in bands
+        }
         for theta in result["sweep"]["values"]
     }
-    return result, standard_mean, policy_mean
+    return bands, standard, policy
 
 
-def save(path, parts):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(parts) + "\n</svg>\n", encoding="utf-8")
+def finish(fig, path):
+    fig.savefig(path, format="svg", bbox_inches="tight", metadata={"Date": None})
+    fig.savefig(path.with_suffix(".pdf"), format="pdf", bbox_inches="tight",
+                metadata={"CreationDate": None, "ModDate": None})
+    plt.close(fig)
     print("wrote", path)
 
 
-def error_curves(result, standard, policy, relation, out):
-    """Five panels: absolute error against theta and standard-DP baseline."""
+def error_curves(result, relations, out):
     thetas = result["sweep"]["values"]
-    bands = result["_bands"]
-    name = result["sweep"]["attribute"]
-    units = result["sweep"]["units"]
-    current = result["thresholds"][name]
-    title = name.replace("_", " ").title()
-    w, h = 760, 690
-    left, right, top, bottom = 92, 154, 82, 54
-    gap = 18
-    panel_h = (h - top - bottom - gap * (len(bands) - 1)) / len(bands)
-
-    def x(theta):
-        lo, hi = math.log2(min(thetas)), math.log2(max(thetas))
-        return left + (w - left - right) * (math.log2(theta) - lo) / (hi - lo)
-
-    parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"'
-        f' width="{w}" height="{h}" role="img"'
-        f' aria-label="{title} range error by threshold radius">',
-        f"<style>{CSS}</style>",
-        f'<rect width="{w}" height="{h}" fill="var(--sf)"/>',
-        f'<text x="26" y="28" class="ti">{title} range error by policy threshold</text>',
-        f'<text x="26" y="48" class="sub">{relation.capitalize()} DP, '
-        f'rho = {result["grid"]["rho"][0]}, mean over {len(result["grid"]["seeds"])} seeds. '
-        'Lower is better; each panel has its own error scale.</text>',
-    ]
-
-    # One compact legend, matching the main experiment's line vocabulary.
-    lx, ly = w - right + 18, top - 22
-    parts.extend([
-        f'<line x1="{lx}" y1="{ly}" x2="{lx+28}" y2="{ly}"'
-        ' stroke="var(--s1)" stroke-width="2"/>',
-        f'<circle cx="{lx+14}" cy="{ly}" r="3.6" fill="var(--s1)"'
-        ' stroke="var(--sf)" stroke-width="1.5"/>',
-        f'<text x="{lx+36}" y="{ly+4}" class="lb">policy</text>',
-        f'<line x1="{lx}" y1="{ly+20}" x2="{lx+28}" y2="{ly+20}"'
-        ' stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="5 4"/>',
-        f'<text x="{lx+36}" y="{ly+24}" class="lb">standard DP</text>',
-    ])
-
-    for row, band in enumerate(bands):
-        y0 = top + row * (panel_h + gap)
-        values = [policy[t][band] for t in thetas]
-        ymax = max(values + [standard[band]]) * 1.18
-
-        def y(value):
-            return y0 + panel_h - value / ymax * panel_h
-
-        # Frame and restrained horizontal grid.
-        for fraction in (0.0, 0.5, 1.0):
-            value = ymax * fraction
-            yy = y(value)
-            parts.append(f'<line x1="{left}" y1="{yy:.1f}" x2="{w-right}"'
-                         f' y2="{yy:.1f}" stroke="var(--gr)" stroke-width="1"/>')
-            parts.append(f'<text x="{left-10}" y="{yy+4:.1f}" class="t"'
-                         f' text-anchor="end">{value:.0f}</text>')
-
-        # Current theta and the standard-DP baseline are reference rules.
-        parts.append(f'<line x1="{x(current):.1f}" y1="{y0:.1f}"'
-                     f' x2="{x(current):.1f}" y2="{y0+panel_h:.1f}"'
-                     ' stroke="var(--ax)" stroke-width="1" stroke-dasharray="3 3"/>')
-        parts.append(f'<line x1="{left}" y1="{y(standard[band]):.1f}"'
-                     f' x2="{w-right}" y2="{y(standard[band]):.1f}"'
-                     ' stroke="var(--ink2)" stroke-width="1.5"'
-                     ' stroke-dasharray="5 4"/>')
-        parts.append(f'<text x="{w-right+8}" y="{y(standard[band])+4:.1f}"'
-                     f' class="sub">standard DP {standard[band]:.1f}</text>')
-        # Keep the panel label away from the middle y tick, which shares the
-        # vertical centre of every small multiple.
-        parts.append(f'<text x="{left-10}" y="{y0+18:.1f}" class="lb"'
-                     f' text-anchor="end">{band}</text>')
-
-        points = [(x(theta), y(policy[theta][band])) for theta in thetas]
-        d = " L".join(f"{xx:.1f} {yy:.1f}" for xx, yy in points)
-        parts.append(f'<path d="M{d}" fill="none" stroke="var(--s1)"'
-                     ' stroke-width="2" stroke-linejoin="round"/>')
-        for theta, (xx, yy) in zip(thetas, points):
-            parts.append(f'<circle cx="{xx:.1f}" cy="{yy:.1f}" r="3.8"'
-                         ' fill="var(--s1)" stroke="var(--sf)" stroke-width="1.5"/>')
-            if theta == current:
-                ratio = policy[theta][band] / standard[band]
-                dy = -9 if yy - y0 > 20 else 16
-                parts.append(f'<text x="{xx+7:.1f}" y="{yy+dy:.1f}" class="t">'
-                             f'{policy[theta][band]:.1f} ({ratio:.2f}x)</text>')
-
-        if row == len(bands) - 1:
-            for theta in thetas:
-                parts.append(f'<text x="{x(theta):.1f}" y="{h-29}" class="t"'
-                             f' text-anchor="middle">{theta}</text>')
-
-    parts.extend([
-        f'<text x="{left}" y="{h-8}" class="sub">{name} threshold theta '
-        f'(logarithmic spacing, {units})</text>',
-        f'<text x="18" y="{top-8}" class="sub">range width</text>',
-    ])
-    save(Path(out) / "range-error-by-theta.svg", parts)
-
-
-def ratio_grid(result, standard, policy, relation, out):
-    """The complete theta x range-width ratio matrix."""
-    thetas = result["sweep"]["values"]
-    bands = result["_bands"]
-    name = result["sweep"]["attribute"]
-    units = result["sweep"]["units"]
-    current = result["thresholds"][name]
-    title = name.replace("_", " ").title()
-    cw, ch = 92, 38
-    left, top, right, bottom = 104, 92, 92, 54
-    w = left + len(bands) * cw + right
-    h = top + len(thetas) * ch + bottom
-
-    def colour(ratio):
-        distance = min(abs(math.log2(ratio)), 1.7) / 1.7
-        return ("s1", 0.10 + 0.75 * distance) if ratio < 1 else (
-            "s2", 0.10 + 0.75 * distance)
-
-    parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"'
-        f' width="{w}" height="{h}" role="img"'
-        f' aria-label="{title} range error ratio by theta and interval width">',
-        f"<style>{CSS}</style>",
-        f'<rect width="{w}" height="{h}" fill="var(--sf)"/>',
-        f'<text x="26" y="28" class="ti">{title} range error ratio, policy / standard DP</text>',
-        f'<text x="26" y="48" class="sub">{relation.capitalize()} DP, '
-        f'rho = {result["grid"]["rho"][0]}, mean over {len(result["grid"]["seeds"])} seeds. '
-        'Blue is better than standard DP; orange is worse.</text>',
-    ]
-
-    for col, band in enumerate(bands):
-        parts.append(f'<text x="{left+col*cw+cw/2}" y="{top-14}" class="lb"'
-                     f' text-anchor="middle">{band}</text>')
-
-    for row, theta in enumerate(thetas):
-        y = top + row * ch
-        label = f"{theta}  current" if theta == current else str(theta)
-        parts.append(f'<text x="{left-12}" y="{y+ch/2+4:.1f}" class="lb"'
-                     f' text-anchor="end">{label}</text>')
+    summaries = {relation: summary(result, relation) for relation in relations}
+    bands = summaries[relations[0]][0]
+    fig, axes = plt.subplots(
+        len(relations), len(bands), figsize=(3.15 * len(bands), 3.0 * len(relations)),
+        constrained_layout=True, squeeze=False)
+    for row, relation in enumerate(relations):
+        _, standard, policy = summaries[relation]
         for col, band in enumerate(bands):
-            x = left + col * cw
-            ratio = policy[theta][band] / standard[band]
-            colour_name, opacity = colour(ratio)
-            parts.append(f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}"'
-                         f' fill="var(--{colour_name})" fill-opacity="{opacity:.2f}"'
-                         ' stroke="var(--sf)" stroke-width="1.5"/>')
-            parts.append(f'<text x="{x+cw/2}" y="{y+ch/2+4:.1f}" class="lb"'
-                         f' text-anchor="middle">{ratio:.2f}</text>')
-        if theta == current:
-            parts.append(f'<rect x="{left-2}" y="{y-1}"'
-                         f' width="{len(bands)*cw+4}" height="{ch+2}"'
-                         ' fill="none" stroke="var(--ink)" stroke-width="1.5"/>')
+            ax = axes[row, col]
+            values = [policy[theta][band] for theta in thetas]
+            ax.plot(thetas, values, color=COLORS[relation], marker="o", linewidth=2)
+            ax.axhline(standard[band], color="#66645f", linestyle="--", linewidth=1.4,
+                       label="standard DP")
+            ax.set_xscale("log", base=2)
+            ax.set_xticks(thetas, [str(theta) for theta in thetas])
+            ax.grid(axis="y")
+            ax.set_title(f"width {band}")
+            if col == 0:
+                ax.set_ylabel(f"{relation}\nmean absolute error")
+            if row == len(relations) - 1:
+                ax.set_xlabel("age threshold theta")
+            if row == 0 and col == len(bands) - 1:
+                ax.legend(loc="upper right")
+    fig.suptitle(
+        f"Age range error across threshold radii at rho={result['grid']['rho'][0]}\n"
+        f"Mean over {len(result['grid']['seeds'])} paired seeds; lower is better",
+        x=0.01, ha="left", fontsize=13, fontweight="bold")
+    finish(fig, out / "range-error-by-theta.svg")
 
-    lx = left + len(bands) * cw + 18
-    parts.append(f'<text x="{lx}" y="{top+2}" class="lb">ratio</text>')
-    for n, value in enumerate((0.1, 0.25, 0.5, 1.0, 1.25)):
-        colour_name, opacity = colour(value)
-        yy = top + 16 + n * 28
-        parts.append(f'<rect x="{lx}" y="{yy}" width="24" height="18"'
-                     f' fill="var(--{colour_name})" fill-opacity="{opacity:.2f}"/>')
-        parts.append(f'<text x="{lx+32}" y="{yy+13}" class="t">{value:.2f}</text>')
 
-    parts.extend([
-        f'<text x="{left}" y="{h-15}" class="sub">columns: interval width '
-        f'| rows: {name} threshold theta ({units})</text>',
-        f'<text x="{left-12}" y="{top-14}" class="sub" text-anchor="end">theta</text>',
-    ])
-    save(Path(out) / "range-ratio-grid.svg", parts)
+def ratio_grid(result, relations, out):
+    thetas = result["sweep"]["values"]
+    summaries = {relation: summary(result, relation) for relation in relations}
+    bands = summaries[relations[0]][0]
+    fig, axes = plt.subplots(
+        1, len(relations), figsize=(5.2 * len(relations), 5.5),
+        constrained_layout=True, squeeze=False)
+    images = []
+    current = result["thresholds"][result["sweep"]["attribute"]]
+    for col, relation in enumerate(relations):
+        _, standard, policy = summaries[relation]
+        ratio = np.array([
+            [policy[theta][band] / standard[band] for band in bands]
+            for theta in thetas])
+        logged = np.log2(ratio)
+        ax = axes[0, col]
+        image = ax.imshow(
+            logged, cmap="RdBu_r",
+            norm=TwoSlopeNorm(vmin=-1.7, vcenter=0, vmax=1.7), aspect="auto")
+        images.append(image)
+        for i in range(ratio.shape[0]):
+            for j in range(ratio.shape[1]):
+                color = "white" if abs(logged[i, j]) > 0.8 else "#222222"
+                ax.text(j, i, f"{ratio[i, j]:.2f}", ha="center", va="center",
+                        fontsize=9, color=color)
+        current_row = thetas.index(current)
+        ax.add_patch(plt.Rectangle(
+            (-0.5, current_row - 0.5), len(bands), 1,
+            fill=False, edgecolor="#111111", linewidth=2))
+        ax.set_title(relation.capitalize())
+        ax.set_xticks(range(len(bands)), bands)
+        ax.set_yticks(range(len(thetas)),
+                      [f"{theta}{' current' if theta == current else ''}"
+                       for theta in thetas])
+        ax.set_xlabel("interval width")
+        if col == 0:
+            ax.set_ylabel("age threshold theta")
+    colorbar = fig.colorbar(images[0], ax=axes, shrink=0.7, pad=0.03)
+    colorbar.set_label("log2(policy / standard DP)")
+    fig.suptitle(
+        "Age range error ratio across threshold radii\n"
+        "Blue favors policy; red favors standard DP; outlined row is the declared policy",
+        x=0.01, ha="left", fontsize=13, fontweight="bold")
+    finish(fig, out / "range-ratio-grid.svg")
+
+
+def main(path, relation, out_dir):
+    style()
+    result = results.load(path, "theta_sweep")
+    relations = result["grid"]["relations"] if relation == "all" else [relation]
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    error_curves(result, relations, out)
+    ratio_grid(result, relations, out)
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("path", nargs="?",
-                    default="experiment/studies/theta_sweep/adult/age/results/sweep.json")
-    ap.add_argument("--relation", choices=("bounded", "unbounded"),
-                    default="bounded")
-    ap.add_argument("--out",
-                    default="experiment/studies/theta_sweep/adult/age/figures")
-    args = ap.parse_args()
-    data, standard_values, policy_values = load(args.path, args.relation)
-    error_curves(data, standard_values, policy_values, args.relation, args.out)
-    ratio_grid(data, standard_values, policy_values, args.relation, args.out)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "path", nargs="?",
+        default="experiment/studies/theta_sweep/adult/age/results/sweep.json")
+    parser.add_argument(
+        "--relation", choices=("all", "bounded", "unbounded"), default="all")
+    parser.add_argument(
+        "--out", default="experiment/studies/theta_sweep/adult/age/figures")
+    arguments = parser.parse_args()
+    main(arguments.path, arguments.relation, arguments.out)

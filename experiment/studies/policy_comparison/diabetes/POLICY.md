@@ -53,6 +53,5 @@ three-way workload  = 1540 marginals
 largest two-way     = bmi × age = 234 cells
 ```
 
-The committed sweep was produced with the previous observed-rank encoding and
-is stale for this fixed-width policy. It must be regenerated before drawing
-utility conclusions.
+The committed 100-run sweep uses this fixed-width, threshold-only policy. Its
+measured utility is documented in [`RESULT.md`](RESULT.md).

@@ -1,8 +1,7 @@
 # Policy comparison study
 
-> **Result status:** the committed sweeps use the previous quantile/rank
-> encoding and Adult partition policies. They are retained as historical
-> artifacts but are stale for the current fixed-width, full-categorical policy.
+> **Result status:** the committed Adult and Diabetes sweeps use the current
+> fixed-width encoding, threshold-only policies, and readable JSON schema.
 
 This study compares standard-DP AIM with Blowfish-aware AIM while changing
 only two choices:
@@ -102,9 +101,9 @@ Budget is tracked in zCDP:
 SELECT uses the current model error minus the expected noise cost of a
 candidate. In the policy arm, that penalty is computed in the representation
 actually released. Inference uses Private-PGM mirror descent with 1,000
-iterations per round and 5,000 for the final fit. This setting is retained
-conservatively from the previous policy and should be recalibrated with the new
-sweeps.
+iterations per round and 5,000 for the final fit. This conservative setting was
+retained for the regenerated sweeps; a separate convergence study could test a
+lower value.
 
 True one- and two-way marginals are cached within a process. This avoids
 rescanning the source data across rounds and seeds but does not change any

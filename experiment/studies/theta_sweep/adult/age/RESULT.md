@@ -1,35 +1,47 @@
 # Age-threshold result
 
-> **Historical result — stale for the current mechanism.** This sweep used 73
-> observed age ranks. The current declaration uses 16 public five-year bins,
-> so its theta values and utility readings are not comparable.
-
-This bounded study fixes `rho=0.16`, uses five seeds, and varies only Adult’s
-age threshold radius. Each value is policy error divided by the shared
-standard-DP error, so lower than one is better.
+This 80-run study fixes `rho=0.16`, uses five paired seeds and both neighbour
+relations, and varies only Adult's age threshold radius. Age has 16 public
+five-year bins; `theta` is measured in bins. Each table entry is policy error
+divided by the shared standard-DP error, so lower than one is better.
 
 ![Absolute age-range error by theta](figures/range-error-by-theta.svg)
 
 ![Policy/standard error ratio](figures/range-ratio-grid.svg)
 
-| `theta` | width 1–2 | width 3–5 | width 6–10 | width 11–20 | width >20 | >20 wins |
-|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 0.50 | 0.30 | 0.19 | 0.12 | 0.09 | 5/5 |
-| 2 | 0.69 | 0.46 | 0.29 | 0.18 | 0.13 | 5/5 |
-| 4 | 0.77 | 0.62 | 0.44 | 0.27 | 0.19 | 5/5 |
-| 7 | 0.93 | 0.79 | 0.57 | 0.37 | 0.28 | 5/5 |
-| 10 | 0.90 | 0.77 | 0.65 | 0.48 | 0.36 | 5/5 |
-| 20 | 1.19 | 1.15 | 0.97 | 0.73 | 0.83 | 4/5 |
-| 40 | 1.06 | 1.06 | 0.99 | 0.90 | 1.13 | 2/5 |
-| 72 | 0.96 | 0.98 | 0.93 | 0.80 | 1.07 | 3/5 |
+## Bounded privacy
 
-Smaller radii give the best utility because they protect fewer substitutions.
-At the project’s current `theta=7`, the widest-range error is 32.0 records,
-versus 113.4 for standard-DP AIM. At `theta=40` and the complete age graph
-(`theta=72`), that wide-range advantage mostly disappears.
+| `theta` | width 1–2 | width 3–5 | width 6–10 | width 11–20 |
+|---:|---:|---:|---:|---:|
+| 1 | 0.67 | 0.44 | 0.34 | 0.31 |
+| 2 | 0.79 | 0.62 | 0.47 | 0.41 |
+| 3 | 0.82 | 0.69 | 0.58 | 0.46 |
+| 5 | 1.02 | 1.05 | 0.82 | 0.62 |
+| 8 | 1.08 | 1.18 | 1.04 | 0.61 |
+| 12 | 0.97 | 1.04 | 0.91 | 0.71 |
+| 15 | 0.95 | 0.87 | 0.82 | 0.73 |
 
-AIM selected exactly one age-containing marginal in every run, so the curve is
-not caused by measuring age more often. It reflects the policy transform and
-reconstruction geometry.
+## Unbounded privacy
 
-Source: `experiment/studies/theta_sweep/adult/age/results/sweep.json`.
+| `theta` | width 1–2 | width 3–5 | width 6–10 | width 11–20 |
+|---:|---:|---:|---:|---:|
+| 1 | 0.95 | 0.78 | 0.63 | 0.58 |
+| 2 | 1.00 | 0.89 | 0.82 | 0.77 |
+| 3 | 0.98 | 0.86 | 0.75 | 0.77 |
+| 5 | 1.26 | 1.41 | 1.20 | 0.97 |
+| 8 | 1.39 | 1.34 | 1.12 | 0.92 |
+| 12 | 1.28 | 1.27 | 0.99 | 0.81 |
+| 15 | 1.37 | 1.62 | 1.44 | 0.87 |
+
+At the policy-comparison setting `theta=2`, the widest available age-range
+error is 13.6 versus 33.3 records bounded (`0.41x`), and 23.0 versus 29.8
+unbounded (`0.77x`). Smaller radii usually give stronger gains because they
+protect fewer substitutions. Wide ranges retain an advantage even as the graph
+approaches complete at `theta=15`; short unbounded ranges do not.
+
+AIM selected an age-containing marginal in every policy run. The study varies
+the transform radius, but selection remains part of the mechanism and can vary
+by seed and theta.
+
+Source: [`results/sweep.json`](results/sweep.json), regenerated with the current
+fixed-width encoding.

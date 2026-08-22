@@ -16,12 +16,11 @@ census and BRFSS diabetes datasets.
 Budgets, seeds, preprocessing, AIM rounds, fitting, and evaluation are held
 fixed within each comparison.
 
-> **Result status:** the reported findings below come from the previous
-> quantile/rank and Adult-partition configuration. The current mechanism uses
-> fixed-width numeric bins and full categorical graphs; its sweeps have not yet
-> been regenerated.
+> **Result status:** all three committed sweeps were regenerated with the
+> current fixed-width encoding, threshold-only policies, and simplified
+> mechanism.
 
-## Historical finding
+## Finding
 
 Blowfish shifts accuracy toward range queries over ordered attributes. The
 gain is strongest under bounded privacy and for wide intervals; it is not a
@@ -29,13 +28,13 @@ general accuracy improvement.
 
 | Dataset | General workload, policy / standard | Bounded range wins | Unbounded range wins |
 |---|---:|---:|---:|
-| Adult | 1.05 bounded; 1.15 unbounded | 63% | 27% |
-| Diabetes | 0.99 bounded; 1.01 unbounded | 89% | 47% |
+| Adult | 0.99 bounded; 1.07 unbounded | 97% | 57% |
+| Diabetes | 1.00 bounded; 1.00 unbounded | 87% | 47% |
 
 Lower ratios are better. Two examples at the largest budget:
 
-- Adult’s widest bounded age-range error fell from 113.4 to 32.0 records.
-- Diabetes’s widest bounded BMI-range error fell from 105.9 to 14.9 records.
+- Adult's widest available bounded age-range error fell from 33.3 to 13.6 records.
+- Diabetes's 11–20-bin bounded BMI-range error fell from 35.9 to 10.6 records.
 
 These policies protect nearby values directly and relax protection between
 distant values. Better range accuracy is therefore a policy trade-off, not

@@ -95,10 +95,9 @@ and selected cliques use attribute names, and derived fields are not stored.
 
 ## Results and docs
 
-Study results live with their study under `results/`. Historical committed
-sweeps have `historical: true`; they use the previous encoding/policies but were
-value-preservingly migrated to the readable JSON format. Mechanism changes
-require rerunning sweeps or explicitly retaining the stale-result warning.
+Study results live with their study under `results/`. The committed sweeps use
+the current mechanism and readable JSON format. Mechanism changes require
+rerunning the affected sweeps or explicitly marking their results stale.
 
 Read `docs/ARCHITECTURE.md`, the policy-comparison README, dataset `POLICY.md`
 files, and the relevant `RESULT.md` before changing behavior.

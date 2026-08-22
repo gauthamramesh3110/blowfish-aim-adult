@@ -79,7 +79,7 @@
 
 \title[Policy-Aware AIM]{Policy-Aware Data Synthesis via Select-Measure-Reconstruct}
 \subtitle{A Blowfish-aware implementation of AIM\\
-\textcolor{dpred}{Historical results: current fixed-width/full-graph sweeps are pending}}
+\textcolor{white}{Current fixed-width, threshold-only sweeps: 280 completed runs}}
 \author[Gautham Ramesh Babu]{Gautham Ramesh Babu}
 \institute{Western University\\Reading Course Presentation}
 \date{2026}
@@ -112,8 +112,8 @@ and what does it cost, relative to standard-DP AIM?
 \begin{column}{0.48\textwidth}
 \textcolor{dpred}{\textbf{What it costs}}
 \begin{itemize}
-  \item Worse broad accuracy on Adult
-  \item Nearly neutral broad accuracy on Diabetes
+  \item Worse broad accuracy for Adult unbounded
+  \item Neutral broad accuracy in the other comparisons
   \item A deliberately weaker, public privacy policy
 \end{itemize}
 \end{column}
@@ -348,70 +348,42 @@ All intervals are grouped by width: 1--2, 3--5, 6--10, 11--20, and $>20$.
 
 \section{Results}
 
-\begin{frame}{Adult pays a broad-accuracy cost at small budgets}
+\begin{frame}{Adult is workload-neutral bounded, costlier unbounded}
 \centering
-\fourarmplot
-  {0.000625,0.0025,0.01,0.04,0.16}
-  {0.17}{0.47}
-  {(1,0.3978) (2,0.3010) (3,0.2435) (4,0.2024) (5,0.1894)}
-  {(1,0.4411) (2,0.3282) (3,0.2492) (4,0.2076) (5,0.1894)}
-  {(1,0.3464) (2,0.2739) (3,0.2222) (4,0.1959) (5,0.1858)}
-  {(1,0.4480) (2,0.3312) (3,0.2548) (4,0.2081) (5,0.1918)}
-  {south west}
+\includegraphics[width=0.92\textwidth,height=0.62\textheight,keepaspectratio]{../../experiment/studies/policy_comparison/adult/figures/workload-error.pdf}
 
 \vspace{-0.1cm}
-\takeaway{Across budgets, policy/standard averages 1.05 bounded and 1.15 unbounded; the gap narrows as $\rho$ grows.}
+\takeaway{Policy/standard averages 0.99 bounded and 1.07 unbounded; the unbounded gap narrows as $\rho$ grows.}
 \source{Adult policy-comparison sweep; mean over five paired seeds. Lower is better.}
 \note{[Sources] experiment/studies/policy_comparison/adult/results/sweep.json.}
 \end{frame}
 
-\begin{frame}{Adult's widest bounded age error falls by 72 percent}
+\begin{frame}{Adult's widest available bounded age error falls 59 percent}
 \centering
-\fourarmplot
-  {1--2,3--5,6--10,11--20,$>20$}
-  {0}{120}
-  {(1,19.4) (2,34.0) (3,53.9) (4,86.7) (5,113.4)}
-  {(1,18.0) (2,26.7) (3,30.7) (4,32.1) (5,32.0)}
-  {(1,13.7) (2,24.5) (3,37.8) (4,58.0) (5,81.0)}
-  {(1,19.7) (2,30.1) (3,35.9) (4,42.3) (5,48.8)}
-  {north west}
+\includegraphics[width=0.92\textwidth,height=0.62\textheight,keepaspectratio]{../../experiment/studies/policy_comparison/adult/figures/range-age.pdf}
 
 \vspace{-0.1cm}
-\takeaway{At $\rho=0.16$, bounded policy reduces the widest age-range error from 113.4 to 32.0 records.}
+\takeaway{At $\rho=0.16$, bounded policy reduces the 11--20-bin age error from 33.3 to 13.6 records.}
 \source{Adult range evaluation at $\rho=0.16$; mean over five paired seeds.}
 \note{[Sources] Adult sweep and experiment/studies/policy_comparison/adult/RESULT.md.}
 \end{frame}
 
 \begin{frame}{Diabetes broad accuracy is almost policy-neutral}
 \centering
-\fourarmplot
-  {0.000625,0.0025,0.01,0.04,0.16}
-  {0.106}{0.121}
-  {(1,0.119174) (2,0.112583) (3,0.111613) (4,0.109698) (5,0.107891)}
-  {(1,0.115961) (2,0.110440) (3,0.110355) (4,0.109781) (5,0.109208)}
-  {(1,0.115075) (2,0.111547) (3,0.110119) (4,0.109187) (5,0.107753)}
-  {(1,0.117825) (2,0.111542) (3,0.112743) (4,0.109711) (5,0.108774)}
-  {north east}
+\includegraphics[width=0.92\textwidth,height=0.62\textheight,keepaspectratio]{../../experiment/studies/policy_comparison/diabetes/figures/workload-error.pdf}
 
 \vspace{-0.1cm}
-\takeaway{Policy/standard averages 0.99 bounded and 1.01 unbounded: broad accuracy is effectively neutral.}
+\takeaway{Policy/standard averages 1.00 under both relations: broad accuracy is effectively neutral.}
 \source{Diabetes policy-comparison sweep; mean over five paired seeds. Lower is better.}
 \note{[Sources] experiment/studies/policy_comparison/diabetes/results/sweep.json.}
 \end{frame}
 
-\begin{frame}{Diabetes shows the strongest bounded range improvement}
+\begin{frame}{Diabetes BMI ranges improve strongly when bounded}
 \centering
-\fourarmplot
-  {1--2,3--5,6--10,11--20,$>20$}
-  {0}{110}
-  {(1,18.1) (2,30.0) (3,45.4) (4,74.0) (5,105.9)}
-  {(1,12.7) (2,14.8) (3,14.8) (4,15.0) (5,14.9)}
-  {(1,13.4) (2,22.2) (3,32.8) (4,53.5) (5,75.1)}
-  {(1,13.4) (2,16.6) (3,19.8) (4,22.4) (5,24.9)}
-  {north west}
+\includegraphics[width=0.92\textwidth,height=0.62\textheight,keepaspectratio]{../../experiment/studies/policy_comparison/diabetes/figures/range-bmi.pdf}
 
 \vspace{-0.1cm}
-\takeaway{The widest BMI error falls from 105.9 to 14.9 records bounded, and from 75.1 to 24.9 unbounded.}
+\takeaway{For 11--20-bin BMI ranges, bounded error falls from 35.9 to 10.6 records; unbounded falls from 28.2 to 25.5.}
 \source{Diabetes BMI range evaluation at $\rho=0.16$; mean over five paired seeds.}
 \note{[Sources] Diabetes sweep and experiment/studies/policy_comparison/diabetes/RESULT.md.}
 \end{frame}
@@ -422,8 +394,8 @@ All intervals are grouped by width: 1--2, 3--5, 6--10, 11--20, and $>20$.
 \toprule
 \textbf{Dataset} & \textbf{B. workload} & \textbf{U. workload} & \textbf{B. range wins} & \textbf{U. range wins} \\
 \midrule
-Adult & 1.05 & 1.15 & \textcolor{dpgreen}{63\%} & 27\% \\
-Diabetes & 0.99 & 1.01 & \textcolor{dpgreen}{89\%} & 47\% \\
+Adult & 0.99 & 1.07 & \textcolor{dpgreen}{97\%} & 57\% \\
+Diabetes & 1.00 & 1.00 & \textcolor{dpgreen}{87\%} & 47\% \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -432,7 +404,7 @@ Diabetes & 0.99 & 1.01 & \textcolor{dpgreen}{89\%} & 47\% \\
 \begin{itemize}
   \item Workload entries are mean policy/standard ratios across budgets.
   \item Range wins count attribute, budget, and interval-width comparisons.
-  \item The general-workload cost is dataset-dependent; the bounded range direction is not.
+  \item General accuracy is neutral bounded; unbounded range behavior is attribute-dependent.
 \end{itemize}
 
 \takeaway{Both datasets support the same narrow conclusion: bounded threshold policies reliably improve their matching range workload.}
@@ -442,39 +414,11 @@ Diabetes & 0.99 & 1.01 & \textcolor{dpgreen}{89\%} & 47\% \\
 
 \begin{frame}{A smaller age radius buys more targeted utility}
 \centering
-\begin{tikzpicture}
-\begin{axis}[
-  width=0.94\textwidth,
-  height=0.55\textheight,
-  xmode=log,
-  log basis x=2,
-  xmin=0.9,xmax=80,
-  ymin=0,ymax=1.3,
-  xtick={1,2,7,20,40,72},
-  xticklabels={1,2,7,20,40,72},
-  minor tick num=0,
-  xticklabel style={font=\tiny},
-  yticklabel style={font=\tiny},
-  label style={font=\scriptsize},
-  xlabel={Age threshold $\theta$},
-  ylabel={Policy/standard error},
-  grid=major,
-  grid style={draw=black!12},
-  legend style={font=\tiny,at={(0.5,-0.20)},anchor=north,legend columns=3,draw=none}
-]
-\addplot[black,dashed,no marks,forget plot] coordinates {(1,1) (72,1)};
-\addplot[dpblue,mark=*] coordinates {(1,0.50) (2,0.69) (7,0.93) (20,1.19) (40,1.06) (72,0.96)};
-\addplot[dporange,mark=*] coordinates {(1,0.30) (2,0.46) (7,0.79) (20,1.15) (40,1.06) (72,0.98)};
-\addplot[dpgreen,mark=*] coordinates {(1,0.19) (2,0.29) (7,0.57) (20,0.97) (40,0.99) (72,0.93)};
-\addplot[violet,mark=*] coordinates {(1,0.12) (2,0.18) (7,0.37) (20,0.73) (40,0.90) (72,0.80)};
-\addplot[dpgray,mark=*] coordinates {(1,0.09) (2,0.13) (7,0.28) (20,0.83) (40,1.13) (72,1.07)};
-\legend{1--2,3--5,6--10,11--20,$>20$}
-\end{axis}
-\end{tikzpicture}
+\includegraphics[width=0.92\textwidth,height=0.62\textheight,keepaspectratio]{../../experiment/studies/theta_sweep/adult/age/figures/range-ratio-grid.pdf}
 
 \vspace{-0.15cm}
-\takeaway{As $\theta$ approaches the complete graph, the widest-range advantage disappears.}
-\source{Adult age-threshold study at bounded $\rho=0.16$; mean over five seeds.}
+\takeaway{At $\theta=2$, the widest ratios are 0.41 bounded and 0.77 unbounded; short unbounded ranges worsen at large radii.}
+\source{Adult age-threshold study at $\rho=0.16$; both relations, mean over five seeds.}
 \note{[Sources] experiment/studies/theta_sweep/adult/age/results/sweep.json and experiment/studies/theta_sweep/adult/age/RESULT.md.}
 \end{frame}
 
@@ -521,7 +465,7 @@ Utility gains cannot be reported without the graph and neighboring relation.
 \begin{itemize}
   \item Policy and encoding are public
   \item Smaller $\theta$ is a weaker promise
-  \item Historical partition arms disclosed block membership
+  \item Categorical attributes retain full-graph protection
 \end{itemize}
 \end{column}
 \begin{column}{0.48\textwidth}
@@ -550,7 +494,7 @@ Utility gains cannot be reported without the graph and neighboring relation.
 \end{enumerate}
 
 \vspace{0.2cm}
-\textbf{Project evidence:} paired 100-run Adult and Diabetes sweeps, plus the focused Adult age-threshold study.
+\textbf{Project evidence:} paired 100-run Adult and Diabetes sweeps, plus an 80-run Adult age-threshold study---280 current runs in total.
 \note{[Sources] The six papers listed on the slide; repository saved experiments and report.}
 \end{frame}
 
@@ -560,7 +504,7 @@ Utility gains cannot be reported without the graph and neighboring relation.
 \begin{enumerate}
   \item \textbf{Mechanism:} $\PG^{-1}$ integrates Blowfish edge measurements into AIM without forking Private-PGM.
   \item \textbf{Utility:} wide ordered ranges improve most reliably under bounded policies.
-  \item \textbf{Trade-off:} general three-way accuracy is worse on Adult and nearly neutral on Diabetes.
+  \item \textbf{Trade-off:} general accuracy is neutral bounded; Adult is worse unbounded.
   \item \textbf{Privacy:} the graph is a weaker, explicit promise--not a free optimization.
 \end{enumerate}
 

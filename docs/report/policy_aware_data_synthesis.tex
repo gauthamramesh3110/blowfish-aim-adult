@@ -159,11 +159,9 @@
 
 \cleardoublepage
 \begin{center}
-\fbox{\parbox{0.9\textwidth}{\textbf{Historical-result notice.}
-The experiments and conclusions in this report use the previous quantile/rank
-encoding and Adult partition policies. The current repository uses public
-fixed-width numeric bins and full graphs for every categorical attribute. Its
-sweeps have not yet been regenerated.}}
+\fbox{\parbox{0.9\textwidth}{\textbf{Current-result notice.}
+The experiments and conclusions in this report use the regenerated fixed-width,
+threshold-only sweeps committed with the current mechanism.}}
 \end{center}
 \vspace{1em}
 \addcontentsline{toc}{chapter}{Abstract}
@@ -185,15 +183,14 @@ bounded and unbounded neighboring-dataset definitions. Five privacy budgets,
 four arms, five paired seeds, and identical fitting settings are evaluated on
 the Adult census and BRFSS diabetes datasets. General utility is measured on
 all three-way marginals; policy-targeted utility is measured using exhaustive
-range queries over ordered attributes. On Adult, policy-aware measurements add
-about 5 percent general error under bounded privacy and 15 percent under
-unbounded privacy, but reduce the widest bounded age-range error from 113.4 to
-32.0 records. On Diabetes, general error is nearly unchanged, while the policy
-wins 89 percent of bounded range comparisons and reduces the widest bounded
-BMI-range error from 105.9 to 14.9 records. The results show a targeted utility
-shift rather than a universal improvement. The gain is strongest for wide
-ranges under bounded privacy, where interior edge contributions cancel; the
-unbounded relation introduces bottom edges that weaken this effect.
+range queries over ordered attributes. On Adult, bounded general error is
+effectively unchanged and 112 of 115 bounded range comparisons improve; under
+unbounded privacy general error increases by 7 percent and 65 of 115 range
+comparisons improve. On Diabetes, general error is unchanged under both
+relations, while 83 of 95 bounded and 45 of 95 unbounded range comparisons
+improve. The results show a targeted utility shift rather than a universal
+improvement. The gain is strongest for wide ranges under bounded privacy, where
+interior edge contributions cancel; unbounded bottom edges weaken this effect.
 
 \vfill
 \noindent\textbf{Keywords:} differential privacy, Blowfish privacy, synthetic
@@ -258,13 +255,13 @@ range queries measure the workload that threshold policies are intended to
 help. Adult and BRFSS diabetes provide two schemas with different domain sizes,
 class balance, and policy composition.
 
-The main result is deliberately qualified. Policy-aware AIM improves many wide
-range queries, especially under bounded privacy, but it is not uniformly more
-accurate. Adult pays a measurable general-accuracy cost; Diabetes is nearly
-neutral on that metric. The distinction between bounded and unbounded privacy
-is not cosmetic: it changes the graph's connection to the absent-record vertex
-and therefore changes whether edge contributions inside a wide interval can
-cancel.
+The main result is deliberately qualified. Policy-aware AIM improves most
+bounded range comparisons but is not uniformly more accurate. General accuracy
+is effectively neutral in both datasets under bounded privacy and on Diabetes
+under unbounded privacy; Adult's unbounded policy arm is 7 percent worse on
+average. The neighboring relation changes the graph's connection to the
+absent-record vertex and therefore changes whether edge contributions inside a
+wide interval can cancel.
 
 The rest of the report is organized as follows. Chapter~\ref{chap:background}
 introduces DP, Blowfish graphs, AIM, and Private-PGM.
@@ -317,7 +314,7 @@ one accounting system.
 
 Blowfish replaces a universal neighboring relation with a declared policy
 \cite{he2014blowfish}. In this project, each attribute has one graph and graphs
-for a marginal are combined by Cartesian product. Three graph types are used.
+for a marginal are combined by Cartesian product. Two graph types are used.
 
 \begin{table}[htbp]
 \centering
@@ -331,16 +328,14 @@ Graph & Construction & Meaning \\
 \midrule
 Full & Every pair of values is joined & No value distinction is relaxed. \\
 Threshold & Ordered values within radius $\theta$ are joined & Nearby changes receive direct protection; protection weakens with distance. \\
-Partition & Values are fully joined within named blocks & Within-block detail is protected; bounded privacy discloses the block. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Threshold graphs are appropriate only when adjacency has an interpretable
-meaning, such as adjacent age bands. Partition graphs require a stronger policy
-decision: disconnected blocks mean that the coarse block can be learned
-exactly under bounded privacy. Full graphs are used when no relaxation is
-appropriate.
+meaning, such as adjacent age bands. Full graphs are used when no relaxation is
+appropriate. The implementation deliberately excludes disconnected partition
+graphs.
 
 \section{Select-measure-reconstruct synthesis}
 
@@ -394,9 +389,10 @@ The fit compares $\PG^{-1}\hat{x}$ with $y_G$ directly. Reconstructing noisy
 edges to cells first would create correlated, unequal-variance cell noise, so
 one scalar measurement weight would no longer describe the covariance.
 
-The matrix $L=\PG\PG^{\mathsf T}$ is a grounded graph Laplacian. The code builds
-$L$ from an edge list, stores $L^{-1}$, and computes edge differences without
-forming $\PG$. This dense solve is capped at 7,000 cells; the mechanism only
+The matrix $L=\PG\PG^{\mathsf T}$ is a grounded graph Laplacian. The code forms
+$\PG$ explicitly as a SciPy CSC sparse array with at most two nonzeros per edge
+column, stores $L^{-1}$ for the exact solve, and exposes the same linear query
+to Private-PGM. The dense solve is capped at 7,000 cells; the mechanism only
 measures one- and two-way marginals.
 
 \section{Sensitivity}
@@ -488,8 +484,8 @@ BRFSS Diabetes & 253,680 & 22 & 231 & 1,540 \\
 
 Adult uses fourteen attributes after dropping the label-valued
 \texttt{education} column, which duplicates \texttt{education.num}. Ordered
-axes use observed-value ranks or quantile bins. The implied joint domain has
-$9.413\times10^{14}$ cells and is never materialized.
+axes use public fixed-width bins. The implied joint domain has
+$7.316\times10^{13}$ cells and is never materialized.
 
 The Diabetes file is the unbalanced, three-class BRFSS 2015 dataset. The
 outcome contains 213,703 no-diabetes or pregnancy-only records, 4,631
@@ -497,29 +493,24 @@ prediabetes records, and 35,346 diabetes records. All twenty-two attributes are
 used. The file contains no survey weights, so the experiment reports empirical
 counts rather than population estimates.
 
-Observed ranks and Adult quantile boundaries are derived from the source data
-without a separate privacy budget. This is acceptable for a controlled
-experiment but would require public declarations or private estimation in a
-deployment.
+Numeric lower bounds, exclusive upper bounds, and bin widths are public study
+declarations. Empty bins remain graph vertices. Categorical codes are
+deterministic for these benchmark files; a deployment would need a public
+category universe or a separately private discovery step.
 
 \section{Policies}
 
-Adult has six threshold attributes: age ($\theta=7$), hours per week
-($\theta=8$), education level ($\theta=2$), and three binned numeric attributes
-with $\theta=2$. Workclass, occupation, and native country use named partition
-graphs. Income, marital status, relationship, race, and sex use full graphs.
-Under bounded privacy, the three partitions disclose employer sector,
-occupation sector, and birth region, including their joint blocks when two
-partitioned attributes appear together.
+Adult has six threshold attributes. Age, final weight, education number,
+capital loss, and hours per week use $\theta=2$; capital gain uses $\theta=1$.
+Every categorical attribute uses a full graph.
 
-Diabetes uses no partitions. BMI has $\theta=2$; general health, age band, and
-education have $\theta=1$; mental- and physical-health day counts have
-$\theta=3$. The three-class outcome, income, and every binary health,
-lifestyle, access, mobility, and demographic indicator use full graphs.
+Diabetes uses $\theta=1$ for BMI, general health, mental- and physical-health
+days, age band, and education. The three-class outcome, income, and every binary
+health, lifestyle, access, mobility, and demographic indicator use full graphs.
 
 These policies are experimental semantics, not universal recommendations.
-Threshold radius is measured in encoded rank steps and does not assert clinical
-similarity.
+Threshold radius is measured in fixed-width encoded bins and does not assert
+clinical similarity.
 
 \section{Controlled comparison}
 
@@ -592,34 +583,26 @@ and help wide ranges.
 \toprule
 $\rho$ & B. std. & B. policy & Ratio & U. std. & U. policy & Ratio \\
 \midrule
-0.000625 & 0.3978 & 0.4411 & 1.11 & 0.3464 & 0.4480 & 1.29 \\
-0.0025   & 0.3010 & 0.3282 & 1.09 & 0.2739 & 0.3312 & 1.21 \\
-0.01     & 0.2435 & 0.2492 & 1.02 & 0.2222 & 0.2548 & 1.15 \\
-0.04     & 0.2024 & 0.2076 & 1.03 & 0.1959 & 0.2081 & 1.06 \\
-0.16     & 0.1894 & 0.1894 & 1.00 & 0.1858 & 0.1918 & 1.03 \\
+0.000625 & 0.2808 & 0.2733 & 0.97 & 0.2433 & 0.2817 & 1.16 \\
+0.0025   & 0.2144 & 0.2074 & 0.97 & 0.1976 & 0.2110 & 1.07 \\
+0.01     & 0.1776 & 0.1756 & 0.99 & 0.1687 & 0.1781 & 1.06 \\
+0.04     & 0.1527 & 0.1579 & 1.03 & 0.1444 & 0.1563 & 1.08 \\
+0.16     & 0.1408 & 0.1380 & 0.98 & 0.1377 & 0.1391 & 1.01 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[H]
 \centering
-\fourarmplot
-  {Adult three-way workload error}
-  {zCDP budget $\rho$}
-  {0.000625,0.0025,0.01,0.04,0.16}
-  {0.50}
-  {(1,0.3978) (2,0.3010) (3,0.2435) (4,0.2024) (5,0.1894)}
-  {(1,0.4411) (2,0.3282) (3,0.2492) (4,0.2076) (5,0.1894)}
-  {(1,0.3464) (2,0.2739) (3,0.2222) (4,0.1959) (5,0.1858)}
-  {(1,0.4480) (2,0.3312) (3,0.2548) (4,0.2081) (5,0.1918)}
-\caption{Adult three-way workload error across the budget sweep.}
+\includegraphics[width=0.96\textwidth]{../../experiment/studies/policy_comparison/adult/figures/workload-error.pdf}
+\caption{Adult three-way workload error across the budget sweep, generated with Matplotlib.}
 \label{fig:adult-workload}
 \end{figure}
 
-Across budgets, the policy/standard ratio averages 1.05 under bounded privacy
-and 1.15 under unbounded privacy. The penalty is largest at the smallest
-budgets and narrows as $\rho$ grows. At $\rho=0.16$, bounded policy and bounded
-standard are effectively tied on the general workload.
+Across budgets, the policy/standard ratio averages 0.99 under bounded privacy
+and 1.07 under unbounded privacy. Bounded general accuracy is effectively
+neutral. The unbounded gap is largest at the smallest budget and narrows to
+1.01 at $\rho=0.16$.
 
 \subsection{Age ranges}
 
@@ -628,38 +611,30 @@ standard are effectively tied on the general workload.
 \caption{Adult age-range error at $\rho=0.16$, in records.}
 \label{tab:adult-age}
 \small
-\begin{tabular}{lrrrrr}
+\begin{tabular}{lrrrr}
 \toprule
-Arm & 1--2 & 3--5 & 6--10 & 11--20 & $>20$ \\
+Arm & 1--2 & 3--5 & 6--10 & 11--20 \\
 \midrule
-Bounded standard & 19.4 & 34.0 & 53.9 & 86.7 & 113.4 \\
-Bounded policy   & 18.0 & 26.7 & 30.7 & 32.1 & \textbf{32.0} \\
-Unbounded standard & 13.7 & 24.5 & 37.8 & 58.0 & 81.0 \\
-Unbounded policy   & 19.7 & 30.1 & 35.9 & 42.3 & 48.8 \\
+Bounded standard & 16.9 & 25.7 & 34.0 & 33.3 \\
+Bounded policy   & 13.4 & 16.1 & 16.1 & \textbf{13.6} \\
+Unbounded standard & 14.0 & 20.0 & 27.4 & 29.8 \\
+Unbounded policy   & 14.0 & 17.8 & 22.3 & \textbf{23.0} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[H]
 \centering
-\fourarmplot
-  {Adult age-range error at $\rho=0.16$}
-  {Interval width}
-  {1--2,3--5,6--10,11--20,$>20$}
-  {125}
-  {(1,19.4) (2,34.0) (3,53.9) (4,86.7) (5,113.4)}
-  {(1,18.0) (2,26.7) (3,30.7) (4,32.1) (5,32.0)}
-  {(1,13.7) (2,24.5) (3,37.8) (4,58.0) (5,81.0)}
-  {(1,19.7) (2,30.1) (3,35.9) (4,42.3) (5,48.8)}
-\caption{Adult age-range error by interval width at $\rho=0.16$.}
+\includegraphics[width=0.96\textwidth]{../../experiment/studies/policy_comparison/adult/figures/range-age.pdf}
+\caption{Adult age-range error by interval width at $\rho=0.16$, generated with Matplotlib.}
 \label{fig:adult-age}
 \end{figure}
 
-For the widest bounded age band, policy error is $32.0/113.4=0.28$, a 72
-percent reduction. Across all Adult ordered attributes, budgets, and available
-width bands, policy wins 76 of 120 bounded comparisons (63 percent) but only 32
-of 120 unbounded comparisons (27 percent). The benefit is concentrated in wide
-intervals rather than individual cells.
+For the widest available bounded age band, policy error is $13.6/33.3=0.41$,
+a 59 percent reduction. Across all Adult ordered attributes, budgets, and
+available width bands, policy wins 112 of 115 bounded comparisons (97 percent)
+and 65 of 115 unbounded comparisons (57 percent). Final-weight ranges wider
+than 20 bins show the largest bounded result at $\rho=0.16$: 57.8 falls to 15.9.
 
 \clearpage
 \section{BRFSS Diabetes}
@@ -675,34 +650,25 @@ intervals rather than individual cells.
 \toprule
 $\rho$ & B. std. & B. policy & Ratio & U. std. & U. policy & Ratio \\
 \midrule
-0.000625 & 0.119174 & 0.115961 & 0.973 & 0.115075 & 0.117825 & 1.024 \\
-0.0025   & 0.112583 & 0.110440 & 0.981 & 0.111547 & 0.111542 & 1.000 \\
-0.01     & 0.111613 & 0.110355 & 0.989 & 0.110119 & 0.112743 & 1.024 \\
-0.04     & 0.109698 & 0.109781 & 1.001 & 0.109187 & 0.109711 & 1.005 \\
-0.16     & 0.107891 & 0.109208 & 1.012 & 0.107753 & 0.108774 & 1.009 \\
+0.000625 & 0.1059 & 0.1054 & 1.00 & 0.1057 & 0.1059 & 1.00 \\
+0.0025   & 0.1049 & 0.1044 & 1.00 & 0.1053 & 0.1048 & 0.99 \\
+0.01     & 0.1050 & 0.1048 & 1.00 & 0.1042 & 0.1050 & 1.01 \\
+0.04     & 0.1041 & 0.1040 & 1.00 & 0.1040 & 0.1040 & 1.00 \\
+0.16     & 0.1040 & 0.1039 & 1.00 & 0.1039 & 0.1039 & 1.00 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[H]
 \centering
-\fourarmplot
-  {Diabetes three-way workload error}
-  {zCDP budget $\rho$}
-  {0.000625,0.0025,0.01,0.04,0.16}
-  {0.13}
-  {(1,0.119174) (2,0.112583) (3,0.111613) (4,0.109698) (5,0.107891)}
-  {(1,0.115961) (2,0.110440) (3,0.110355) (4,0.109781) (5,0.109208)}
-  {(1,0.115075) (2,0.111547) (3,0.110119) (4,0.109187) (5,0.107753)}
-  {(1,0.117825) (2,0.111542) (3,0.112743) (4,0.109711) (5,0.108774)}
-\caption{Diabetes three-way workload error across the budget sweep.}
+\includegraphics[width=0.96\textwidth]{../../experiment/studies/policy_comparison/diabetes/figures/workload-error.pdf}
+\caption{Diabetes three-way workload error across the budget sweep, generated with Matplotlib.}
 \label{fig:diabetes-workload}
 \end{figure}
 
-The average policy/standard ratio is 0.99 under bounded privacy and 1.01 under
-unbounded privacy. Unlike Adult, Diabetes shows almost no broad workload cost.
-Policy is slightly better at the three smallest bounded budgets, tied near
-$\rho=0.04$, and 1.2 percent worse at $\rho=0.16$.
+The average policy/standard ratio is 1.00 under both relations. Differences at
+individual budgets are at most one percent, so Diabetes shows no broad workload
+cost at the precision of this experiment.
 
 \subsection{Range queries}
 
@@ -715,37 +681,29 @@ $\rho=0.04$, and 1.2 percent worse at $\rho=0.16$.
 \toprule
 Attribute & Bounded wins & Mean ratio & Unbounded wins & Mean ratio \\
 \midrule
-BMI & 24/25 & 0.450 & 15/25 & 1.034 \\
-General health & 10/10 & 0.550 & 0/10 & 1.223 \\
-Mental-health days & 21/25 & 0.805 & 13/25 & 1.024 \\
-Physical-health days & 20/25 & 0.783 & 3/25 & 1.266 \\
-Age & 20/20 & 0.561 & 12/20 & 0.966 \\
-Education & 12/15 & 0.696 & 13/15 & 0.878 \\
+BMI & 20/20 & 0.381 & 10/20 & 1.084 \\
+General health & 10/10 & 0.657 & 5/10 & 0.992 \\
+Mental-health days & 5/15 & 1.054 & 10/15 & 0.933 \\
+Physical-health days & 15/15 & 0.723 & 0/15 & 1.096 \\
+Age & 20/20 & 0.577 & 8/20 & 1.136 \\
+Education & 13/15 & 0.619 & 12/15 & 0.869 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[H]
 \centering
-\fourarmplot
-  {Diabetes BMI-range error at $\rho=0.16$}
-  {Interval width}
-  {1--2,3--5,6--10,11--20,$>20$}
-  {115}
-  {(1,18.1) (2,30.0) (3,45.4) (4,74.0) (5,105.9)}
-  {(1,12.7) (2,14.8) (3,14.8) (4,15.0) (5,14.9)}
-  {(1,13.4) (2,22.2) (3,32.8) (4,53.5) (5,75.1)}
-  {(1,13.4) (2,16.6) (3,19.8) (4,22.4) (5,24.9)}
-\caption{Diabetes BMI-range error by interval width at $\rho=0.16$.}
+\includegraphics[width=0.96\textwidth]{../../experiment/studies/policy_comparison/diabetes/figures/range-bmi.pdf}
+\caption{Diabetes BMI-range error by interval width at $\rho=0.16$, generated with Matplotlib.}
 \label{fig:diabetes-bmi}
 \end{figure}
 
-Overall, the policy wins 107 of 120 bounded range comparisons (89 percent) and
-56 of 120 unbounded comparisons (47 percent). The widest BMI interval at
-$\rho=0.16$ falls from 105.9 to 14.9 records under bounded privacy, a ratio of
-0.14. Under unbounded privacy it falls from 75.1 to 24.9 records, a ratio of
-0.33. BMI's unbounded mean ratio nevertheless exceeds one because enough short
-intervals lose to offset the strong wide-range improvement.
+Overall, the policy wins 83 of 95 bounded range comparisons (87 percent) and 45
+of 95 unbounded comparisons (47 percent). For BMI intervals 11--20 bins wide at
+$\rho=0.16$, bounded error falls from 35.9 to 10.6 records (0.29); unbounded
+error falls from 28.2 to 25.5 (0.90). The aggregate hides variation:
+mental-health intervals 6--10 bins wide are 1.23 times worse bounded but 0.56
+times the standard error unbounded at every budget.
 
 \clearpage
 \section{Cross-dataset comparison}
@@ -761,98 +719,53 @@ intervals lose to offset the strong wide-range improvement.
 Dataset & \shortstack{Bounded\\workload} & \shortstack{Unbounded\\workload} &
 \shortstack{Bounded\\range wins} & \shortstack{Unbounded\\range wins} \\
 \midrule
-Adult & 1.05 & 1.15 & 63\% & 27\% \\
-Diabetes & 0.99 & 1.01 & 89\% & 47\% \\
+Adult & 0.99 & 1.07 & 97\% & 57\% \\
+Diabetes & 1.00 & 1.00 & 87\% & 47\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Both datasets support the same directional finding: bounded threshold policies
 help range queries more reliably than unbounded policies. They do not support a
-universal claim about the cost on general marginals. That cost is clear on
-Adult and nearly neutral on Diabetes.
+universal claim under unbounded privacy. General accuracy is neutral bounded;
+Adult's unbounded arm has the only clear broad penalty.
 
 \section{Age-threshold sensitivity}
 
-The focused Adult study holds bounded $\rho=0.16$ fixed and varies only the age
-radius. Table~\ref{tab:theta} reports policy/standard ratios for selected radii.
+The focused Adult study holds $\rho=0.16$ fixed, covers both neighbour
+relations, and varies only the age radius over 16 public five-year bins.
+Table~\ref{tab:theta} reports bounded policy/standard ratios.
 
 \begin{table}[H]
 \centering
 \caption{Adult bounded age-range error ratios as the policy radius changes.}
 \label{tab:theta}
-\begin{tabular}{rrrrrr}
+\begin{tabular}{rrrrr}
 \toprule
-$\theta$ & 1--2 & 3--5 & 6--10 & 11--20 & $>20$ \\
+$\theta$ & 1--2 & 3--5 & 6--10 & 11--20 \\
 \midrule
-1  & 0.50 & 0.30 & 0.19 & 0.12 & 0.09 \\
-2  & 0.69 & 0.46 & 0.29 & 0.18 & 0.13 \\
-7  & 0.93 & 0.79 & 0.57 & 0.37 & 0.28 \\
-20 & 1.19 & 1.15 & 0.97 & 0.73 & 0.83 \\
-40 & 1.06 & 1.06 & 0.99 & 0.90 & 1.13 \\
-72 & 0.96 & 0.98 & 0.93 & 0.80 & 1.07 \\
+1  & 0.67 & 0.44 & 0.34 & 0.31 \\
+2  & 0.79 & 0.62 & 0.47 & 0.41 \\
+3  & 0.82 & 0.69 & 0.58 & 0.46 \\
+5  & 1.02 & 1.05 & 0.82 & 0.62 \\
+8  & 1.08 & 1.18 & 1.04 & 0.61 \\
+12 & 0.97 & 1.04 & 0.91 & 0.71 \\
+15 & 0.95 & 0.87 & 0.82 & 0.73 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}
-\begin{axis}[
-  width=0.94\textwidth,
-  height=0.56\textwidth,
-  title={Adult age-range policy/standard ratio},
-  title style={font=\small\bfseries},
-  xlabel={Age threshold $\theta$},
-  ylabel={Policy/standard error},
-  xmode=log,
-  log basis x=2,
-  xmin=0.9,
-  xmax=80,
-  ymin=0,
-  ymax=1.3,
-  xtick={1,2,7,20,40,72},
-  xticklabels={1,2,7,20,40,72},
-  minor tick num=0,
-  xticklabel style={font=\scriptsize},
-  yticklabel style={font=\scriptsize},
-  label style={font=\scriptsize},
-  grid=major,
-  grid style={draw=black!12},
-  axis line style={draw=black!40},
-  tick style={draw=black!40},
-  every axis plot/.append style={line width=0.9pt,mark=*,mark size=1.7pt},
-  legend style={
-    font=\scriptsize,
-    at={(0.5,-0.24)},
-    anchor=north,
-    legend columns=3,
-    draw=none
-  }
-]
-\addplot[black,dashed,no marks,forget plot] coordinates {(1,1) (72,1)};
-\addplot[boundedblue] coordinates
-  {(1,0.50) (2,0.69) (7,0.93) (20,1.19) (40,1.06) (72,0.96)};
-\addplot[unboundedorange] coordinates
-  {(1,0.30) (2,0.46) (7,0.79) (20,1.15) (40,1.06) (72,0.98)};
-\addplot[seriesgreen] coordinates
-  {(1,0.19) (2,0.29) (7,0.57) (20,0.97) (40,0.99) (72,0.93)};
-\addplot[seriespurple] coordinates
-  {(1,0.12) (2,0.18) (7,0.37) (20,0.73) (40,0.90) (72,0.80)};
-\addplot[black!60] coordinates
-  {(1,0.09) (2,0.13) (7,0.28) (20,0.83) (40,1.13) (72,1.07)};
-\legend{1--2,3--5,6--10,11--20,$>20$}
-\end{axis}
-\end{tikzpicture}
-\caption{Adult bounded age-range error ratios as the threshold radius changes. The dashed line marks parity with standard DP.}
+\includegraphics[width=0.94\textwidth]{../../experiment/studies/theta_sweep/adult/age/figures/range-ratio-grid.pdf}
+\caption{Adult age-range policy/standard ratios as the threshold radius changes under both neighbour relations, generated with Matplotlib.}
 \label{fig:theta}
 \end{figure}
 
-Smaller radii yield lower error because they protect fewer substitutions.
-At $\theta=40$ and at the complete age graph ($\theta=72$), the widest-range
-advantage disappears. AIM selects exactly one age-containing marginal in every
-run, so the curve reflects measurement and reconstruction geometry rather than
-more frequent selection of age.
+Smaller radii generally yield lower error because they protect fewer
+substitutions. At the policy-comparison setting $\theta=2$, the widest available
+ratio is 0.41 bounded and 0.77 unbounded. At $\theta=15$, wide bounded ranges
+still improve while short unbounded ranges are substantially worse.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Discussion}
@@ -865,16 +778,16 @@ The experiment rejects a simple ``policy is better'' interpretation. A more
 accurate statement is:
 
 \begin{quote}
-Policy-aware edge measurements shift utility toward wide range queries over
-ordered attributes. The shift is strongest under bounded privacy and may cost
-general cell-level accuracy.
+Policy-aware edge measurements shift utility toward range queries over ordered
+attributes. The shift is strongest under bounded privacy; general cell-level
+accuracy is neutral except for Adult under unbounded privacy.
 \end{quote}
 
-The range benefit appears in both datasets, while the general workload cost
-does not. This separates a mechanism-level effect from a dataset-specific
-trade-off. It also shows why a policy mechanism should be evaluated with a
-workload that matches the policy: a cell-wise metric alone would miss the main
-benefit of a threshold graph.
+The bounded range benefit appears in both datasets, while unbounded results
+vary by attribute. This shows why a policy mechanism should be evaluated with
+a workload that matches the policy: a cell-wise metric alone would miss the
+main benefit of a threshold graph, and an overall win count would hide local
+losses such as bounded mental-health ranges.
 
 \section{Why bounded privacy benefits more}
 
@@ -894,16 +807,11 @@ reliable and why narrow ranges can lose.
 \section{Privacy interpretation}
 
 An equal value of $\rho$ is not an equal semantic promise across all four arms.
-The policy deliberately removes direct protection for some changes. A smaller
-threshold radius protects fewer substitutions; a partition declares its block
-public under bounded privacy. These are policy choices, not optimizations that
-can be selected from accuracy alone.
-
-Adult's bounded partition policy is the sharpest example. Workclass,
-occupation, and native country have disconnected blocks, so a release may
-reveal employer sector, occupation sector, and birth region exactly. A marginal
-with two partitioned attributes reveals their joint block. Diabetes avoids
-this issue by using no partitions.
+The policy deliberately removes direct protection for distant ordered changes.
+A smaller threshold radius protects fewer substitutions. Every categorical
+attribute uses a full graph, so the study does not disclose categorical
+partitions. The threshold radii remain privacy choices, not hyperparameters
+that can be selected from accuracy alone.
 
 \section{Limitations}
 
@@ -918,7 +826,8 @@ this issue by using no partitions.
   that range queries are the evaluation target.
   \item Ten rounds measure a small fraction of the available two-way
   marginals, especially on the 22-attribute Diabetes schema.
-  \item Ordered domains and Adult bins are learned non-privately from the data.
+  \item Ordered bounds and bin widths are public modelling choices; categorical
+  universes would also need to be public in a deployment.
   \item BRFSS survey weights are absent, and the prediabetes outcome is highly
   imbalanced.
   \item No classifier, downstream task, membership attack, or inference-gap
@@ -926,10 +835,8 @@ this issue by using no partitions.
   \item The dense graph solver limits a measured marginal to 7,000 cells.
 \end{itemize}
 
-The Adult sweep was produced before the current dense solver. A four-arm check
-at $\rho=0.16$, seed 0 selected the same marginals and changed workload errors
-by at most $5.3\times10^{-7}$, but the full Adult sweep has not been regenerated
-on the current backend. The Diabetes sweep uses the current solver.
+All 280 committed runs were regenerated with the current encoding, policy
+matrix, dense solver, named-clique interface, and readable result schema.
 
 \section{Next experiment}
 
@@ -955,11 +862,12 @@ without forking Private-PGM. The policy enters through one linear query,
 $\PG^{-1}$, and through its exact graph sensitivity. Everything else remains a
 recognizable adaptive marginal-synthesis pipeline.
 
-Across Adult and BRFSS Diabetes, the policy consistently targets the workload
-it was designed for: wide interval counts over ordered attributes. The gain is
-most reliable under bounded privacy, where the graph representation permits
-interior cancellation. General three-way accuracy is worse on Adult and nearly
-neutral on Diabetes, so the transform is not a universal improvement.
+Across Adult and BRFSS Diabetes, the policy targets the workload it was designed
+for: interval counts over ordered attributes. The gain is most reliable under
+bounded privacy, where the graph representation permits interior cancellation.
+General three-way accuracy is neutral under bounded privacy and on Diabetes;
+Adult's unbounded policy arm is worse. The transform is therefore not a
+universal improvement.
 
 The broader lesson is methodological. Policy-aware privacy must be compared
 against the particular neighboring relation it relaxes and evaluated on both
@@ -989,6 +897,14 @@ All commands are run from the repository root:
 .venv/bin/python -m experiment.studies.policy_comparison.run
 .venv/bin/python -m experiment.studies.policy_comparison.run \
   --dataset diabetes
+
+# Full 80-run age-radius sweep and all Matplotlib figures.
+.venv/bin/python -m experiment.studies.theta_sweep.run
+.venv/bin/python -m experiment.studies.policy_comparison.figures
+.venv/bin/python -m experiment.studies.policy_comparison.figures \
+  experiment/studies/policy_comparison/diabetes/results/sweep.json \
+  --out-dir experiment/studies/policy_comparison/diabetes/figures
+.venv/bin/python -m experiment.studies.theta_sweep.figures
 \end{verbatim}
 
 Regression checks are separate from the mechanism modules:

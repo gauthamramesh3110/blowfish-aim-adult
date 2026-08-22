@@ -1,62 +1,68 @@
 # Conclusions
 
-> **Historical analysis:** these conclusions describe the previous
-> quantile/rank and Adult-partition configuration. They are stale for the
-> current fixed-width, full-categorical policy until the sweeps are rerun.
-
-The experiment asked whether a Blowfish policy can improve the queries it was
-designed for at the same privacy budget as standard-DP AIM.
+The experiment asked whether a Blowfish threshold policy can improve the
+ordered range queries it names at the same zCDP budget as standard-DP AIM.
+All results below come from the current fixed-width encoding and threshold-only
+policy implementation.
 
 The answer is qualified:
 
-> Policy-aware AIM improves many wide range queries, especially under bounded
-> privacy, but it is not uniformly more accurate.
+> Policy-aware AIM improves most bounded range-query comparisons while leaving
+> general accuracy nearly unchanged in these two datasets. Under unbounded
+> privacy, the result is less reliable and strongly attribute-dependent.
 
 ## Evidence
 
 | Dataset | General workload, policy / standard | Bounded range wins | Unbounded range wins |
 |---|---:|---:|---:|
-| Adult | 1.05 bounded; 1.15 unbounded | 63% | 27% |
-| Diabetes | 0.99 bounded; 1.01 unbounded | 89% | 47% |
+| Adult | 0.99 bounded; 1.07 unbounded | 112/115 (97%) | 65/115 (57%) |
+| Diabetes | 1.00 bounded; 1.00 unbounded | 83/95 (87%) | 45/95 (47%) |
 
-Lower workload ratios are better. The broad accuracy cost is clear on Adult
-and nearly neutral on Diabetes, so it is dataset-dependent.
+Lower workload ratios are better. Adult's bounded general workload is
+effectively neutral and Diabetes is neutral under both relations. Adult's
+unbounded policy arm has 7% more general error on average.
 
-The clearest range results occur at the largest budget:
+At the largest budget (`rho=0.16`):
 
-- Adult’s widest bounded age-range error falls from 113.4 to 32.0 records.
-- Diabetes’s widest bounded BMI-range error falls from 105.9 to 14.9 records.
+- Adult's widest available bounded age-range error falls from 33.3 to 13.6
+  records; the corresponding unbounded error falls from 29.8 to 23.0.
+- Diabetes's 11–20-bin bounded BMI error falls from 35.9 to 10.6 records; the
+  corresponding unbounded error falls from 28.2 to 25.5.
+- Adult's strongest bounded example is final-weight ranges wider than 20 bins,
+  where error falls from 57.8 to 15.9 records.
 
-Bounded privacy benefits more because threshold graphs let errors inside a
-wide interval cancel. Under unbounded privacy, every cell also connects to the
-absent-record vertex, reducing that cancellation.
+The focused age sweep confirms that the policy radius matters. With 16 public
+five-year age bins, `theta=1` gives the strongest bounded gains. At the study's
+declared `theta=2`, the widest available age-range ratios are 0.41 bounded and
+0.77 unbounded. As the graph approaches complete at `theta=15`, wide bounded
+ranges still improve, but short unbounded ranges become substantially worse.
 
 ## Interpretation
 
-Blowfish does not provide free utility. It changes the privacy promise:
-nearby ordered values receive direct protection, while distant values do not.
-Adult’s bounded partition policies also disclose coarse group membership.
-Those choices must be justified independently of the measured accuracy.
+Threshold policies do not create free utility. They change which substitutions
+receive direct protection. In the bounded relation, a wide interval can be
+represented mainly through boundary edges, allowing interior contributions to
+cancel. Under unbounded privacy every cell also has a bottom edge, weakening
+that cancellation.
+
+The aggregate win rates are not sufficient by themselves. For example,
+Diabetes mental-health intervals 6–10 bins wide are 1.23 times worse under the
+bounded policy at every budget, even though most other bounded comparisons
+improve. A deployment should therefore declare its important range workload
+before choosing the graph and radius.
 
 The result supports a narrow claim: for these datasets, policies, budgets, and
-implementation, graph-based measurements target wide interval counts most
-reliably under bounded privacy.
+implementation, threshold-aware measurements target bounded interval counts
+without a broad utility penalty. It does not establish that Blowfish is always
+more accurate, that these radii are optimal, or that the result generalizes
+beyond these two datasets.
 
-It does not establish that Blowfish is always more accurate, that these are the
-best policies, or that the result generalizes beyond these two datasets.
-Downstream tasks, sampled synthetic CSVs, and inference attacks were not tested.
+The fitted model was evaluated directly. Sampled synthetic CSVs, downstream
+tasks, survey-weighted population estimates, and inference attacks were not
+tested. Numeric bounds and bin widths are public modelling assumptions;
+categorical universes would also need to be public in a real deployment.
 
-## Next experiment
-
-Apply the graph transform only to measured marginals containing an ordered
-attribute. The current study transforms every marginal, including categorical
-ones that cannot help the evaluated range workload. Testing this variant would
-show whether the range gains can be kept with less general-accuracy cost.
-
-See the [Adult result](../experiment/studies/policy_comparison/adult/RESULT.md)
-and [Diabetes result](../experiment/studies/policy_comparison/diabetes/RESULT.md)
-for the full measurements.
-
-The Adult sweep predates the dense solver, but a four-arm check reproduced its
-selected marginals and workload errors within `5.3e-7`. The Diabetes sweep was
-run with the current solver.
+See the [Adult result](../experiment/studies/policy_comparison/adult/RESULT.md),
+[Diabetes result](../experiment/studies/policy_comparison/diabetes/RESULT.md),
+and [age-threshold result](../experiment/studies/theta_sweep/adult/age/RESULT.md)
+for the complete readings and generated figures.

@@ -101,9 +101,8 @@ runs
 ```
 
 Each run uses named selections and named `range_error` blocks. Checkpointing
-atomically rewrites this small document after each completed run. The historical
-committed sweeps were value-preservingly migrated to this format and retain a
-`historical: true` marker.
+atomically rewrites this small document after each completed run. The committed
+sweeps use this schema directly and contain no derived or historical fields.
 
 ## Privacy boundary
 
