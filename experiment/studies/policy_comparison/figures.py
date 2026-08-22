@@ -78,6 +78,7 @@ def workload_figure(study, out):
         markers=True,
         dashes={"standard": (3, 2), "policy": ""},
         linewidth=2,
+        legend=False,
         ax=ax,
     )
     ax.set_xscale("log", base=4)
@@ -88,7 +89,7 @@ def workload_figure(study, out):
                  loc="left", fontsize=9, fontweight="normal", color="#73716b")
     ax.set_xlabel("zCDP budget rho")
     ax.set_ylabel("mean normalized L1 error")
-    ax.legend(ncol=2, loc="upper right")
+    plotting.arm_legend(ax, "upper right")
     plotting.save(fig, out / "workload-error.svg")
 
 
@@ -111,6 +112,7 @@ def range_figure(study, out, attribute):
         markers=True,
         dashes={"standard": (3, 2), "policy": ""},
         linewidth=2,
+        legend=False,
         ax=ax,
     )
     theta = study.result["thresholds"].get(attribute)
@@ -122,7 +124,7 @@ def range_figure(study, out, attribute):
     ax.set_xlabel("interval width in adjacent encoded values")
     ax.set_ylabel("mean absolute error in records")
     ax.set_xticks(range(len(bands)), bands)
-    ax.legend(ncol=2, loc="upper left")
+    plotting.arm_legend(ax, "upper left")
     plotting.save(fig, out / f"range-{slug(attribute)}.svg")
 
 

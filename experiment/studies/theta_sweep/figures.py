@@ -38,7 +38,8 @@ def error_curves(result, tables, relations, out):
             sns.lineplot(x=thetas, y=policy.loc[thetas, band],
                          color=plotting.COLORS[relation], marker="o",
                          linewidth=2, ax=ax)
-            ax.axhline(standard[band], color="#66645f", linestyle="--", linewidth=1.4,
+            ax.axhline(standard[band], color="#66645f",
+                       linestyle=(0, (3, 2)), linewidth=1.4,
                        label="standard DP")
             ax.set_xscale("log", base=2)
             ax.set_xticks(thetas, [str(theta) for theta in thetas])
@@ -47,8 +48,8 @@ def error_curves(result, tables, relations, out):
                 ax.set_ylabel(f"{relation}\nmean absolute error")
             if row == len(relations) - 1:
                 ax.set_xlabel(f"{attribute} threshold theta")
-            if row == 0 and col == len(bands) - 1:
-                ax.legend(loc="upper right")
+            if col == len(bands) - 1:
+                plotting.measurement_legend(ax, relation, "upper right")
     fig.suptitle(
         f"{attribute.capitalize()} range error across threshold radii at "
         f"rho={result['grid']['rho'][0]}\n"
