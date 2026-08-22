@@ -103,6 +103,7 @@
 \newcommand{\stdDP}{standard-DP AIM}
 \newcommand{\policyAIM}{policy-aware AIM}
 \newcommand{\PG}{P_G}
+\newcommand{\QG}{Q_G}
 \newcommand{\R}{\mathbb{R}}
 
 \begin{document}
@@ -280,7 +281,7 @@ for a marginal are combined by Cartesian product. Two graph types are used.
 \toprule
 Graph & Construction & Meaning \\
 \midrule
-Full & Every pair of values is joined & No value distinction is relaxed. \\
+Full & Every pair of values is joined & No within-attribute pair is removed. \\
 Threshold & Ordered values within radius $\theta$ are joined & Nearby changes receive direct protection; protection weakens with distance. \\
 \bottomrule
 \end{tabular}
@@ -326,20 +327,26 @@ graph edge, with $+1$ at the source vertex and $-1$ at the target. An edge to
 the absent-record vertex $\bot$ has only its cell entry because $\bot$ is fixed
 at zero.
 
-For a cell-count vector $x\in\R^k$, the minimum-norm edge representation is
+Following policy-aware and matrix-mechanism linear-query constructions
+\cite{haney2015design,li2010matrix}, define the minimum-norm right inverse
 \begin{equation}
-  x_G=\PG^{-1}x
-     =\PG^{\mathsf T}(\PG\PG^{\mathsf T})^{-1}x.
+  \QG=\PG^{\mathsf T}(\PG\PG^{\mathsf T})^{-1}.
+  \label{eq:query}
+\end{equation}
+For a cell-count vector $x\in\R^k$, its minimum-norm edge representation is
+\begin{equation}
+  x_G=\QG x.
   \label{eq:transform}
 \end{equation}
-It satisfies $\PG x_G=x$, so the transform is lossless before noise. The
-policy arm releases
+Because $\PG$ has full row rank, $\QG$ is its Moore--Penrose right inverse and
+$\PG x_G=x$. The rectangular matrix $\PG$ itself is never inverted, and the
+transform is lossless before noise. The policy arm releases
 \begin{equation}
   y_G=x_G+\sigma\Delta_2(G)Z,
   \qquad Z\sim\mathcal{N}(0,I).
   \label{eq:measure}
 \end{equation}
-The fit compares $\PG^{-1}\hat{x}$ with $y_G$ directly. Reconstructing noisy
+The fit compares $\QG\hat{x}$ with $y_G$ directly. Reconstructing noisy
 edges to cells first would create correlated, unequal-variance cell noise, so
 one scalar measurement weight would no longer describe the covariance.
 
@@ -355,7 +362,7 @@ Neighboring datasets differ by one graph edge. The exact $L_2$ sensitivity of
 Equation~\ref{eq:transform} is
 \begin{equation}
   \Delta_2(G)
-  =\max_{e}\left\|\PG^{-1}\PG[:,e]\right\|_2.
+  =\max_{e}\left\|\QG\PG[:,e]\right\|_2.
   \label{eq:sensitivity}
 \end{equation}
 For edge incidence vector $c_e$, the squared norm is
@@ -388,17 +395,19 @@ AIM's private selection score favors a marginal whose current model error is
 large relative to its expected measurement noise. In simplified form,
 \begin{equation}
   q_r=\|M_r(D)-M_r(\hat{D})\|_1
-      -\sqrt{\frac{2}{\pi}}\sigma p_r,
+      -\sqrt{\frac{2}{\pi}}\sigma\Delta_r p_r,
   \label{eq:select}
 \end{equation}
-where $p_r$ is the reconstruction penalty. For a standard histogram,
-$p_r$ is its cell count. For a policy transform, it becomes the sum of the
-square roots of the graph degrees. The exponential mechanism uses score
-sensitivity $1$ for standard add/remove selection and $2$ when policy edges
-permit substitutions.
+where $\Delta_r$ is the measurement sensitivity and $p_r$ is the reconstruction
+penalty. For a standard histogram, $p_r$ is its cell count. For a policy
+transform, it becomes the sum of the square roots of the graph degrees. The
+exponential mechanism uses score
+sensitivity $1$ only for standard unbounded selection. It uses sensitivity $2$
+for standard bounded selection and for both policy arms, whose graph edges
+permit protected substitutions.
 
 Private-PGM receives each measurement as a linear query. The query for a
-policy marginal is $\PG^{-1}$; automatic differentiation supplies its adjoint
+policy marginal is $\QG$; automatic differentiation supplies its adjoint
 during mirror descent. Standard and transformed measurements can coexist in
 one fit, and repeated measurements of one marginal are averaged with their
 variance reduced by the number of repetitions.
@@ -436,7 +445,8 @@ BRFSS Diabetes & 253,680 & 22 & 231 & 1,540 \\
 \end{tabular}
 \end{table}
 
-Adult uses fourteen attributes after dropping the label-valued
+The Adult file contains the 32,561 training records from the UCI Adult dataset
+\cite{becker1996adult}. It uses fourteen attributes after dropping the label-valued
 \texttt{education} column, which duplicates \texttt{education.num}. Ordered
 axes use public fixed-width bins. The implied joint domain has
 $7.316\times10^{13}$ cells and is never materialized.
@@ -686,7 +696,7 @@ Adult's unbounded arm has the only clear broad penalty.
 
 \section{Age-threshold sensitivity}
 
-The focused Adult study holds $\rho=0.16$ fixed, covers both neighbour
+The focused Adult study holds $\rho=0.16$ fixed, covers both neighbor
 relations, and varies only the age radius over 16 public five-year bins.
 Table~\ref{tab:theta} reports bounded policy/standard ratios.
 
@@ -712,14 +722,17 @@ $\theta$ & 1--2 & 3--5 & 6--10 & 11--20 \\
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.94\textwidth]{../../experiment/studies/theta_sweep/adult/age/figures/range-ratio-grid.pdf}
-\caption{Adult age-range policy/standard ratios as the threshold radius changes under both neighbour relations, generated with Matplotlib.}
+\caption{Adult age-range policy/standard ratios as the threshold radius changes under both neighbor relations, generated with Matplotlib.}
 \label{fig:theta}
 \end{figure}
 
 Smaller radii generally yield lower error because they protect fewer
 substitutions. At the policy-comparison setting $\theta=2$, the widest available
 ratio is 0.41 bounded and 0.77 unbounded. At $\theta=15$, wide bounded ranges
-still improve while short unbounded ranges are substantially worse.
+still improve while short unbounded ranges are substantially worse. This final
+radius makes the age graph complete, but other attribute policies remain fixed
+and the policy arm still noises the edge representation $\QG x$ rather than
+direct counts. It therefore need not match the standard arm's error.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Discussion}
@@ -813,7 +826,7 @@ protect.
 
 This project implements a Blowfish-aware measurement strategy inside AIM
 without forking Private-PGM. The policy enters through one linear query,
-$\PG^{-1}$, and through its exact graph sensitivity. Everything else remains a
+$\QG$, and through its exact graph sensitivity. Everything else remains a
 recognizable adaptive marginal-synthesis pipeline.
 
 Across Adult and BRFSS Diabetes, the policy targets the workload it was designed
@@ -837,6 +850,9 @@ policy semantics that produced them.
 All commands are run from the repository root:
 
 \begin{verbatim}
+# Run all three sweeps concurrently; add --quick or --resume as needed.
+.venv/bin/python -m experiment.studies.run_all
+
 # Analyze saved Adult and Diabetes sweeps.
 .venv/bin/python -m experiment.studies.policy_comparison.analyze
 .venv/bin/python -m experiment.studies.policy_comparison.analyze \
@@ -887,6 +903,12 @@ The resulting PDF is written beside the source with the same base name.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \addcontentsline{toc}{chapter}{Bibliography}
 \begin{thebibliography}{9}
+
+\bibitem{becker1996adult}
+B. Becker and R. Kohavi.
+\href{https://archive.ics.uci.edu/dataset/2/adult}{\emph{Adult}} [Dataset].
+UCI Machine Learning Repository, 1996.
+\url{https://doi.org/10.24432/C5XW20}.
 
 \bibitem{dwork2006calibrating}
 C. Dwork, F. McSherry, K. Nissim, and A. Smith.

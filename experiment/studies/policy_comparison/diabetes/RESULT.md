@@ -25,7 +25,7 @@ The metric covers all 1,540 three-way marginals.
 
 ![Three-way workload error](figures/workload-error.svg)
 
-The average policy/standard ratio is `1.00` under both neighbour relations.
+The average policy/standard ratio is `1.00` under both neighbor relations.
 
 ### Range-query accuracy
 
@@ -45,7 +45,7 @@ Overall, policy-aware AIM wins 83 of 95 bounded comparisons (87%) and 44 of
 
 For BMI intervals 11–20 bins wide at `rho=0.16`:
 
-| Neighbour rule | Standard | Policy | Ratio |
+| Neighbor rule | Standard | Policy | Ratio |
 |---|---:|---:|---:|
 | bounded | 35.9 records | 10.6 records | 0.29 |
 | unbounded | 28.2 records | 25.5 records | 0.90 |

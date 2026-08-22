@@ -5,10 +5,11 @@ This repository asks a focused question:
 > At the same privacy budget, can a Blowfish policy make AIM more accurate for
 > the queries that policy targets, and what accuracy is lost elsewhere?
 
-The experiment compares standard-DP AIM with policy-aware AIM on the Adult
-census and BRFSS diabetes datasets.
+The experiment compares standard-DP AIM with policy-aware AIM on the
+[UCI Adult dataset](https://archive.ics.uci.edu/dataset/2/adult) and BRFSS diabetes
+dataset.
 
-| Neighbour rule | Standard measurement | Policy measurement |
+| Neighbor rule | Standard measurement | Policy measurement |
 |---|---|---|
 | Bounded: replace one row | `bounded-standard` | `bounded-policy` |
 | Unbounded: add or remove one row | `unbounded-standard` | `unbounded-policy` |

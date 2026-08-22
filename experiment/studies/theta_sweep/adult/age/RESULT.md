@@ -1,6 +1,6 @@
 # Age-threshold result
 
-This 80-run study fixes `rho=0.16`, uses five paired seeds and both neighbour
+This 80-run study fixes `rho=0.16`, uses five paired seeds and both neighbor
 relations, and varies only Adult's age threshold radius. Age has 16 public
 five-year bins; `theta` is measured in bins. Each table entry is policy error
 divided by the shared standard-DP error, so lower than one is better.
@@ -38,6 +38,11 @@ error is 13.6 versus 33.3 records bounded (`0.41x`), and 23.0 versus 29.8
 unbounded (`0.77x`). Smaller radii usually give stronger gains because they
 protect fewer substitutions. Wide ranges retain an advantage even as the graph
 approaches complete at `theta=15`; short unbounded ranges do not.
+
+At `theta=15`, the age graph is complete, but other attribute policies remain
+unchanged and the measurement strategies differ: the policy arm noises a
+minimum-norm edge representation, whereas the standard arm noises cells
+directly. Their empirical errors therefore need not match.
 
 AIM selected an age-containing marginal in every policy run. The study varies
 the transform radius, but selection remains part of the mechanism and can vary

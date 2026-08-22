@@ -62,6 +62,7 @@ rg -n 'experiment\.evaluation|from experiment\.evaluation' experiment/mechanism
 | `evaluation/metrics.py` | Three-way workload and range-query errors. |
 | `evaluation/results.py` | Readable JSON to run, metric, and selection tables. |
 | `studies/sweep.py` | Dataset loading, resume filtering, and JSON checkpoints. |
+| `studies/run_all.py` | Parallel coordinator for the three independent sweeps. |
 | `studies/plotting.py` | Shared Seaborn theme, ratio heatmaps, and figure output. |
 | `checks/` | Regression code kept out of runtime modules. |
 

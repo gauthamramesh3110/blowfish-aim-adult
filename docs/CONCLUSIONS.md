@@ -36,6 +36,9 @@ five-year age bins, `theta=1` gives the strongest bounded gains. At the study's
 declared `theta=2`, the widest available age-range ratios are 0.41 bounded and
 0.77 unbounded. As the graph approaches complete at `theta=15`, wide bounded
 ranges still improve, but short unbounded ranges become substantially worse.
+At that radius the age graph is complete, but the other attribute policies and
+the minimum-norm edge measurement remain in place, so the policy arm is not the
+direct-count standard-DP arm and its error need not match it.
 
 ## Interpretation
 

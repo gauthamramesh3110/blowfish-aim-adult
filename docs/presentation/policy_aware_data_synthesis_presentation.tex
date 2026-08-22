@@ -35,6 +35,7 @@
 \definecolor{lightblue}{RGB}{220,235,255}
 
 \newcommand{\PG}{P_G}
+\newcommand{\QG}{Q_G}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\takeaway}[1]{%
   \begin{beamercolorbox}[rounded=true,sep=0.7ex,wd=0.97\textwidth]{block body}
@@ -72,7 +73,7 @@ and what does it cost, relative to standard-DP AIM?
 \begin{itemize}
   \item Large gains for wide ranges over ordered attributes
   \item Most reliable gains under bounded privacy
-  \item Strong evidence on both Adult and Diabetes
+  \item Consistent bounded-range gains on both datasets
 \end{itemize}
 \end{column}
 \begin{column}{0.48\textwidth}
@@ -109,7 +110,7 @@ need not receive the same direct protection.
 \end{block}
 \begin{itemize}
   \item The neighboring relation can encode this distinction
-  \item A narrower graph can reduce measurement sensitivity
+  \item A narrower graph can improve utility for an aligned workload
   \item The policy must be disclosed with every utility claim
 \end{itemize}
 \end{column}
@@ -127,7 +128,7 @@ need not receive the same direct protection.
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
 \centering
-\textbf{Complete graph: standard DP}\par\vspace{0.15cm}
+\textbf{Complete attribute graph}\par\vspace{0.15cm}
 \begin{tikzpicture}[every node/.style={circle,draw=dpblue,fill=lightblue,minimum size=6mm,font=\scriptsize}]
   \foreach \i/\a in {1/90,2/18,3/-54,4/-126,5/162}{
     \node (v\i) at (\a:1.35cm) {\i};
@@ -139,8 +140,8 @@ need not receive the same direct protection.
   }
 \end{tikzpicture}
 \begin{itemize}
-  \item Every pair is adjacent
-  \item All substitutions are protected directly
+  \item Every pair within the attribute is adjacent
+  \item No within-attribute pair is removed
 \end{itemize}
 \end{column}
 \begin{column}{0.48\textwidth}
@@ -178,7 +179,7 @@ edge-incidence operator is the policy matrix $\PG$.
   \draw[flow] (select)--(measure);
   \draw[flow] (measure)--(fit);
   \draw[flow] (fit.south) -- ++(0,-0.55) -| (select.south);
-  \node[hook,below=0.95cm of measure] (policy) {Policy hook: $\PG^{-1}$ query\\and exact graph sensitivity};
+  \node[hook,below=0.95cm of measure] (policy) {Policy hook: $\QG$ query\\and exact graph sensitivity};
   \draw[-{Stealth[length=2.2mm]},thick,dpgreen] (policy)--(measure);
   \draw[-{Stealth[length=2.2mm]},thick,dpgreen] (policy.west)-| (select.south);
 \end{tikzpicture}
@@ -194,28 +195,30 @@ edge-incidence operator is the policy matrix $\PG$.
 \end{frame}
 
 \begin{frame}{Noise is isotropic in policy-edge space}
-For a selected marginal $S$ with true count vector $x_S$, the policy arm measures
+For a selected marginal $S$ with true count vector $x_S$, define and measure
 \[
-  y = \PG^{-1}x_S + \mathcal{N}(0,\sigma^2 I).
+  \QG=\PG^{\mathsf T}(\PG\PG^{\mathsf T})^{-1},\qquad
+  y = \QG x_S + \sigma\Delta_2(G)Z,\quad Z\sim\mathcal N(0,I).
 \]
 
 Private-PGM then fits the same query against its model marginal:
 \[
-  \min_p \sum_{(S,y,\sigma)}
-  \frac{\left\|\PG^{-1}\mu_S(p)-y\right\|_2^2}{\sigma^2}.
+  \min_p \sum_{(S,y,\sigma,G)}
+  \frac{\left\|\QG\mu_S(p)-y\right\|_2^2}
+       {\left(\sigma\Delta_2(G)\right)^2}.
 \]
 
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
 \begin{block}{Privacy calibration}
-$\sigma$ uses the exact graph sensitivity $\Delta_2$; Gaussian measurement cost is
-$\rho=1/(2\sigma^2)$.
+$\sigma$ is the base noise multiplier and $\Delta_2(G)$ scales the released
+standard deviation; the Gaussian cost is $\rho=1/(2\sigma^2)$.
 \end{block}
 \end{column}
 \begin{column}{0.48\textwidth}
 \begin{block}{Implementation boundary}
-The $\PG^{-1}$ transform is carried as a linear query. Private-PGM supplies the
-adjoint through autodiff.
+The $\QG$ transform is carried as a linear query. JAX supplies its adjoint
+through autodiff during Private-PGM fitting.
 \end{block}
 \end{column}
 \end{columns}
@@ -241,7 +244,7 @@ adjoint through autodiff.
 Everything else is paired:
 \begin{itemize}
   \item Five zCDP budgets: $0.000625, 0.0025, 0.01, 0.04, 0.16$
-  \item Five seeds, the same AIM rounds, and 1,000 fitting iterations
+  \item Five seeds; 1,000 fit iterations per round and 5,000 for the final fit
   \item $5$ budgets $\times$ $4$ arms $\times$ $5$ seeds $=100$ runs per dataset
 \end{itemize}
 
@@ -256,7 +259,7 @@ Everything else is paired:
 \toprule
 \textbf{Dataset} & \textbf{Rows} & \textbf{Attributes} & \textbf{2-way choices} & \textbf{3-way workload} \\
 \midrule
-Adult & 32,561 & 14 & 91 & 364 \\
+Adult train & 32,561 & 14 & 91 & 364 \\
 BRFSS Diabetes & 253,680 & 22 & 231 & 1,540 \\
 \bottomrule
 \end{tabular}
@@ -269,7 +272,7 @@ BRFSS Diabetes & 253,680 & 22 & 231 & 1,540 \\
 \begin{itemize}
   \item Mixed categorical and ordered attributes
   \item Threshold and full policies
-  \item Smaller data, broader error movement
+  \item UCI training split; broader error movement
 \end{itemize}
 \end{column}
 \begin{column}{0.48\textwidth}
@@ -281,8 +284,8 @@ BRFSS Diabetes & 253,680 & 22 & 231 & 1,540 \\
 \end{itemize}
 \end{column}
 \end{columns}
-\source{Repository dataset specifications and study policies.}
-\note{[Sources] Adult and Diabetes encoding.py, policy_spec.py, and POLICY.md files under experiment/studies/policy_comparison.}
+\source{Adult: \href{https://archive.ics.uci.edu/dataset/2/adult}{Becker and Kohavi (1996), UCI}; Diabetes: Teboul, Kaggle/CDC BRFSS 2015; repository specifications.}
+\note{[Sources] Becker and Kohavi (1996), Adult dataset, UCI Machine Learning Repository, doi:10.24432/C5XW20; Teboul, Diabetes Health Indicators dataset, Kaggle, derived from CDC 2015 BRFSS; Adult and Diabetes study specifications.}
 \end{frame}
 
 \begin{frame}{Broad and targeted metrics answer different questions}
@@ -301,6 +304,8 @@ All three-attribute marginals test general cell-level fidelity.
 \[
 E([\ell,h))=|C[h]-C[\ell]|
 \]
+where $C$ is the cumulative sum of $\hat{x}-x$.
+
 All intervals are grouped by width: 1--2, 3--5, 6--10, 11--20, and $>20$.
 \end{block}
 \end{column}
@@ -360,8 +365,8 @@ All intervals are grouped by width: 1--2, 3--5, 6--10, 11--20, and $>20$.
 \toprule
 \textbf{Dataset} & \textbf{B. workload} & \textbf{U. workload} & \textbf{B. range wins} & \textbf{U. range wins} \\
 \midrule
-Adult & 0.99 & 1.07 & \textcolor{dpgreen}{97\%} & 57\% \\
-Diabetes & 1.00 & 1.00 & \textcolor{dpgreen}{87\%} & 46\% \\
+Adult & 0.99 & 1.07 & \textcolor{dpgreen}{112/115} & 65/115 \\
+Diabetes & 1.00 & 1.00 & \textcolor{dpgreen}{83/95} & 44/95 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -394,21 +399,22 @@ Diabetes & 1.00 & 1.00 & \textcolor{dpgreen}{87\%} & 46\% \\
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
 \begin{block}{Bounded replacement}
-A range on a path graph collapses toward its endpoints:
+A range indicator $w$ cancels every edge wholly inside or outside the range:
 \[
-  \sum_{i=a}^{b} (e_i-e_{i+1}) = e_a-e_{b+1}.
+  (\PG^{\mathsf T}w)_{(i,j)}=w_i-w_j.
 \]
-Wide intervals do not require proportionally more edge terms.
+Only edges crossing a range boundary remain, so width need not increase the
+number of released terms.
 \end{block}
 \end{column}
 \begin{column}{0.48\textwidth}
 \begin{block}{Unbounded add/remove}
-The graph includes a bottom value $\bot$. A width-$k$ range carries bottom-edge
-contributions for its included cells:
+Every cell also has an edge to the absent-record value $\bot$:
 \[
-  \sum_{i=a}^{b}(e_i-e_{\bot}).
+  (\PG^{\mathsf T}w)_{(i,\bot)}=w_i.
 \]
-The number of released terms grows with width.
+Every included cell contributes a ground-edge term, so their number grows with
+range width.
 \end{block}
 \end{column}
 \end{columns}
@@ -451,6 +457,7 @@ Utility gains cannot be reported without the graph and neighboring relation.
 \begin{frame}{Sources and evidence}
 \small
 \begin{enumerate}
+  \item B. Becker and R. Kohavi. \href{https://archive.ics.uci.edu/dataset/2/adult}{\emph{Adult} [Dataset]}. UCI Machine Learning Repository, 1996. doi:10.24432/C5XW20; A. Teboul. \emph{Diabetes Health Indicators Dataset}. Kaggle, derived from CDC 2015 BRFSS.
   \item C. Dwork, F. McSherry, K. Nissim, and A. Smith. ``Calibrating Noise to Sensitivity in Private Data Analysis.'' TCC, 2006.
   \item X. He, A. Machanavajjhala, and B. Ding. ``Blowfish Privacy: Tuning Privacy-Utility Trade-offs Using Policies.'' SIGMOD, 2014.
   \item M. Haney, A. Machanavajjhala, and B. Ding. ``Design of Policy-Aware Differentially Private Algorithms.'' 2015.
@@ -461,14 +468,14 @@ Utility gains cannot be reported without the graph and neighboring relation.
 
 \vspace{0.2cm}
 \textbf{Project evidence:} paired 100-run Adult and Diabetes sweeps, plus an 80-run Adult age-threshold study---280 current runs in total.
-\note{[Sources] The six papers listed on the slide; repository saved experiments and report.}
+\note{[Sources] The two datasets and six papers listed on the slide; repository saved experiments and report.}
 \end{frame}
 
 \section{Conclusion}
 
 \begin{frame}{Policy-aware AIM requires aligned workload and semantics}
 \begin{enumerate}
-  \item \textbf{Mechanism:} $\PG^{-1}$ integrates Blowfish edge measurements into AIM without forking Private-PGM.
+  \item \textbf{Mechanism:} $\QG$ integrates Blowfish edge measurements into AIM without forking Private-PGM.
   \item \textbf{Utility:} wide ordered ranges improve most reliably under bounded policies.
   \item \textbf{Trade-off:} general accuracy is neutral bounded; Adult is worse unbounded.
   \item \textbf{Privacy:} the graph is a weaker, explicit promise--not a free optimization.
@@ -476,7 +483,7 @@ Utility gains cannot be reported without the graph and neighboring relation.
 
 \vspace{0.45cm}
 \begin{block}{Answer}
-Policy-aware synthesis is compelling for a declared range-query workload, but
+Policy-aware synthesis is promising for a declared range-query workload, but
 it should be judged as a privacy-and-utility design choice rather than a universal
 replacement for standard DP.
 \end{block}

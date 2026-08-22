@@ -8,8 +8,8 @@ only two choices:
 
 | | Standard measurement | Blowfish measurement |
 |---|---|---|
-| Bounded neighbours: replace one row | `bounded-standard` | `bounded-policy` |
-| Unbounded neighbours: add or remove one row | `unbounded-standard` | `unbounded-policy` |
+| Bounded neighbors: replace one row | `bounded-standard` | `bounded-policy` |
+| Unbounded neighbors: add or remove one row | `unbounded-standard` | `unbounded-policy` |
 
 Every comparison uses the same data, privacy budget, random seeds, AIM rounds,
 fitting settings, and evaluation workload.
@@ -54,20 +54,22 @@ values must be hard to distinguish.
 
 | Graph | Use | Privacy meaning |
 |---|---|---|
-| Full | Unordered or sensitive values | Every pair is protected, matching standard-DP strength. |
+| Full | Unordered or sensitive values | Every pair within that attribute is directly protected; no categorical partition is disclosed. |
 | Threshold | Ordered values | Values within radius `theta` are directly protected; protection weakens with distance. |
 
 Graphs for a multi-attribute marginal are combined by Cartesian product. The
 policy-aware release is the minimum-norm edge representation
 
 ```text
-x_G = P_Gᵀ (P_G P_Gᵀ)⁻¹ x
+Q_G = P_Gᵀ (P_G P_Gᵀ)⁻¹
+x_G = Q_G x
 ```
 
 where `P_G` is the graph’s signed incidence matrix, stored as a SciPy
 `csc_array` with at most two nonzeros per edge column. Gaussian noise is added
-to `x_G`, and Private-PGM compares model predictions with measurements in the
-same edge space. The transform is lossless before noise.
+to `x_G`, and Private-PGM uses `Q_G` to compare model predictions with
+measurements in the same edge space. `Q_G` is the minimum-norm right inverse;
+the rectangular `P_G` is not inverted. The transform is lossless before noise.
 
 The exact L2 sensitivity is derived from the graph’s effective resistance. It
 depends only on the public policy, not on the data. The implementation computes
@@ -141,7 +143,7 @@ Lower is better for both metrics.
 
 Range results are never pooled into one number because narrow and wide
 intervals can move in opposite directions. Reports compare policy with
-standard DP only at the same budget and under the same neighbour rule.
+standard DP only at the same budget and under the same neighbor rule.
 
 ## Scope and limitations
 

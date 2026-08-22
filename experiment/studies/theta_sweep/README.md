@@ -1,7 +1,7 @@
 # Threshold-radius sweep
 
 This study varies the threshold radius of one ordered attribute while holding
-the dataset, privacy budget, neighbour relation, AIM settings, and all other
+the dataset, privacy budget, neighbor relation, AIM settings, and all other
 attribute policies fixed. It measures range-query error on the swept attribute
 and records how often AIM selects a marginal containing that attribute.
 
@@ -35,3 +35,8 @@ uses seed 0, bounded privacy, and radii 1, current, and complete. Saved results
 live under
 `experiment/studies/theta_sweep/<dataset>/<attribute>/results/`, beside the
 attribute-specific study documentation and figures.
+
+At the complete-graph radius, the swept attribute's graph becomes full; other
+attribute policies remain unchanged. The policy arm also continues to measure
+the graph's minimum-norm edge representation, so it is not algorithmically
+identical to the direct-count standard-DP arm.

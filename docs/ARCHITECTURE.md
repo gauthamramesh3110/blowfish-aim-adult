@@ -55,11 +55,15 @@ For a marginal `x`, the released policy representation is
 
 ```text
 L^-1 = inverse(P_G P_G^T)
-x_G  = P_G^T L^-1 x
+Q_G  = P_G^T L^-1
+x_G  = Q_G x
 ```
 
+`Q_G` is the minimum-norm right inverse used by `PolicyQuery`; the rectangular
+matrix `P_G` itself is never inverted.
+
 The exact sensitivity is the maximum effective resistance over protected
-neighbour edges, plus ground edges under unbounded privacy. The dense inverse is
+neighbor edges, plus ground edges under unbounded privacy. The dense inverse is
 limited to 7,000 cells; AIM only requests one- and two-way graphs and never
 forms the dataset's full joint domain.
 

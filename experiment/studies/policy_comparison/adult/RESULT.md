@@ -46,7 +46,7 @@ For the widest available bounded age intervals, policy error is
 `13.6 / 33.3 = 0.41`, a 59% reduction. Across every ordered attribute, budget,
 and available width:
 
-| Neighbour rule | Cells where policy is better |
+| Neighbor rule | Cells where policy is better |
 |---|---:|
 | Bounded | **112 / 115 (97%)** |
 | Unbounded | **65 / 115 (57%)** |
@@ -67,8 +67,9 @@ utility toward the ordered ranges it names; it is not a universal improvement.
 
 This result covers one dataset, one policy, five seeds, and a fitted model
 rather than sampled synthetic records. No downstream task was tested. Full
-graphs on categorical attributes retain the standard-DP substitution semantics;
-only the six declared ordered attributes use threshold graphs.
+graphs retain every pairwise substitution within each categorical attribute;
+only the six declared ordered attributes use threshold graphs. The Cartesian
+product policy still defines the whole-record neighboring relation.
 
 Source: [`results/sweep.json`](results/sweep.json), regenerated with the current
 mechanism and analyzed from the saved JSON.

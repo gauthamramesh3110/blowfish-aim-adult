@@ -1,7 +1,9 @@
 # Adult data and policy
 
-Adult has 32,561 rows and 14 encoded attributes. All four experiment arms use
-the same records and preprocessing. See the
+This study uses the 32,561-row training split of Becker, B. & Kohavi, R.
+(1996), [*Adult*](https://archive.ics.uci.edu/dataset/2/adult) [Dataset], UCI Machine
+Learning Repository. It has 14 encoded attributes. All four experiment arms
+use the same records and preprocessing. See the
 [shared method](../README.md) and
 the [measured result](RESULT.md).
 
@@ -76,7 +78,11 @@ capital.loss     = 10 declared bins, 9 occupied; first bin has 31,053 rows
 
 ### Policy graphs
 
-| Attribute | `k` | Edges | `Delta2` unbounded | `Delta2` bounded | Penalty |
+The column and penalty entries below are for the unbounded construction, which
+adds one ground column per cell. The bounded construction adds only one anchor
+column, so its column count and penalty differ; both sensitivities are shown.
+
+| Attribute | `k` | Unbounded columns | `Delta2` unbounded | `Delta2` bounded | Unbounded penalty |
 |---|---:|---:|---:|---:|---:|
 | age | 16 | 45 | 0.6802 | 0.7862 | 34.3 |
 | hours.per.week | 20 | 57 | 0.6802 | 0.7862 | 43.2 |
@@ -93,17 +99,18 @@ capital.loss     = 10 declared bins, 9 occupied; first bin has 31,053 rows
 | sex | 2 | 3 | 0.8165 | 1.0000 | 2.8 |
 | native.country | 42 | 903 | 0.2157 | 0.2182 | 272.2 |
 
-Selected two-way checks (`Delta2` values are unbounded / bounded):
+Selected two-way checks (column counts are unbounded; `Delta2` values are
+unbounded / bounded):
 
 ```text
-age × hours.per.week        320 cells    1492 edges  0.5747 / 0.6361
-hours × native.country      840 cells   19614 edges  0.2303 / 0.2401
-age × native.country        672 cells   15666 edges  0.2303 / 0.2401
-fnlwgt × native.country    1260 cells   29484 edges  0.2303 / 0.2401
-hours × fnlwgt              600 cells    2850 edges  0.5747 / 0.6361
-age × education.num         256 cells    1184 edges  0.5747 / 0.6361
-race × sex                    10 cells      35 edges  0.5774 / 0.6547
-income × sex                   4 cells       8 edges  0.7303 / 0.8660
+age × hours.per.week        320 cells    1492 columns  0.5747 / 0.6361
+hours × native.country      840 cells   19614 columns  0.2303 / 0.2401
+age × native.country        672 cells   15666 columns  0.2303 / 0.2401
+fnlwgt × native.country    1260 cells   29484 columns  0.2303 / 0.2401
+hours × fnlwgt              600 cells    2850 columns  0.5747 / 0.6361
+age × education.num         256 cells    1184 columns  0.5747 / 0.6361
+race × sex                    10 cells      35 columns  0.5774 / 0.6547
+income × sex                   4 cells       8 columns  0.7303 / 0.8660
 ```
 
 ### Result status
