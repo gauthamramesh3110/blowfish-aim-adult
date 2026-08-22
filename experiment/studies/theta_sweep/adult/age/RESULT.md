@@ -32,4 +32,4 @@ AIM selected exactly one age-containing marginal in every run, so the curve is
 not caused by measuring age more often. It reflects the policy transform and
 reconstruction geometry.
 
-Source: `experiment/results/theta_sweep/adult/age/sweep.json`.
+Source: `experiment/studies/theta_sweep/adult/age/results/sweep.json`.

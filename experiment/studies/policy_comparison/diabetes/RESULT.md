@@ -73,5 +73,5 @@ the threshold radii are experimental privacy semantics rather than clinical
 recommendations. The study evaluates the fitted model and no downstream task.
 
 The complete measurements and transcript are in
-`experiment/results/policy_comparison/diabetes/`. The sweep completed in 10,422
+`experiment/studies/policy_comparison/diabetes/results/`. The sweep completed in 10,422
 seconds (2 h 53 m 42 s).

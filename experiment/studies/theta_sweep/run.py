@@ -1,77 +1,47 @@
-"""Sweep one attribute's threshold-policy radius at a fixed privacy budget.
-
-This is orchestration code: it may use both the private mechanism and
-evaluation metrics. The dataset and attribute are arguments, so the same study
-runner can sweep any ordered attribute declared by a policy-comparison dataset.
-"""
+"""Sweep one attribute's threshold radius at a fixed privacy budget."""
 import argparse
 import importlib
 import json
 import os
 import time
-from dataclasses import replace
 from pathlib import Path
 
-# Do not contend with the primary sweep's compilation cache. A caller can
-# still select another location explicitly.
 os.environ.setdefault("BLOWFISH_JAX_CACHE", ".jaxcache-theta-sweep")
 
 import aim
 import metrics
 import pgm
-from data import load
-from schema import Threshold, threshold
+from data import encode
+from policy import make_policy
 
 
 DEFAULT_RHO = 0.16
 DEFAULT_SEEDS = list(range(5))
-RESULTS = Path("experiment/results/theta_sweep")
+STUDY = Path("experiment/studies/theta_sweep")
 
 
-def dataset_module(name):
-    """Import a dataset declaration from the policy-comparison study."""
-    return importlib.import_module(f"policy_comparison.{name}.dataset")
+def study_modules(dataset):
+    root = f"policy_comparison.{dataset}"
+    return (importlib.import_module(f"{root}.encoding"),
+            importlib.import_module(f"{root}.policy_spec"))
 
 
-def default_thetas(attr):
-    """A compact logarithmic-ish grid including the declared policy."""
-    candidates = {1, 2, 3, 5, 8, 12, attr.policy.theta, attr.size - 1}
-    return sorted(theta for theta in candidates if 1 <= theta < attr.size)
+def default_thetas(domain, policy, axis):
+    current = policy.thresholds[axis]
+    candidates = {1, 2, 3, 5, 8, 12, current, domain.sizes[axis] - 1}
+    return sorted(theta for theta in candidates
+                  if theta is not None and 1 <= theta < domain.sizes[axis])
 
 
 def default_out(dataset, attribute, quick=False):
     name = "quick.json" if quick else "sweep.json"
-    return str(RESULTS / dataset / attribute / name)
+    return str(STUDY / dataset / attribute / "results" / name)
 
 
-def axis_index(schema, attribute):
-    try:
-        return schema.names.index(attribute)
-    except ValueError as exc:
-        raise ValueError(
-            f"unknown attribute {attribute!r}; choose from {schema.names}") from exc
-
-
-def theta_schema(base, axis, theta):
-    """Return ``base`` with one attribute's threshold policy replaced."""
-    attr = base.attrs[axis]
-    if not isinstance(attr.policy, Threshold):
-        raise ValueError(f"{attr.name} does not have a threshold policy")
-    if not 1 <= theta < attr.size:
-        raise ValueError(
-            f"{attr.name} theta must be in 1..{attr.size - 1}, got {theta}")
-
-    attrs = list(base.attrs)
-    attrs[axis] = replace(attr, policy=threshold(theta))
-    return replace(base, name=f"{base.name}-{attr.name}-theta-{theta}",
-                   attrs=tuple(attrs))
-
-
-def theta_units(attr):
-    if not attr.encoding:
-        return "encoded domain steps"
-    _, _, width = attr.encoding
-    return f"fixed-width bins (width {width:g})"
+def theta_units(domain, axis):
+    bins = domain.bins[axis]
+    return (f"fixed-width bins (width {bins[2]:g})" if bins
+            else "encoded domain steps")
 
 
 def relation_values(name):
@@ -82,7 +52,7 @@ def relation_values(name):
     return [(True, "bounded"), (False, "unbounded")]
 
 
-def validate(rho, thetas, seeds, attr):
+def validate(rho, thetas, seeds, domain, axis):
     if rho <= 0:
         raise ValueError(f"rho must be positive, got {rho}")
     if len(thetas) != len(set(thetas)):
@@ -90,9 +60,10 @@ def validate(rho, thetas, seeds, attr):
     if len(seeds) != len(set(seeds)) or any(seed < 0 for seed in seeds):
         raise ValueError("seeds must be unique non-negative integers")
     for theta in thetas:
-        if not 1 <= theta < attr.size:
+        if not 1 <= theta < domain.sizes[axis]:
             raise ValueError(
-                f"{attr.name} theta must be in 1..{attr.size - 1}, got {theta}")
+                f"{domain.names[axis]} theta must be in "
+                f"1..{domain.sizes[axis] - 1}, got {theta}")
 
 
 def checkpoint(path, payload):
@@ -114,25 +85,25 @@ def resume_payload(path, expected):
                 "rho", "thetas", "seeds", "relations"):
         if saved.get(key) != expected.get(key):
             raise ValueError(f"cannot resume: checkpoint {key!r} differs")
-
-    keys = [(r["policy"], r["bounded"], r["seed"], r["theta"])
-            for r in saved["rows"]]
+    keys = [(row["policy"], row["bounded"], row["seed"], row["theta"])
+            for row in saved["rows"]]
     if len(keys) != len(set(keys)):
         raise ValueError("cannot resume: checkpoint contains duplicate rows")
     return saved
 
 
-def run_one(true, sch, rho, seed, bounded, axis, policy):
-    est, picked = aim.run(true, sch, rho, seed,
-                          use_policy=policy, bounded=bounded)
+def run_one(true, domain, policy, rho, seed, bounded, axis, use_policy):
+    estimate, picked = aim.run(
+        true, domain, policy, rho, seed,
+        use_policy=use_policy, bounded=bounded)
     return {
-        "theta": sch.attrs[axis].policy.theta if policy else None,
+        "theta": policy.thresholds[axis] if use_policy else None,
         "rho": rho,
         "seed": seed,
         "bounded": bounded,
         "relation": "bounded" if bounded else "unbounded",
-        "policy": policy,
-        "range": metrics.range_by_stratum(true, est, axis, sch),
+        "policy": use_policy,
+        "range": metrics.range_by_stratum(true, estimate, axis, domain),
         "axis_picks": sum(axis in S for S in picked),
         "distinct": len(set(picked)),
         "picked": [list(S) for S in picked],
@@ -141,35 +112,37 @@ def run_one(true, sch, rho, seed, bounded, axis, policy):
 
 def main(dataset="adult", attribute="age", rho=DEFAULT_RHO, thetas=None,
          seeds=None, relation="both", out=None, quick=False, resume=False):
-    spec = dataset_module(dataset)
-    recs, base = load(spec)
-    axis = axis_index(base, attribute)
-    attr = base.attrs[axis]
-    if not isinstance(attr.policy, Threshold):
+    encoding, policy_spec = study_modules(dataset)
+    records, domain = encode(encoding)
+    base_policy = make_policy(domain, policy_spec.THRESHOLDS)
+    axis = domain.axis(attribute)
+    current = base_policy.thresholds[axis]
+    if current is None:
         raise ValueError(f"{attribute} does not have a threshold policy")
 
-    thetas = default_thetas(attr) if thetas is None else thetas
+    thetas = (default_thetas(domain, base_policy, axis)
+              if thetas is None else thetas)
     seeds = DEFAULT_SEEDS if seeds is None else seeds
     if quick:
-        thetas = sorted({1, attr.policy.theta, attr.size - 1})
+        thetas = sorted({1, current, domain.sizes[axis] - 1})
         seeds = [0]
         relation = "bounded"
-    validate(rho, thetas, seeds, attr)
+    validate(rho, thetas, seeds, domain, axis)
 
     out = out or default_out(dataset, attribute, quick)
     relations = relation_values(relation)
     total = len(relations) * len(seeds) * (1 + len(thetas))
     payload = {
         "experiment": "theta-sweep",
-        "dataset": spec.NAME,
+        "dataset": encoding.NAME,
         "attribute": attribute,
-        "base_schema": base.describe(),
+        "base_schema": base_policy.describe(domain),
         "axis": {
             "index": axis,
-            "name": attr.name,
-            "size": attr.size,
-            "base_theta": attr.policy.theta,
-            "theta_units": theta_units(attr),
+            "name": domain.names[axis],
+            "size": domain.sizes[axis],
+            "base_theta": current,
+            "theta_units": theta_units(domain, axis),
         },
         "rho": rho,
         "thetas": thetas,
@@ -187,63 +160,53 @@ def main(dataset="adult", attribute="age", rho=DEFAULT_RHO, thetas=None,
         checkpoint(out, payload)
 
     completed = {
-        (r["policy"], r["bounded"], r["seed"], r["theta"])
-        for r in payload["rows"]
+        (row["policy"], row["bounded"], row["seed"], row["theta"])
+        for row in payload["rows"]
     }
     started = time.time()
 
     def record(row):
         payload["rows"].append(row)
         checkpoint(out, payload)
-        done = len(payload["rows"])
         theta = "standard" if row["theta"] is None else row["theta"]
         widest_band = next(
-            band for band in reversed(metrics.BANDS) if band[0] in row["range"])[0]
-        widest = row["range"][widest_band]
-        print(f"[{done:>3}/{total} {time.time()-started:6.0f}s] "
-              f"{row['relation']:<9} theta={str(theta):<8} "
-              f"seed={row['seed']} {attribute} {widest_band}={widest:.1f}",
-              flush=True)
+            band for band, _, _ in reversed(metrics.BANDS)
+            if band in row["range"])
+        print(f"[{len(payload['rows']):>3}/{total} "
+              f"{time.time()-started:6.0f}s] {row['relation']:<9} "
+              f"theta={str(theta):<8} seed={row['seed']} {attribute} "
+              f"{widest_band}={row['range'][widest_band]:.1f}", flush=True)
 
-    # Standard-DP AIM does not inspect policy graphs, so it is one shared
-    # baseline per relation and seed rather than one redundant run per theta.
-    base_true = pgm.dataset(recs, base)
+    true = pgm.dataset(records, domain)
     for bounded, _ in relations:
         for seed in seeds:
             if (False, bounded, seed, None) not in completed:
-                record(run_one(base_true, base, rho, seed, bounded, axis,
-                               policy=False))
+                record(run_one(true, domain, base_policy, rho, seed, bounded,
+                               axis, use_policy=False))
 
     for theta in thetas:
-        sch = theta_schema(base, axis, theta)
-        true = pgm.dataset(recs, sch)
+        policy = base_policy.with_threshold(axis, theta)
         for bounded, _ in relations:
             for seed in seeds:
                 if (True, bounded, seed, theta) not in completed:
-                    record(run_one(true, sch, rho, seed, bounded, axis,
-                                   policy=True))
+                    record(run_one(true, domain, policy, rho, seed, bounded,
+                                   axis, use_policy=True))
 
     print(f"done in {time.time()-started:.0f}s -> {out}")
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--dataset", default="adult",
-                    help="dataset under policy_comparison/ (default: adult)")
-    ap.add_argument("--attribute", default="age",
-                    help="ordered attribute to sweep (default: age)")
-    ap.add_argument("--rho", type=float, default=DEFAULT_RHO,
-                    help=f"fixed zCDP budget (default: {DEFAULT_RHO})")
-    ap.add_argument("--thetas", type=int, nargs="+",
-                    help="threshold radii (default: grid derived from domain)")
-    ap.add_argument("--seeds", type=int, nargs="+", default=DEFAULT_SEEDS)
-    ap.add_argument("--relations", choices=("both", "bounded", "unbounded"),
-                    default="both")
-    ap.add_argument("--out", help="result JSON path")
-    ap.add_argument("--quick", action="store_true",
-                    help="seed 0, bounded DP, theta 1/current/complete")
-    ap.add_argument("--resume", action="store_true",
-                    help="continue a compatible partial output without reruns")
-    args = ap.parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", default="adult")
+    parser.add_argument("--attribute", default="age")
+    parser.add_argument("--rho", type=float, default=DEFAULT_RHO)
+    parser.add_argument("--thetas", type=int, nargs="+")
+    parser.add_argument("--seeds", type=int, nargs="+", default=DEFAULT_SEEDS)
+    parser.add_argument("--relations", choices=("both", "bounded", "unbounded"),
+                        default="both")
+    parser.add_argument("--out")
+    parser.add_argument("--quick", action="store_true")
+    parser.add_argument("--resume", action="store_true")
+    args = parser.parse_args()
     main(args.dataset, args.attribute, args.rho, args.thetas, args.seeds,
          args.relations, args.out, args.quick, args.resume)

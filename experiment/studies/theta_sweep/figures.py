@@ -234,7 +234,7 @@ def ratio_grid(result, standard, policy, relation, out):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("path", nargs="?",
-                    default="experiment/results/theta_sweep/adult/age/sweep.json")
+                    default="experiment/studies/theta_sweep/adult/age/results/sweep.json")
     ap.add_argument("--relation", choices=("bounded", "unbounded"),
                     default="bounded")
     ap.add_argument("--out",

@@ -1,149 +1,71 @@
-"""The schema produced by a dataset declaration.
-
-A ``Schema`` stores each attribute's name, domain size, and policy. A
-``Threshold`` protects nearby ordered values and ``Full`` protects every pair.
-
-The dataclasses are immutable because schemas are used as graph-cache keys.
-"""
+"""The encoded data domain used by AIM and Private-PGM."""
 import itertools
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
-class Threshold:
-    """Values within `theta` of each other are indistinguishable."""
-
-    theta: int
-
-    def edges(self, k):
-        return [(i, j) for i in range(k)
-                for j in range(i + 1, min(i + self.theta + 1, k))]
-
-    def describe(self):
-        return {"kind": "threshold", "theta": self.theta}
-
-
-@dataclass(frozen=True)
-class Full:
-    """Complete graph: every pair indistinguishable, standard-DP strength.
-
-    `values` fixes the encoding order for a nominal column.  It is cosmetic as
-    far as the graph goes -- a complete graph is order-independent -- but the
-    loader still needs a deterministic order.
-    """
-
-    values: tuple = ()
-
-    def edges(self, k):
-        return [(i, j) for i in range(k) for j in range(i + 1, k)]
-
-    def order(self):
-        return list(self.values)
-
-    def describe(self):
-        return {"kind": "full", "values": list(self.values)}
-
-
-def threshold(theta):
-    return Threshold(theta)
-
-
-# ---- the schema ------------------------------------------------------------
-
-@dataclass(frozen=True)
-class Attribute:
-    name: str
-    size: int
-    policy: object                  # Threshold | Full
-    encoding: tuple = ()            # (lower, upper, width) for ordered fields
-
-    @property
-    def ordinal(self):
-        """Whether interval queries are meaningful for this attribute."""
-        return isinstance(self.policy, Threshold)
-
-
-@dataclass(frozen=True)
-class Schema:
-    """One dataset's attributes, in the order the records are encoded.
-
-    Hashable, so it can key a cache.  Immutable, so a cached graph can never be
-    invalidated behind the mechanism's back.
-    """
+class Domain:
+    """Names, encoded sizes, and which axes have an interval interpretation."""
 
     name: str
-    attrs: tuple
+    names: tuple
+    sizes: tuple
+    bins: tuple = ()                 # (lower, upper, width), or None per axis
+
+    def __post_init__(self):
+        if len(self.names) != len(self.sizes):
+            raise ValueError("domain names and sizes must have equal length")
+        if len(set(self.names)) != len(self.names):
+            raise ValueError("domain attribute names must be unique")
+        if not self.bins:
+            object.__setattr__(self, "bins", (None,) * len(self.names))
+        if len(self.bins) != len(self.names):
+            raise ValueError("domain bins must align with attribute names")
+        if any(size < 1 for size in self.sizes):
+            raise ValueError("every encoded domain must be non-empty")
 
     @property
     def ndim(self):
-        return len(self.attrs)
-
-    @property
-    def names(self):
-        return [a.name for a in self.attrs]
-
-    @property
-    def sizes(self):
-        return [a.size for a in self.attrs]
+        return len(self.names)
 
     @property
     def ordinal_axes(self):
-        """Axes a range query can be asked of -- the threshold-policy ones."""
-        return [i for i, a in enumerate(self.attrs) if a.ordinal]
+        return [axis for axis, spec in enumerate(self.bins) if spec is not None]
 
-    def axis_edges(self, a):
-        """The policy graph on attribute `a`, as an edge list."""
-        return self.attrs[a].policy.edges(self.attrs[a].size)
+    def axis(self, name):
+        if name in self.names:
+            return self.names.index(name)
+        matches = [axis for axis, candidate in enumerate(self.names)
+                   if candidate.casefold() == name.casefold()]
+        if len(matches) == 1:
+            return matches[0]
+        raise ValueError(
+            f"unknown attribute {name!r}; choose from {list(self.names)}")
 
     def cells(self, S):
         n = 1
-        for i in S:
-            n *= self.attrs[i].size
+        for axis in S:
+            n *= self.sizes[axis]
         return int(n)
 
     def one_way(self):
-        return [(i,) for i in range(self.ndim)]
+        return [(axis,) for axis in range(self.ndim)]
 
     def candidates(self):
-        """SELECT's candidate set: every 2-way marginal."""
-        return [(i, j) for i in range(self.ndim) for j in range(i + 1, self.ndim)]
+        return list(itertools.combinations(range(self.ndim), 2))
 
     def three_way(self):
-        """The scoring workload: every 3-way marginal."""
         return list(itertools.combinations(range(self.ndim), 3))
 
-    def describe(self):
-        """JSON-safe description, recorded in sweep.json.
-
-        This is what lets `analyze.py` and `figures.py` stay JSON-only across
-        more than one dataset: they read the attribute names, the thetas and
-        which axes are ordinal from here rather than holding a literal.
-        """
-        attrs = []
-        for a in self.attrs:
-            item = {"name": a.name, "size": a.size, "ordinal": a.ordinal,
-                    **a.policy.describe()}
-            if a.encoding:
-                lower, upper, width = a.encoding
-                item["encoding"] = {"kind": "fixed-width", "lower": lower,
-                                    "upper": upper, "width": width}
-            attrs.append(item)
-        return {"name": self.name, "attrs": attrs}
-
     def __repr__(self):
-        return (f"Schema({self.name}, {self.ndim} attrs, "
-                f"{len(self.ordinal_axes)} ordinal)")
+        return (f"Domain({self.name}, {self.ndim} attrs, "
+                f"{len(self.ordinal_axes)} ordered)")
 
 
 if __name__ == "__main__":
-    assert Threshold(2).edges(5) == [(0, 1), (0, 2), (1, 2), (1, 3), (2, 3),
-                                     (2, 4), (3, 4)]
-    assert Full().edges(3) == [(0, 1), (0, 2), (1, 2)]
-    print("threshold and full edge lists match")
-
-    s = Schema("toy", (Attribute("a", 4, Threshold(1)),
-                       Attribute("b", 3, Full(("x", "y", "z")))))
-    assert hash(s) == hash(Schema("toy", s.attrs)), "must hash structurally"
-    assert s.cells((0, 1)) == 12 and s.ordinal_axes == [0]
-    assert s.candidates() == [(0, 1)] and s.one_way() == [(0,), (1,)]
-    print(f"{s} hashes structurally; cells/axes/candidates agree")
+    dom = Domain("toy", ("a", "b"), (4, 3), ((0, 8, 2), None))
+    assert hash(dom) == hash(Domain("toy", dom.names, dom.sizes, dom.bins))
+    assert dom.axis("b") == 1 and dom.ordinal_axes == [0]
+    assert dom.cells((0, 1)) == 12
+    assert dom.one_way() == [(0,), (1,)] and dom.candidates() == [(0, 1)]
+    print(f"{dom} hashes structurally; cells/axes/candidates agree")

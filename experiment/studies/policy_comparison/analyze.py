@@ -12,7 +12,7 @@ import results
 
 AP = argparse.ArgumentParser(description=__doc__)
 AP.add_argument("path", nargs="?",
-                default="experiment/results/policy_comparison/adult/sweep.json")
+                default="experiment/studies/policy_comparison/adult/results/sweep.json")
 AP.add_argument("--full", action="store_true",
                 help="print every budget-by-attribute table")
 ARGS = AP.parse_args()

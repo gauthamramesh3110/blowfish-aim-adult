@@ -5,8 +5,8 @@ the same records and preprocessing. See the
 [shared method](../README.md) and
 the [measured result](RESULT.md).
 
-The executable declaration is
-[`dataset.py`](dataset.py).
+The executable declarations are [`encoding.py`](encoding.py) for bins and
+[`policy_spec.py`](policy_spec.py) for threshold radii.
 
 ## Data choices
 
@@ -16,8 +16,8 @@ The executable declaration is
   for weekly hours, one education level, 50,000 census-weight units, $10,000
   of capital gain, and $500 of capital loss.
 - Zero is part of the first capital bin; it is not treated specially.
-- `?` remains an ordinary category. Every categorical attribute uses a full
-  graph, so no category grouping is disclosed by the policy.
+- `?` remains an ordinary category. Categorical values receive deterministic
+  codes, and every categorical attribute gets a full graph by default.
 - Empty numeric bins remain graph vertices. This preserves the declared raw
   distance instead of making values on opposite sides of a gap adjacent.
 - The implied joint has `7.316e13` cells and is never formed. The largest
@@ -57,10 +57,15 @@ and penalty values are data-independent and must reproduce exactly.
 
 ```text
 n                = 32561
-domain           = (16, 20, 16, 9, 2, 30, 10, 10, 7, 15, 6, 5, 2, 42)
+domain           = (16, 9, 30, 16, 7, 15, 6, 5, 2, 10, 10, 20, 42, 2)
+order            = age, workclass, fnlwgt, education.num, marital.status,
+                   occupation, relationship, race, sex, capital.gain,
+                   capital.loss, hours.per.week, native.country, income
 implied joint    = 7.316e13 cells                  # never formed
 income           = [24720, 7841]                   # <=50K, >50K
-workclass        = [960, 1298, 2093, 22696, 2541, 1116, 14, 7, 1836]
+workclass        = [1836, 960, 2093, 7, 22696, 1116, 2541, 1298, 14]
+                   # sorted codes: ?, Federal, Local, Never, Private,
+                   # Self-emp-inc, Self-emp-not-inc, State, Without-pay
 age              = 16 occupied five-year bins, counts 8..4,338
 hours.per.week   = 20 occupied five-hour bins, counts 20..15,835
 education.num    = 16 occupied one-level bins, counts 51..10,501

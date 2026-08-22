@@ -6,7 +6,7 @@ import statistics
 
 
 BANDS = ["1-2", "3-5", "6-10", "11-20", ">20"]
-DEFAULT_PATH = "experiment/results/theta_sweep/adult/age/sweep.json"
+DEFAULT_PATH = "experiment/studies/theta_sweep/adult/age/results/sweep.json"
 
 
 def mean(values):

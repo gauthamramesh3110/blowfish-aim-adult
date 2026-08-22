@@ -5,9 +5,9 @@ This study uses the unbalanced three-class file from the
 derived from the [2015 BRFSS](https://www.cdc.gov/brfss/annual_data/annual_2015.html).
 It contains 253,680 responses and all 22 supplied attributes.
 
-See the [shared method](../README.md), the
-[measured result](RESULT.md), and the executable declaration in
-[`dataset.py`](dataset.py).
+See the [shared method](../README.md), the [measured result](RESULT.md), and the
+separate executable declarations for [`encoding.py`](encoding.py) and
+[`policy_spec.py`](policy_spec.py).
 
 ## Data
 
@@ -32,11 +32,11 @@ graphs.
 | `smoker`, `stroke`, `heart_disease_or_attack`, `physical_activity` | 2 each | full |
 | `fruit_daily`, `vegetables_daily`, `heavy_alcohol_consumption` | 2 each | full |
 | `has_healthcare`, `no_doctor_due_to_cost`, `difficulty_walking`, `sex` | 2 each | full |
-| `bmi` | 18 five-point bins over `[10, 100)` | threshold `theta=1` |
-| `general_health` | 5 levels | threshold `theta=1` |
-| `mental_health_days`, `physical_health_days` | 7 five-day bins over `[0, 35)` | threshold `theta=1` |
-| `age` | 13 BRFSS bands | threshold `theta=1` |
-| `education` | 6 levels | threshold `theta=1` |
+| `BMI` | 18 five-point bins over `[10, 100)` | threshold `theta=1` |
+| `GenHlth` | 5 levels | threshold `theta=1` |
+| `MentHlth`, `PhysHlth` | 7 five-day bins over `[0, 35)` | threshold `theta=1` |
+| `Age` | 13 BRFSS bands | threshold `theta=1` |
+| `Education` | 6 levels | threshold `theta=1` |
 | `income` | 8 brackets | full |
 
 Threshold edges mean “nearby on this declared scale,” not clinical similarity.
@@ -47,8 +47,7 @@ The radii are experimental privacy semantics, not medical recommendations.
 ```text
 records             = 253680
 attributes          = 22
-ordinal axes        = bmi, general_health, mental_health_days,
-                      physical_health_days, age, education
+ordered axes        = BMI, GenHlth, MentHlth, PhysHlth, Age, Education
 two-way candidates  = 231
 three-way workload  = 1540 marginals
 largest two-way     = bmi × age = 234 cells

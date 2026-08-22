@@ -21,6 +21,11 @@ Dataset-specific details are kept beside their results:
 - [Diabetes policy](diabetes/POLICY.md) and
   [Diabetes result](diabetes/RESULT.md)
 
+Each dataset has two independent declarations. `encoding.py` converts the CSV
+to integer records and public domain sizes. `policy_spec.py` lists only the
+attributes with threshold graphs and their radii; every omitted attribute gets
+a full graph. Graph construction never inspects raw values or bin definitions.
+
 ## What the experiment tests
 
 AIM repeatedly measures small marginals and fits a consistent probabilistic
@@ -146,6 +151,8 @@ standard DP only at the same budget and under the same neighbour rule.
   another source of error.
 - Ordered domains use fixed-width public bounds. The chosen widths remain
   modelling assumptions and should be justified for a deployment.
+- Categorical codes are discovered from the public benchmark files. A private
+  deployment would need a public category universe instead.
 - The evaluation workload does not guide SELECT; every candidate has equal
   weight.
 - Ten rounds measure only a fraction of the two-way candidates, especially for
@@ -170,11 +177,13 @@ export PYTHONPATH=experiment/mechanism:experiment/evaluation:experiment/studies
 # Diabetes equivalents.
 .venv/bin/python experiment/studies/policy_comparison/run.py --dataset diabetes --quick
 .venv/bin/python experiment/studies/policy_comparison/run.py --dataset diabetes
-.venv/bin/python experiment/studies/policy_comparison/analyze.py experiment/results/policy_comparison/diabetes/sweep.json
-.venv/bin/python experiment/studies/policy_comparison/figures.py experiment/results/policy_comparison/diabetes/sweep.json --out-dir experiment/studies/policy_comparison/diabetes/figures
+.venv/bin/python experiment/studies/policy_comparison/analyze.py experiment/studies/policy_comparison/diabetes/results/sweep.json
+.venv/bin/python experiment/studies/policy_comparison/figures.py experiment/studies/policy_comparison/diabetes/results/sweep.json --out-dir experiment/studies/policy_comparison/diabetes/figures
 ```
 
-Saved results are under `experiment/results/policy_comparison/<dataset>/`.
+Saved results are under
+`experiment/studies/policy_comparison/<dataset>/results/`, beside each study's
+policy, figures, and interpretation.
 Quick runs use separate ignored files and cannot overwrite a full sweep.
 
 ## Sources

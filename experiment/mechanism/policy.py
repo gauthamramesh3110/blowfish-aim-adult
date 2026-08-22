@@ -1,18 +1,5 @@
-"""Build and apply the Blowfish graph transform for a marginal.
-
-An edge between values is a direct privacy promise. Attribute graphs combine
-into a graph over marginal cells. ``Graph.transform`` maps cell counts to graph
-edge weights; AIM adds noise to these weights instead of directly to counts.
-
-``bounded`` determines which columns anchor the policy graph to the fixed-zero
-absent-record vertex. The bottom row itself is omitted, so every such column is
-simply a standard basis vector.
-
-The numerical details are hidden in ``_dense_solver.py``. The public code asks
-it to solve ``L z = x`` and then computes ``P_G.T @ z``. See
-``experiment/studies/policy_comparison/README.md`` only when the
-formulas or privacy accounting need to be audited.
-"""
+"""Form and apply a Blowfish policy graph over an encoded data domain."""
+from dataclasses import dataclass
 from functools import cache
 
 import numpy as np
@@ -22,103 +9,138 @@ from scipy.sparse.csgraph import connected_components
 from _dense_solver import DenseGraphSolver
 
 
-def product_incidence(S, sch):
-    """Sparse incidence of the Cartesian-product policy graph.
+@dataclass(frozen=True)
+class Policy:
+    """One threshold radius per axis; ``None`` means a full graph."""
 
-    Two cells are joined iff they differ on exactly one axis, and that axis's
-    two values are joined in its own graph.  `np.take(idx, u, axis=ax)` is the
-    slice of cells whose axis-`ax` value is `u`, so one per-axis edge becomes a
-    whole column of cell edges at once.
+    thresholds: tuple
 
-    The product is enumerated directly rather than factored per axis.
-    """
-    shape = [sch.attrs[i].size for i in S]
+    def edges(self, axis, size):
+        theta = self.thresholds[axis]
+        if theta is None:
+            return [(u, v) for u in range(size) for v in range(u + 1, size)]
+        return [(u, v) for u in range(size)
+                for v in range(u + 1, min(u + theta + 1, size))]
+
+    def with_threshold(self, axis, theta):
+        if not 1 <= theta:
+            raise ValueError(f"theta must be positive, got {theta}")
+        values = list(self.thresholds)
+        values[axis] = theta
+        return Policy(tuple(values))
+
+    def describe(self, domain):
+        """JSON-safe study metadata; not used to construct any graph."""
+        attrs = []
+        for axis, (name, size, bins) in enumerate(
+                zip(domain.names, domain.sizes, domain.bins)):
+            theta = self.thresholds[axis]
+            item = {"name": name, "size": size, "ordinal": bins is not None,
+                    "kind": "full" if theta is None else "threshold"}
+            if theta is not None:
+                item["theta"] = theta
+            if bins is not None:
+                lower, upper, width = bins
+                item["encoding"] = {"kind": "fixed-width", "lower": lower,
+                                    "upper": upper, "width": width}
+            attrs.append(item)
+        return {"name": domain.name, "attrs": attrs}
+
+
+def make_policy(domain, thresholds):
+    """Align a name-to-theta declaration with an encoded domain."""
+    unknown = set(thresholds) - set(domain.names)
+    if unknown:
+        raise ValueError(f"policy names absent from domain: {sorted(unknown)}")
+    values = []
+    for axis, name in enumerate(domain.names):
+        theta = thresholds.get(name)
+        if theta is not None:
+            if domain.bins[axis] is None:
+                raise ValueError(f"threshold policy requires ordered encoding: {name}")
+            if not 1 <= theta < domain.sizes[axis]:
+                raise ValueError(
+                    f"{name} theta must be in 1..{domain.sizes[axis] - 1}")
+        values.append(theta)
+    return Policy(tuple(values))
+
+
+def product_incidence(S, sizes, policy):
+    """Sparse incidence of the Cartesian product of the attribute graphs."""
+    shape = [sizes[axis] for axis in S]
     idx = np.arange(int(np.prod(shape))).reshape(shape)
     sources, targets = [], []
-    for ax, a in enumerate(S):
-        for u, v in sch.axis_edges(a):
-            sources.append(np.take(idx, u, axis=ax).ravel())
-            targets.append(np.take(idx, v, axis=ax).ravel())
+    for local_axis, domain_axis in enumerate(S):
+        for u, v in policy.edges(domain_axis, sizes[domain_axis]):
+            sources.append(np.take(idx, u, axis=local_axis).ravel())
+            targets.append(np.take(idx, v, axis=local_axis).ravel())
     if not sources:
         return csc_array((idx.size, 0), dtype=float)
 
     source = np.concatenate(sources)
     target = np.concatenate(targets)
-    m = len(source)
-    columns = np.arange(m)
+    count = len(source)
+    columns = np.arange(count)
     return csc_array(
-        (np.concatenate([np.ones(m), -np.ones(m)]),
+        (np.concatenate([np.ones(count), -np.ones(count)]),
          (np.concatenate([source, target]),
           np.concatenate([columns, columns]))),
-        shape=(idx.size, m))
+        shape=(idx.size, count))
 
 
 def add_ground_columns(policy, bounded):
     """Append one anchor per component (bounded) or per cell (unbounded)."""
-    k = policy.shape[0]
+    cells = policy.shape[0]
     if bounded:
         _, labels = connected_components(policy @ policy.T, directed=False)
         vertices = np.unique(labels, return_index=True)[1]
     else:
-        vertices = np.arange(k)
-
+        vertices = np.arange(cells)
     ground = csc_array(
         (np.ones(len(vertices)), (vertices, np.arange(len(vertices)))),
-        shape=(k, len(vertices)))
+        shape=(cells, len(vertices)))
     return csc_array(hstack([policy, ground], format="csc"))
 
 
 class Graph:
-    """P_G for one marginal: sparse incidence, inverse Laplacian, sensitivity.
+    """Sparse ``P_G``, its inverse-Laplacian solver, and exact sensitivity."""
 
-    The neighbour relation is set entirely by how many ground columns exist:
-
-      unbounded  one per cell.  Every add/remove is a single step, so the
-                 guarantee contains standard unbounded DP.  Every cell also
-                 gets a direct shortcut to ground, which is what stops levels
-                 accumulating along an ordinal axis.
-      bounded    one per connected component -- the fewest that keep L
-                 invertible.  n is public, records move rather than appear,
-                 and with no per-cell shortcut the levels do accumulate.
-    """
-
-    def __init__(self, S, sch, bounded=False):
+    def __init__(self, S, sizes, policy, bounded=False):
         self.S = S
         self.bounded = bounded
-        self.sch = sch
-        self.shape = [sch.attrs[i].size for i in S]
+        self.shape = [sizes[axis] for axis in S]
         self.k = int(np.prod(self.shape))
 
-        policy = product_incidence(S, sch)
-        self.P_G = add_ground_columns(policy, bounded)
+        incidence = product_incidence(S, sizes, policy)
+        self.P_G = add_ground_columns(incidence, bounded)
         self.solver = DenseGraphSolver(self.P_G)
         self.delta = self.solver.sensitivity(
-            policy, include_ground=not bounded)
+            incidence, include_ground=not bounded)
         self.penalty = self.solver.penalty
 
     def __repr__(self):
+        relation = "bounded" if self.bounded else "unbounded"
         return (f"Graph{self.S} cells={self.k} edges={self.P_G.shape[1]} "
-                f"delta={self.delta:.4f} "
-                f"{'bounded' if self.bounded else 'unbounded'}")
+                f"delta={self.delta:.4f} {relation}")
 
     def transform(self, x):
-        """Cell-space marginal -> edge weights x_G = P_G^-1 x."""
+        """Cell-space marginal to minimum-norm edge weights."""
         levels = self.solver.solve(np.asarray(x).ravel())
         return np.asarray(self.P_G.T @ levels).reshape(-1)
 
-    def back(self, r):
-        """Edge-space residual -> cell-shaped gradient, i.e. (P_G^-1)^T r."""
-        return self.solver.solve(self.P_G @ r).reshape(self.shape)
+    def back(self, residual):
+        """Edge-space residual to the cell-shaped adjoint gradient."""
+        return self.solver.solve(self.P_G @ residual).reshape(self.shape)
 
 
 @cache
-def graph(S, sch, bounded=False):
-    """Policy graph for marginal S, built once and reused.
+def _graph(S, sizes, policy, bounded):
+    return Graph(S, sizes, policy, bounded)
 
-    Data independent -- it depends only on the policy, so building it costs no
-    privacy budget and it can be cached freely.
-    """
-    return Graph(S, sch, bounded)
+
+def graph(S, domain, policy, bounded=False):
+    """Build once per marginal shape, policy, and neighbour relation."""
+    return _graph(tuple(S), tuple(domain.sizes), policy, bounded)
 
 
 if __name__ == "__main__":

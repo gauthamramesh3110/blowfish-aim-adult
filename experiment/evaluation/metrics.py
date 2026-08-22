@@ -11,10 +11,8 @@ import numpy as np
 
 from pgm import marginal, total
 
-# Which axes a range query can be asked of, and the 3-way workload, both come
-# from the schema now -- `schema.ordinal_axes` is the threshold-policy axes, the
-# only ones with a notion of "nearby" for an interval to sum over.  Categorical
-# axes are excluded because an interval on them would mean nothing.
+# Range-query axes come from the encoding, independently of the privacy policy.
+# Categorical axes are excluded because an interval on them has no meaning.
 
 # interval widths, in domain steps, for bucketing range-query error.  The wider
 # bands are empty for the short axes -- capital.gain is 9 values, so it has no
@@ -30,38 +28,38 @@ BANDS = [("1-2", 1, 2), ("3-5", 3, 5), ("6-10", 6, 10),
 _MEMO = {"key": None, "marg": {}}
 
 
-def _true(true, S, sch):
-    key = (id(true), sch)
+def _true(true, S, dom):
+    key = (id(true), dom)
     if _MEMO["key"] != key:
         _MEMO.update(key=key, marg={}, data=true)   # `data` pins the identity
     if S not in _MEMO["marg"]:
-        _MEMO["marg"][S] = marginal(true, S, sch)
+        _MEMO["marg"][S] = marginal(true, S, dom)
     return _MEMO["marg"][S]
 
 
-def workload_error(true, est, sch):
+def workload_error(true, est, dom):
     """Mean L1 error over all 3-way marginals, normalised by n."""
     n = total(true)
-    e = [np.abs(_true(true, S, sch) - marginal(est, S, sch)).sum() / n
-         for S in sch.three_way()]
+    e = [np.abs(_true(true, S, dom) - marginal(est, S, dom)).sum() / n
+         for S in dom.three_way()]
     return float(np.mean(e))
 
 
-def range_errors(true, est, axis, sch):
+def range_errors(true, est, axis, dom):
     """L1 error of every interval on `axis`, with each interval's width.
 
     Error of [lo, hi) is |D[hi] - D[lo]| where D is the cumulative difference,
     so all k(k+1)/2 intervals come out of one cumsum.
     """
-    d = np.concatenate([[0.0], np.cumsum(marginal(est, (axis,), sch)
-                                         - _true(true, (axis,), sch))])
+    d = np.concatenate([[0.0], np.cumsum(marginal(est, (axis,), dom)
+                                         - _true(true, (axis,), dom))])
     lo, hi = np.triu_indices(len(d), k=1)
     return np.abs(d[hi] - d[lo]), hi - lo
 
 
-def range_by_stratum(true, est, axis, sch):
+def range_by_stratum(true, est, axis, dom):
     """Mean interval error, bucketed by interval width."""
-    err, w = range_errors(true, est, axis, sch)
+    err, w = range_errors(true, est, axis, dom)
     out = {}
     for name, lo, hi in BANDS:
         m = (w >= lo) & (w <= hi)

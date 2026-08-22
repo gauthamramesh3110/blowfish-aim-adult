@@ -28,9 +28,9 @@ to it. `.vscode/settings.json` sets the same three paths for the editor.
 .venv/bin/python experiment/studies/policy_comparison/analyze.py  # headline summary
 .venv/bin/python experiment/studies/policy_comparison/analyze.py --full
 .venv/bin/python experiment/studies/policy_comparison/figures.py
-.venv/bin/python experiment/studies/policy_comparison/figures.py experiment/results/policy_comparison/diabetes/sweep.json --out-dir experiment/studies/policy_comparison/diabetes/figures
+.venv/bin/python experiment/studies/policy_comparison/figures.py experiment/studies/policy_comparison/diabetes/results/sweep.json --out-dir experiment/studies/policy_comparison/diabetes/figures
 .venv/bin/python experiment/studies/theta_sweep/run.py --quick  # Adult-age theta smoke test
-.venv/bin/python experiment/studies/theta_sweep/analyze.py experiment/results/theta_sweep/adult/age/quick.json
+.venv/bin/python experiment/studies/theta_sweep/analyze.py experiment/studies/theta_sweep/adult/age/results/quick.json
 .venv/bin/python experiment/studies/theta_sweep/figures.py  # -> theta_sweep/adult/age/figures/*.svg
 ```
 
@@ -74,9 +74,10 @@ Mechanism modules, in dependency order:
 
 | module | role |
 |---|---|
-| `schema.py` | `Schema`, `Attribute`, threshold and full policies. No `mbi`, `jax` or CSV. |
-| `data.py` | `ordered`/`categorical` declarations plus CSV encoding; knows no dataset. |
-| `studies/policy_comparison/<dataset>/dataset.py` | one dataset's CSV path, encoding choices, and policies |
+| `schema.py` | immutable encoded `Domain`: names, sizes, and bin metadata |
+| `data.py` | CSV → integer records + `Domain`; knows nothing about policy graphs |
+| `<dataset>/encoding.py` | CSV path, dropped columns, and public fixed-width bins |
+| `<dataset>/policy_spec.py` | threshold radii only; omitted attributes are full |
 | `_dense_solver.py` | builds and inverts `L = P_G P_Gᵀ` for `policy.py` |
 | `policy.py` | Blowfish policy graphs: `P_G`, transforms, sensitivity |
 | `pgm.py` | Private-PGM (`mbi`) adapter: clique naming, the `P_G` query, the fit |
@@ -85,12 +86,11 @@ Mechanism modules, in dependency order:
 Four things about the design are load-bearing and not obvious from any single
 file:
 
-**The schema is an argument, not a global.** Everything that needs the attribute
-set takes one: `policy.graph(S, sch, bounded)`, `pgm.marginal(p, S, sch)`,
-`aim.run(true, sch, rho, seed, ...)`. Adding a dataset is adding a dataset
-folder under `studies/policy_comparison/`; no mechanism code changes. Both
-caches key on `(schema, …)`, and they must — keyed by `(S, bounded)` alone, a
-second schema would silently be handed the first one's graph.
+**Encoding and policy are separate.** `data.encode(encoding)` produces integer
+records and a data-only `Domain`. `policy.make_policy(domain, THRESHOLDS)` then
+aligns the declared radii; every omitted attribute receives a full graph. AIM
+receives both objects explicitly. Graph caches key on sizes, thresholds, axes,
+and relation, while Private-PGM domains key on the encoded domain.
 
 **Nothing ever forms the joint.** The 14-attribute domain is 7.32e13 cells. The
 data stays as records and the model is a graphical model over measured cliques.
@@ -98,7 +98,7 @@ The dense policy solver is limited to the one- and two-way marginals AIM
 measures, at most 1,260 cells here; it rejects more than 7,000 cells rather than
 risk an accidental allocation of a higher-dimensional transform.
 
-**`pgm.marginal(p, S, sch)` is the single accessor**, and `p` is *either* the true
+**`pgm.marginal(p, S, domain)` is the single accessor**, and `p` is *either* the true
 `mbi.Dataset` or a fitted model — `mbi` gives both the same `project` interface.
 That is why `aim.select`'s two terms are the same call with different arguments,
 and why `aim.run` returns the model rather than a joint.
@@ -112,16 +112,16 @@ hand. This is the entire integration point — there is no fork of upstream `mbi
 ### Coordinate conventions
 
 The codebase names marginals by **axis-index tuple** — `(0, 3)` — because
-`policy` and the scoring index into the schema. `mbi` names them by
+`policy` and the scoring index into the domain. `mbi` names them by
 **attribute** — `("age", "workclass")`. `pgm.clique` converts, and **order
 matters**: `mbi`'s `project` is order-sensitive and `policy.product_edges` lays
 cells out in C order over `S`. A mismatch would be silently wrong rather than
 fatal, which is why `pgm.py`'s self-test checks it directly.
 
 **Ordered domains are public and fixed-width.** Their lower bound, exclusive
-upper bound, width, and threshold are declared in each dataset file. Empty bins
-remain vertices so missing observations cannot change policy distance. Every
-categorical attribute has a declared value order and a full graph.
+upper bound, and width live only in `encoding.py`; threshold radii live only in
+`policy_spec.py`. Empty numeric bins remain vertices. Categorical values are
+encoded deterministically and receive full graphs by default.
 
 ## Things that will bite you
 

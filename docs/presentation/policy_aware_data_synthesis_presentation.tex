@@ -281,7 +281,7 @@ Everything else is paired:
 
 \takeaway{The $2\times2$ design separates the cost of the policy transform from the bounded/unbounded definition.}
 \source{Saved Adult and Diabetes sweep metadata.}
-\note{[Sources] experiment/results/policy_comparison/adult/sweep.json and experiment/results/policy_comparison/diabetes/sweep.json.}
+\note{[Sources] experiment/studies/policy_comparison/adult/results/sweep.json and experiment/studies/policy_comparison/diabetes/results/sweep.json.}
 \end{frame}
 
 \begin{frame}{Two datasets stress different synthesis regimes}
@@ -302,7 +302,7 @@ BRFSS Diabetes & 253,680 & 22 & 231 & 1,540 \\
 \textbf{Adult}
 \begin{itemize}
   \item Mixed categorical and ordered attributes
-  \item Threshold and partition policies
+  \item Threshold and full policies
   \item Smaller data, broader error movement
 \end{itemize}
 \end{column}
@@ -316,7 +316,7 @@ BRFSS Diabetes & 253,680 & 22 & 231 & 1,540 \\
 \end{column}
 \end{columns}
 \source{Repository dataset specifications and study policies.}
-\note{[Sources] experiment/studies/policy_comparison/adult/dataset.py, experiment/studies/policy_comparison/diabetes/dataset.py; Adult and Diabetes POLICY.md files.}
+\note{[Sources] Adult and Diabetes encoding.py, policy_spec.py, and POLICY.md files under experiment/studies/policy_comparison.}
 \end{frame}
 
 \begin{frame}{Broad and targeted metrics answer different questions}
@@ -362,7 +362,7 @@ All intervals are grouped by width: 1--2, 3--5, 6--10, 11--20, and $>20$.
 \vspace{-0.1cm}
 \takeaway{Across budgets, policy/standard averages 1.05 bounded and 1.15 unbounded; the gap narrows as $\rho$ grows.}
 \source{Adult policy-comparison sweep; mean over five paired seeds. Lower is better.}
-\note{[Sources] experiment/results/policy_comparison/adult/sweep.json.}
+\note{[Sources] experiment/studies/policy_comparison/adult/results/sweep.json.}
 \end{frame}
 
 \begin{frame}{Adult's widest bounded age error falls by 72 percent}
@@ -396,7 +396,7 @@ All intervals are grouped by width: 1--2, 3--5, 6--10, 11--20, and $>20$.
 \vspace{-0.1cm}
 \takeaway{Policy/standard averages 0.99 bounded and 1.01 unbounded: broad accuracy is effectively neutral.}
 \source{Diabetes policy-comparison sweep; mean over five paired seeds. Lower is better.}
-\note{[Sources] experiment/results/policy_comparison/diabetes/sweep.json.}
+\note{[Sources] experiment/studies/policy_comparison/diabetes/results/sweep.json.}
 \end{frame}
 
 \begin{frame}{Diabetes shows the strongest bounded range improvement}
@@ -475,7 +475,7 @@ Diabetes & 0.99 & 1.01 & \textcolor{dpgreen}{89\%} & 47\% \\
 \vspace{-0.15cm}
 \takeaway{As $\theta$ approaches the complete graph, the widest-range advantage disappears.}
 \source{Adult age-threshold study at bounded $\rho=0.16$; mean over five seeds.}
-\note{[Sources] experiment/results/theta_sweep/adult/age/sweep.json and experiment/studies/theta_sweep/adult/age/RESULT.md.}
+\note{[Sources] experiment/studies/theta_sweep/adult/age/results/sweep.json and experiment/studies/theta_sweep/adult/age/RESULT.md.}
 \end{frame}
 
 \section{Interpretation}
@@ -521,7 +521,7 @@ Utility gains cannot be reported without the graph and neighboring relation.
 \begin{itemize}
   \item Policy and encoding are public
   \item Smaller $\theta$ is a weaker promise
-  \item Partition blocks may disclose membership
+  \item Historical partition arms disclosed block membership
 \end{itemize}
 \end{column}
 \begin{column}{0.48\textwidth}

@@ -70,7 +70,7 @@ bounded partition graphs also disclose their coarse blocks; see
 [`POLICY.md`](POLICY.md).
 
 The raw measurements are in
-`experiment/results/policy_comparison/adult/sweep.json`.
+`experiment/studies/policy_comparison/adult/results/sweep.json`.
 
 The saved sweep predates the dense solver. A current four-arm check selected
 the same marginals and changed workload errors by at most `5.3e-7`, but the full
