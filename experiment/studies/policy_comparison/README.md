@@ -1,5 +1,9 @@
 # Policy comparison study
 
+> **Result status:** the committed sweeps use the previous quantile/rank
+> encoding and Adult partition policies. They are retained as historical
+> artifacts but are stale for the current fixed-width, full-categorical policy.
+
 This study compares standard-DP AIM with Blowfish-aware AIM while changing
 only two choices:
 
@@ -14,7 +18,8 @@ fitting settings, and evaluation workload.
 Dataset-specific details are kept beside their results:
 
 - [Adult policy](adult/POLICY.md) and [Adult result](adult/RESULT.md)
-- [Diabetes policy](diabetes/POLICY.md) and [Diabetes result](diabetes/RESULT.md)
+- [Diabetes policy](diabetes/POLICY.md) and
+  [Diabetes result](diabetes/RESULT.md)
 
 ## What the experiment tests
 
@@ -47,7 +52,6 @@ values must be hard to distinguish.
 |---|---|---|
 | Full | Unordered or sensitive values | Every pair is protected, matching standard-DP strength. |
 | Threshold | Ordered values | Values within radius `theta` are directly protected; protection weakens with distance. |
-| Partition | Safe public groups | Values within a group are protected; under bounded privacy, group membership is disclosed. |
 
 Graphs for a multi-attribute marginal are combined by Cartesian product. The
 policy-aware release is the minimum-norm edge representation
@@ -78,10 +82,8 @@ privacy parameter.
 This is why the policy is expected to help range queries more reliably under
 bounded privacy.
 
-Partition graphs need special care. Under bounded privacy, disconnected blocks
-make block membership public. Adult uses three declared partitions; Diabetes
-uses none. Spending a smaller privacy budget does not repair this disclosure—the
-policy itself must be changed.
+All categorical attributes use full graphs. The implementation deliberately
+does not offer disconnected category partitions.
 
 ## AIM and privacy budget
 
@@ -95,7 +97,9 @@ Budget is tracked in zCDP:
 SELECT uses the current model error minus the expected noise cost of a
 candidate. In the policy arm, that penalty is computed in the representation
 actually released. Inference uses Private-PGM mirror descent with 1,000
-iterations per round and 5,000 for the final fit.
+iterations per round and 5,000 for the final fit. This setting is retained
+conservatively from the previous policy and should be recalibrated with the new
+sweeps.
 
 True one- and two-way marginals are cached within a process. This avoids
 rescanning the source data across rounds and seeds but does not change any
@@ -140,9 +144,8 @@ standard DP only at the same budget and under the same neighbour rule.
 - Results cover two datasets, manually chosen policies, and five seeds.
 - The fitted model is evaluated directly; sampling a synthetic CSV would add
   another source of error.
-- Ordered domains and Adult quantile bins are learned from the data without a
-  separate privacy budget. A deployment should declare them publicly or learn
-  them privately.
+- Ordered domains use fixed-width public bounds. The chosen widths remain
+  modelling assumptions and should be justified for a deployment.
 - The evaluation workload does not guide SELECT; every candidate has equal
   weight.
 - Ten rounds measure only a fraction of the two-way candidates, especially for
@@ -156,7 +159,7 @@ standard DP only at the same budget and under the same neighbour rule.
 Run from the repository root:
 
 ```bash
-export PYTHONPATH=experiment/mechanism:experiment/evaluation
+export PYTHONPATH=experiment/mechanism:experiment/evaluation:experiment/studies
 
 # Adult: analyze saved data, smoke test, full sweep, figures.
 .venv/bin/python experiment/studies/policy_comparison/analyze.py

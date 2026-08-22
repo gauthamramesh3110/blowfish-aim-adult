@@ -1,5 +1,9 @@
 # Age-threshold result
 
+> **Historical result — stale for the current mechanism.** This sweep used 73
+> observed age ranks. The current declaration uses 16 public five-year bins,
+> so its theta values and utility readings are not comparable.
+
 This bounded study fixes `rho=0.16`, uses five seeds, and varies only Adult’s
 age threshold radius. Each value is policy error divided by the shared
 standard-DP error, so lower than one is better.
@@ -28,4 +32,4 @@ AIM selected exactly one age-containing marginal in every run, so the curve is
 not caused by measuring age more often. It reflects the policy transform and
 reconstruction geometry.
 
-Source: `experiment/results/age_theta/sweep.json`.
+Source: `experiment/results/theta_sweep/adult/age/sweep.json`.

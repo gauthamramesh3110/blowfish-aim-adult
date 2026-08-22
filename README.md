@@ -16,7 +16,12 @@ census and BRFSS diabetes datasets.
 Budgets, seeds, preprocessing, AIM rounds, fitting, and evaluation are held
 fixed within each comparison.
 
-## Main finding
+> **Result status:** the reported findings below come from the previous
+> quantile/rank and Adult-partition configuration. The current mechanism uses
+> fixed-width numeric bins and full categorical graphs; its sweeps have not yet
+> been regenerated.
+
+## Historical finding
 
 Blowfish shifts accuracy toward range queries over ordered attributes. The
 gain is strongest under bounded privacy and for wide intervals; it is not a
@@ -60,7 +65,7 @@ full joint table is ever formed.
   [result](experiment/studies/policy_comparison/adult/RESULT.md).
 - [Diabetes policy](experiment/studies/policy_comparison/diabetes/POLICY.md)
   and [result](experiment/studies/policy_comparison/diabetes/RESULT.md).
-- [Age-threshold study](experiment/studies/age_theta/README.md).
+- [Age-threshold study](experiment/studies/theta_sweep/adult/age/README.md).
 - [Architecture](docs/ARCHITECTURE.md): how the code fits together.
 - [Conclusions](docs/CONCLUSIONS.md): supported claims and limitations.
 
@@ -69,7 +74,7 @@ full joint table is ever formed.
 Run commands from the repository root with the module paths set:
 
 ```bash
-export PYTHONPATH=experiment/mechanism:experiment/evaluation
+export PYTHONPATH=experiment/mechanism:experiment/evaluation:experiment/studies
 
 # Read the saved Adult results.
 .venv/bin/python experiment/studies/policy_comparison/analyze.py

@@ -10,8 +10,8 @@ simply a standard basis vector.
 
 The numerical details are hidden in ``_dense_solver.py``. The public code asks
 it to solve ``L z = x`` and then computes ``P_G.T @ z``. See
-``experiment/studies/policy_comparison/README.md`` only when the formulas or
-privacy accounting need to be audited.
+``experiment/studies/policy_comparison/README.md`` only when the
+formulas or privacy accounting need to be audited.
 """
 from functools import cache
 

@@ -1,5 +1,9 @@
 # Conclusions
 
+> **Historical analysis:** these conclusions describe the previous
+> quantile/rank and Adult-partition configuration. They are stale for the
+> current fixed-width, full-categorical policy until the sweeps are rerun.
+
 The experiment asked whether a Blowfish policy can improve the queries it was
 designed for at the same privacy budget as standard-DP AIM.
 

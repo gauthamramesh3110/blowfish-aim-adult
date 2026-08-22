@@ -1,4 +1,4 @@
-"""Render the age-theta study as report-ready SVG figures."""
+"""Render a threshold-radius sweep as report-ready SVG figures."""
 import argparse
 import json
 import math
@@ -22,11 +22,16 @@ def avg(values):
     return statistics.fmean(values)
 
 
+def range_values(row):
+    """Read current results and the historical Adult-age result format."""
+    return row.get("range", row.get("age_range", {}))
+
+
 def load(path, relation):
     with open(path, encoding="utf-8") as f:
         result = json.load(f)
-    if result.get("experiment") != "age-theta":
-        raise ValueError(f"not an age-theta result: {path}")
+    if result.get("experiment") not in {"theta-sweep", "age-theta"}:
+        raise ValueError(f"not a theta-sweep result: {path}")
     if relation not in result["relations"]:
         raise ValueError(f"relation {relation!r} is absent from {path}")
 
@@ -35,12 +40,15 @@ def load(path, relation):
     standard = [r for r in rows if not r["policy"]]
     if not standard:
         raise ValueError("result has no standard-DP baseline")
-    standard_mean = {band: avg([r["age_range"][band] for r in standard])
-                  for band in BANDS}
+    bands = [band for band in BANDS
+             if all(band in range_values(r) for r in rows)]
+    result["_bands"] = bands
+    standard_mean = {band: avg([range_values(r)[band] for r in standard])
+                     for band in bands}
     policy_mean = {
-        theta: {band: avg([r["age_range"][band] for r in rows
+        theta: {band: avg([range_values(r)[band] for r in rows
                            if r["policy"] and r["theta"] == theta])
-                for band in BANDS}
+                for band in bands}
         for theta in result["thetas"]
     }
     return result, standard_mean, policy_mean
@@ -56,11 +64,15 @@ def save(path, parts):
 def error_curves(result, standard, policy, relation, out):
     """Five panels: absolute error against theta and standard-DP baseline."""
     thetas = result["thetas"]
+    bands = result["_bands"]
+    units = result["axis"]["theta_units"]
     current = result["axis"]["base_theta"]
+    name = result["axis"]["name"]
+    title = name.replace("_", " ").title()
     w, h = 760, 690
     left, right, top, bottom = 92, 154, 82, 54
     gap = 18
-    panel_h = (h - top - bottom - gap * (len(BANDS) - 1)) / len(BANDS)
+    panel_h = (h - top - bottom - gap * (len(bands) - 1)) / len(bands)
 
     def x(theta):
         lo, hi = math.log2(min(thetas)), math.log2(max(thetas))
@@ -69,10 +81,10 @@ def error_curves(result, standard, policy, relation, out):
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"'
         f' width="{w}" height="{h}" role="img"'
-        f' aria-label="Age range error by threshold radius">',
+        f' aria-label="{title} range error by threshold radius">',
         f"<style>{CSS}</style>",
         f'<rect width="{w}" height="{h}" fill="var(--sf)"/>',
-        '<text x="26" y="28" class="ti">Age range error by policy threshold</text>',
+        f'<text x="26" y="28" class="ti">{title} range error by policy threshold</text>',
         f'<text x="26" y="48" class="sub">{relation.capitalize()} DP, '
         f'rho = {result["rho"]}, mean over {len(result["seeds"])} seeds. '
         'Lower is better; each panel has its own error scale.</text>',
@@ -91,7 +103,7 @@ def error_curves(result, standard, policy, relation, out):
         f'<text x="{lx+36}" y="{ly+24}" class="lb">standard DP</text>',
     ])
 
-    for row, band in enumerate(BANDS):
+    for row, band in enumerate(bands):
         y0 = top + row * (panel_h + gap)
         values = [policy[t][band] for t in thetas]
         ymax = max(values + [standard[band]]) * 1.18
@@ -136,14 +148,14 @@ def error_curves(result, standard, policy, relation, out):
                 parts.append(f'<text x="{xx+7:.1f}" y="{yy+dy:.1f}" class="t">'
                              f'{policy[theta][band]:.1f} ({ratio:.2f}x)</text>')
 
-        if row == len(BANDS) - 1:
+        if row == len(bands) - 1:
             for theta in thetas:
                 parts.append(f'<text x="{x(theta):.1f}" y="{h-29}" class="t"'
                              f' text-anchor="middle">{theta}</text>')
 
     parts.extend([
-        f'<text x="{left}" y="{h-8}" class="sub">age threshold theta '
-        '(logarithmic spacing, observed-rank steps)</text>',
+        f'<text x="{left}" y="{h-8}" class="sub">{name} threshold theta '
+        f'(logarithmic spacing, {units})</text>',
         f'<text x="18" y="{top-8}" class="sub">range width</text>',
     ])
     save(Path(out) / "range-error-by-theta.svg", parts)
@@ -152,10 +164,14 @@ def error_curves(result, standard, policy, relation, out):
 def ratio_grid(result, standard, policy, relation, out):
     """The complete theta x range-width ratio matrix."""
     thetas = result["thetas"]
+    bands = result["_bands"]
+    units = result["axis"]["theta_units"]
     current = result["axis"]["base_theta"]
+    name = result["axis"]["name"]
+    title = name.replace("_", " ").title()
     cw, ch = 92, 38
     left, top, right, bottom = 104, 92, 92, 54
-    w = left + len(BANDS) * cw + right
+    w = left + len(bands) * cw + right
     h = top + len(thetas) * ch + bottom
 
     def colour(ratio):
@@ -166,16 +182,16 @@ def ratio_grid(result, standard, policy, relation, out):
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"'
         f' width="{w}" height="{h}" role="img"'
-        f' aria-label="Age range error ratio by theta and interval width">',
+        f' aria-label="{title} range error ratio by theta and interval width">',
         f"<style>{CSS}</style>",
         f'<rect width="{w}" height="{h}" fill="var(--sf)"/>',
-        '<text x="26" y="28" class="ti">Age range error ratio, policy / standard DP</text>',
+        f'<text x="26" y="28" class="ti">{title} range error ratio, policy / standard DP</text>',
         f'<text x="26" y="48" class="sub">{relation.capitalize()} DP, '
         f'rho = {result["rho"]}, mean over {len(result["seeds"])} seeds. '
         'Blue is better than standard DP; orange is worse.</text>',
     ]
 
-    for col, band in enumerate(BANDS):
+    for col, band in enumerate(bands):
         parts.append(f'<text x="{left+col*cw+cw/2}" y="{top-14}" class="lb"'
                      f' text-anchor="middle">{band}</text>')
 
@@ -184,7 +200,7 @@ def ratio_grid(result, standard, policy, relation, out):
         label = f"{theta}  current" if theta == current else str(theta)
         parts.append(f'<text x="{left-12}" y="{y+ch/2+4:.1f}" class="lb"'
                      f' text-anchor="end">{label}</text>')
-        for col, band in enumerate(BANDS):
+        for col, band in enumerate(bands):
             x = left + col * cw
             ratio = policy[theta][band] / standard[band]
             colour_name, opacity = colour(ratio)
@@ -195,10 +211,10 @@ def ratio_grid(result, standard, policy, relation, out):
                          f' text-anchor="middle">{ratio:.2f}</text>')
         if theta == current:
             parts.append(f'<rect x="{left-2}" y="{y-1}"'
-                         f' width="{len(BANDS)*cw+4}" height="{ch+2}"'
+                         f' width="{len(bands)*cw+4}" height="{ch+2}"'
                          ' fill="none" stroke="var(--ink)" stroke-width="1.5"/>')
 
-    lx = left + len(BANDS) * cw + 18
+    lx = left + len(bands) * cw + 18
     parts.append(f'<text x="{lx}" y="{top+2}" class="lb">ratio</text>')
     for n, value in enumerate((0.1, 0.25, 0.5, 1.0, 1.25)):
         colour_name, opacity = colour(value)
@@ -209,7 +225,7 @@ def ratio_grid(result, standard, policy, relation, out):
 
     parts.extend([
         f'<text x="{left}" y="{h-15}" class="sub">columns: interval width '
-        '| rows: age threshold theta (observed-rank steps)</text>',
+        f'| rows: {name} threshold theta ({units})</text>',
         f'<text x="{left-12}" y="{top-14}" class="sub" text-anchor="end">theta</text>',
     ])
     save(Path(out) / "range-ratio-grid.svg", parts)
@@ -218,10 +234,11 @@ def ratio_grid(result, standard, policy, relation, out):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("path", nargs="?",
-                    default="experiment/results/age_theta/sweep.json")
+                    default="experiment/results/theta_sweep/adult/age/sweep.json")
     ap.add_argument("--relation", choices=("bounded", "unbounded"),
                     default="bounded")
-    ap.add_argument("--out", default="experiment/studies/age_theta/figures")
+    ap.add_argument("--out",
+                    default="experiment/studies/theta_sweep/adult/age/figures")
     args = ap.parse_args()
     data, standard_values, policy_values = load(args.path, args.relation)
     error_curves(data, standard_values, policy_values, args.relation, args.out)

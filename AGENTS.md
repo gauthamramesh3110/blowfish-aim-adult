@@ -14,11 +14,11 @@ privacy budget.
 each other by bare name (`import aim`). Nothing runs without this:
 
 ```bash
-export PYTHONPATH=experiment/mechanism:experiment/evaluation
+export PYTHONPATH=experiment/mechanism:experiment/evaluation:experiment/studies
 ```
 
 Everything runs from the **project root**; paths inside the code are relative
-to it. `.vscode/settings.json` sets the same two paths for the editor.
+to it. `.vscode/settings.json` sets the same three paths for the editor.
 
 ```bash
 .venv/bin/python experiment/studies/policy_comparison/run.py  # sweep: 100 runs, ~2.8 h
@@ -29,9 +29,9 @@ to it. `.vscode/settings.json` sets the same two paths for the editor.
 .venv/bin/python experiment/studies/policy_comparison/analyze.py --full
 .venv/bin/python experiment/studies/policy_comparison/figures.py
 .venv/bin/python experiment/studies/policy_comparison/figures.py experiment/results/policy_comparison/diabetes/sweep.json --out-dir experiment/studies/policy_comparison/diabetes/figures
-.venv/bin/python experiment/studies/age_theta/run.py --quick  # focused theta smoke test
-.venv/bin/python experiment/studies/age_theta/analyze.py experiment/results/age_theta/quick.json
-.venv/bin/python experiment/studies/age_theta/figures.py  # -> experiment/studies/age_theta/figures/*.svg
+.venv/bin/python experiment/studies/theta_sweep/run.py --quick  # Adult-age theta smoke test
+.venv/bin/python experiment/studies/theta_sweep/analyze.py experiment/results/theta_sweep/adult/age/quick.json
+.venv/bin/python experiment/studies/theta_sweep/figures.py  # -> theta_sweep/adult/age/figures/*.svg
 ```
 
 `analyze.py` and `figures.py` take an optional sweep path, so another saved run
@@ -41,8 +41,8 @@ can be re-read without moving files.
 they are the regression suite — run the one for whatever you touched:
 
 ```bash
-.venv/bin/python experiment/mechanism/schema.py   # partition blocks, edge lists, hashing
-.venv/bin/python experiment/mechanism/data.py     # domain sizes, every value observed
+.venv/bin/python experiment/mechanism/schema.py   # threshold/full edges, hashing
+.venv/bin/python experiment/mechanism/data.py     # public domain sizes and bounds
 .venv/bin/python experiment/mechanism/policy.py   # Delta_2, solver vs dense inv(L), cache isolation
 .venv/bin/python experiment/mechanism/pgm.py      # axis alignment, the P_G query, its adjoint
 .venv/bin/python experiment/mechanism/aim.py      # end-to-end smoke test, 4 configs
@@ -74,9 +74,9 @@ Mechanism modules, in dependency order:
 
 | module | role |
 |---|---|
-| `schema.py` | `Schema`, `Attribute`, the three graph kinds. No `mbi`, `jax` or CSV. |
-| `data.py` | CSV → integer records + a `Schema`. Encoders only; knows no dataset. |
-| `datasets/` | one module per dataset: a CSV path and a column list, nothing else |
+| `schema.py` | `Schema`, `Attribute`, threshold and full policies. No `mbi`, `jax` or CSV. |
+| `data.py` | `ordered`/`categorical` declarations plus CSV encoding; knows no dataset. |
+| `studies/policy_comparison/<dataset>/dataset.py` | one dataset's CSV path, encoding choices, and policies |
 | `_dense_solver.py` | builds and inverts `L = P_G P_Gᵀ` for `policy.py` |
 | `policy.py` | Blowfish policy graphs: `P_G`, transforms, sensitivity |
 | `pgm.py` | Private-PGM (`mbi`) adapter: clique naming, the `P_G` query, the fit |
@@ -87,15 +87,15 @@ file:
 
 **The schema is an argument, not a global.** Everything that needs the attribute
 set takes one: `policy.graph(S, sch, bounded)`, `pgm.marginal(p, S, sch)`,
-`aim.run(true, sch, rho, seed, ...)`. Adding a dataset is adding a file to
-`datasets/`; no mechanism code changes. Both caches key on `(schema, …)`, and
-they must — keyed by `(S, bounded)` alone, a second schema would silently be
-handed the first one's graph.
+`aim.run(true, sch, rho, seed, ...)`. Adding a dataset is adding a dataset
+folder under `studies/policy_comparison/`; no mechanism code changes. Both
+caches key on `(schema, …)`, and they must — keyed by `(S, bounded)` alone, a
+second schema would silently be handed the first one's graph.
 
-**Nothing ever forms the joint.** The 14-attribute domain is 9.41e14 cells. The
+**Nothing ever forms the joint.** The 14-attribute domain is 7.32e13 cells. The
 data stays as records and the model is a graphical model over measured cliques.
 The dense policy solver is limited to the one- and two-way marginals AIM
-measures, at most 6,862 cells here; it rejects more than 7,000 cells rather than
+measures, at most 1,260 cells here; it rejects more than 7,000 cells rather than
 risk an accidental allocation of a higher-dimensional transform.
 
 **`pgm.marginal(p, S, sch)` is the single accessor**, and `p` is *either* the true
@@ -118,16 +118,10 @@ matters**: `mbi`'s `project` is order-sensitive and `policy.product_edges` lays
 cells out in C order over `S`. A mismatch would be silently wrong rather than
 fatal, which is why `pgm.py`'s self-test checks it directly.
 
-**Domain sizes are discovered, not declared.** Quantile ties can merge bins, so
-an encoder returns the size it achieved and `data.load` builds the `Schema` from
-that. `load` then asserts every domain value is observed — an unused value would
-be an isolated vertex in the policy graph.
-
-**A partition is declared as named groups, never as index ranges.**
-`Partition.blocks()` derives the `(lo, hi)` pairs from the group lengths and the
-loader derives the value ordering from the same groups, so the two cannot
-disagree. They used to be separate literals in `data.py` and `policy.py`;
-reordering one would have moved `Δ₂` with nothing to catch it.
+**Ordered domains are public and fixed-width.** Their lower bound, exclusive
+upper bound, width, and threshold are declared in each dataset file. Empty bins
+remain vertices so missing observations cannot change policy distance. Every
+categorical attribute has a declared value order and a full graph.
 
 ## Things that will bite you
 
@@ -139,10 +133,10 @@ It cost an 11× slowdown on one run before the cause was found. Use
 side is deliberately eager and the fit is deliberately jitted; the reasoning is
 at the top of `pgm.py`. Reversing it costs ~18× on a sweep.
 
-**`iters=1000` is calibrated, not arbitrary.** Under bounded DP there is one
-ground per connected component, so `L` is near-singular and mirror descent needs
-the steps. At 300 the `bounded-policy` arm is 58% worse on the workload while
-the other three move by <3% (spec §12). Lowering it silently breaks one arm only.
+**Keep `iters=1000` until convergence is recalibrated.** The previous policy
+needed all 1,000 mirror-descent steps in its bounded-policy arm. That evidence
+is stale for the fixed-width/full-categorical policy, but lowering the setting
+without a new convergence study would be unsafe.
 
 **`Δ₂` is a privacy parameter and must be exact.** `DenseGraphSolver` reads the
 needed diagonal and edge-resistance entries directly from `L⁻¹`. Do not
@@ -161,10 +155,11 @@ Read these before changing behaviour; they are current and detailed.
 | `experiment/studies/policy_comparison/README.md` | the `P_G` transform, algorithm, sensitivity, protocol, metrics, disclosure, limitations — common across datasets |
 | `experiment/studies/policy_comparison/adult/POLICY.md` | Adult's data, per-attribute policy, disclosure numbers, and regression reference values |
 | `experiment/studies/policy_comparison/diabetes/POLICY.md` | Diabetes's data and per-attribute policy |
+| `experiment/studies/theta_sweep/README.md` | generic threshold-radius runner and result format |
 | `docs/ARCHITECTURE.md` | module layout, the privacy boundary, mechanics of the transform |
 | `experiment/studies/policy_comparison/adult/RESULT.md` | Adult 2 × 2 readings, figures, and tables |
 | `experiment/studies/policy_comparison/diabetes/RESULT.md` | Diabetes 2 × 2 readings, figures, and tables |
-| `experiment/studies/age_theta/RESULT.md` | focused age-threshold readings and figure links |
+| `experiment/studies/theta_sweep/adult/age/RESULT.md` | focused age-threshold readings and figure links |
 | `docs/CONCLUSIONS.md` | what the readings support, and next steps |
 | `docs/papers/` | the six source papers |
 

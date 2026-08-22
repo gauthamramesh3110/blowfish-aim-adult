@@ -163,7 +163,7 @@ if __name__ == "__main__":
 
     import policy
     from data import load
-    from datasets import adult
+    from policy_comparison.adult import dataset as adult
 
     recs, sch = load(adult)
     true = dataset(recs, sch)

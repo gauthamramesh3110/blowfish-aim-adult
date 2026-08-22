@@ -8,7 +8,8 @@ for the experiment and privacy semantics.
 
 ```text
 studies/policy_comparison/run.py
- ├─ datasets/*.py + data.py     load and encode a dataset
+ ├─ studies/policy_comparison/<dataset>/dataset.py + data.py
+ │                              declare and encode a dataset and its policy
  ├─ aim.py                      run one mechanism arm
  │  ├─ policy.py               build the Blowfish transform
  │  │  └─ _dense_solver.py     solve the policy Laplacian
@@ -20,7 +21,7 @@ experiment/results/policy_comparison/<dataset>/sweep.json
 analyze.py and figures.py
 ```
 
-For a first pass, read `run.py`, `aim.py`, one file in `datasets/`, and
+For a first pass, read `run.py`, `aim.py`, one dataset's `dataset.py`, and
 `metrics.py`. Read `policy.py`, `_dense_solver.py`, and `pgm.py` when you need
 the transform or inference details.
 
@@ -28,9 +29,9 @@ the transform or inference details.
 
 | Module | Responsibility |
 |---|---|
-| `schema.py` | Immutable attribute names, domain sizes, ordinal axes, and graph declarations. |
-| `data.py` | CSV-to-integer encoding; builds a `Schema` from achieved domains. |
-| `datasets/*.py` | One dataset’s CSV path, columns, encoders, and policies. |
+| `schema.py` | Immutable attribute names, declared domain sizes, and policy objects. |
+| `data.py` | `ordered`/`categorical` declarations plus CSV-to-integer loading. |
+| `studies/policy_comparison/<dataset>/dataset.py` | One dataset’s CSV path, encoding choices, and policies. |
 | `_dense_solver.py` | Builds and inverts `L = P_G P_Gᵀ`; computes sensitivity and SELECT penalties. |
 | `policy.py` | Product incidence, bounded/unbounded grounding, and transforms. |
 | `_policy_checks.py` | Reference-value, round-trip, size-guard, and cache regression checks. |
@@ -106,7 +107,7 @@ No output means the boundary is intact.
 Run from the repository root with `PYTHONPATH` set:
 
 ```bash
-export PYTHONPATH=experiment/mechanism:experiment/evaluation
+export PYTHONPATH=experiment/mechanism:experiment/evaluation:experiment/studies
 
 .venv/bin/python experiment/mechanism/schema.py
 .venv/bin/python experiment/mechanism/data.py

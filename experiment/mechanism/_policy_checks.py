@@ -7,9 +7,9 @@ import numpy as np
 
 def run(graph):
     from data import load
-    from datasets import adult
+    from policy_comparison.adult import dataset as adult
     from pgm import dataset, marginal
-    from schema import Attribute, Schema, partition, threshold
+    from schema import Attribute, Schema, threshold
 
     recs, sch = load(adult)
     ndim = sch.ndim
@@ -46,9 +46,7 @@ def run(graph):
     assert np.isclose(g.delta, np.sqrt(2 / 3))
 
     print("\n--- a graph with only bottom edges matches direct counts ---")
-    isolated = Schema("isolated", (Attribute(
-        "a", 3, partition({"x": ["0"], "y": ["1"], "z": ["2"]}),
-        False),))
+    isolated = Schema("isolated", (Attribute("a", 3, threshold(0)),))
     unbounded = graph((0,), isolated)
     bounded = graph((0,), isolated, True)
     print(f"  unbounded Delta2 = {unbounded.delta:.1f}, "
@@ -71,16 +69,18 @@ def run(graph):
     assert worst < 1e-8
 
     print("\n--- the dense solver intentionally stops above two-way size ---")
+    too_large = Schema("too-large", tuple(
+        Attribute(f"a{i}", 20, threshold(1)) for i in range(3)))
     try:
-        graph((0, 1, 2), sch)
+        graph((0, 1, 2), too_large)
     except ValueError as e:
         print(f"  {e}")
     else:
         raise AssertionError("dense size guard did not run")
 
     print("\n--- two schemas in one process must not share a cache entry ---")
-    other = Schema("other", (Attribute("a", 5, threshold(1), True),
-                             Attribute("b", 4, threshold(1), True)))
+    other = Schema("other", (Attribute("a", 5, threshold(1)),
+                             Attribute("b", 4, threshold(1))))
     a, b = graph((0, 1), sch), graph((0, 1), other)
     print(f"  adult (0,1): k={a.k:>6}  Delta2={a.delta:.4f}")
     print(f"  other (0,1): k={b.k:>6}  Delta2={b.delta:.4f}")

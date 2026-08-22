@@ -1,5 +1,10 @@
 # Adult result
 
+> **Historical result — stale for the current mechanism.** This sweep used
+> observed-rank/quantile encoding and partition policies for three categorical
+> attributes. The current code uses fixed-width numeric bins and full graphs
+> for every categorical attribute. A new sweep is required.
+
 The 100-run Adult sweep compares four arms across five zCDP budgets and five
 paired seeds. Lower error is better. See the [policy](POLICY.md) and
 [shared method](../README.md).

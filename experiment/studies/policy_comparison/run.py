@@ -50,7 +50,7 @@ def evaluate(true, est, sch):
 
 
 def main(dataset="adult", out=None, quick=False):
-    spec = importlib.import_module(f"datasets.{dataset}")
+    spec = importlib.import_module(f"policy_comparison.{dataset}.dataset")
     recs, sch = load(spec)
     out = out or default_out(dataset, quick)
     true = pgm.dataset(recs, sch)
@@ -93,7 +93,7 @@ def main(dataset="adult", out=None, quick=False):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dataset", default="adult",
-                    help="module in mechanism/datasets/ (default: adult)")
+                    help="dataset under policy_comparison/ (default: adult)")
     ap.add_argument("--out", help="result JSON path")
     ap.add_argument("--quick", action="store_true",
                     help="run rho=0.16, seed=0 for all four configurations")

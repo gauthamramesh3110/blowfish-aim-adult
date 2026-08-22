@@ -184,7 +184,7 @@ if __name__ == "__main__":
     import time
 
     from data import load
-    from datasets import adult
+    from policy_comparison.adult import dataset as adult
 
     recs, sch = load(adult)
     true = pgm.dataset(recs, sch)

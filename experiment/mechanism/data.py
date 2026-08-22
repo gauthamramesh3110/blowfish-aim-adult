@@ -1,98 +1,73 @@
-"""Load a declared CSV dataset and encode every value as an integer.
+"""Declare and load a CSV dataset with its Blowfish policies.
 
-Dataset-specific choices live in ``datasets/``. This module supplies rank,
-quantile-bin, zero-aware-bin, and categorical encoders and returns
-``(records, Schema)``. It never creates the enormous full joint histogram.
+Dataset files use two declarations: ``ordered`` for a fixed-width numeric
+domain with a threshold policy, and ``categorical`` for declared values with a
+full policy. This module turns those declarations into integer records and a
+``Schema``; it never creates the enormous full joint histogram.
 
-The encoders learn ranks and bin boundaries from the input data. That is
-acceptable for this experiment but is a documented disclosure limitation for
-a real deployment.
+Numeric bin boundaries are public dataset choices rather than values learned
+from the input data.
 """
 import csv
 from dataclasses import dataclass
 
 import numpy as np
 
-from schema import Attribute, Partition, Schema
+from schema import Attribute, Full, Schema, Threshold
 
 
 # ---- encoders --------------------------------------------------------------
-# Each returns (codes, size).  The numeric helpers are kept separate from the
-# spec objects so they can be tested and reasoned about on their own.
 
-def rank_codes(v):
-    """Rank among observed values.  Gap-free by construction."""
-    order = {u: i for i, u in enumerate(sorted(set(v.tolist())))}
-    return np.array([order[x] for x in v.tolist()]), len(order)
-
-
-def quantile_codes(v, k):
-    """k equal-count bins.  Ties merge, so k is an upper bound."""
-    edges = np.unique(np.quantile(v, np.linspace(0.0, 1.0, k + 1)[1:-1]))
-    return np.searchsorted(edges, v, side="right"), len(edges) + 1
-
-
-def zero_inflated_codes(v, k):
-    """Bin 0 is the zero mass; the rest are k equal-count bins of the remainder."""
-    nz = v > 0
-    sub, m = quantile_codes(v[nz], k)
-    codes = np.zeros(len(v), dtype=np.int64)
-    codes[nz] = 1 + sub
-    return codes, 1 + m
+def fixed_width_codes(raw, lower, upper, width):
+    """Encode public half-open intervals ``[lower, upper)`` of equal width."""
+    if width <= 0 or upper <= lower:
+        raise ValueError("fixed-width bounds and width must be positive")
+    span = (upper - lower) / width
+    if not np.isclose(span, round(span)):
+        raise ValueError("fixed-width bounds must contain a whole number of bins")
+    values = np.asarray([float(x) for x in raw])
+    outside = values[(values < lower) | (values >= upper)]
+    if outside.size:
+        raise ValueError(
+            f"values outside public domain [{lower}, {upper}): "
+            f"{outside.min():g}..{outside.max():g}")
+    return np.floor((values - lower) / width).astype(np.int64), int(round(span))
 
 
-def rank():
-    """Encoder for an ordered column using observed-value ranks."""
-    def encode(raw, _graph):
-        return rank_codes(np.asarray([float(x) for x in raw]))
-    return encode
-
-
-def bins(k):
-    """Encoder for an ordered column using at most ``k`` quantile bins."""
-    def encode(raw, _graph):
-        values = np.asarray([float(x) for x in raw])
-        return quantile_codes(values, k)
-    return encode
-
-
-def zero_bins(k):
-    """Quantile encoder that keeps zero in a separate first bin."""
-    def encode(raw, _graph):
-        values = np.asarray([float(x) for x in raw])
-        return zero_inflated_codes(values, k)
-    return encode
-
-
-def nominal_codes(raw, graph):
+def nominal_codes(raw, policy):
     """Encode categories in the order declared by their policy graph."""
-    order = graph.order()
-    assert order, "a nominal column needs values: full([...]) or partition({...})"
+    order = policy.order()
+    assert order, "a categorical column needs declared values"
     at = {v: i for i, v in enumerate(order)}
     missing = sorted(set(raw) - set(at))
     assert not missing, f"values in the data but not in the spec: {missing}"
     return np.array([at[x] for x in raw]), len(order)
 
 
-# ---- column specs ----------------------------------------------------------
+# ---- dataset declarations -------------------------------------------------
 
 @dataclass(frozen=True)
-class Column:
+class FieldSpec:
     name: str
-    encoder: object
-    graph: object
-    ordinal: bool
     source: str
+    policy: object
+    bounds: tuple = ()
 
 
-def ordinal(name, encoder, graph, source=None):
-    """An ordered attribute: range queries can be asked of it."""
-    return Column(name, encoder, graph, True, source or name)
+def ordered(name, *, lower, upper, width, theta, source=None):
+    """A public fixed-width numeric domain with a threshold policy."""
+    if theta < 1:
+        raise ValueError("an ordered policy needs theta >= 1")
+    return FieldSpec(name, source or name, Threshold(theta),
+                     (lower, upper, width))
 
 
-def nominal(name, graph, source=None):
-    """An unordered attribute: no interval on it would mean anything."""
-    return Column(name, nominal_codes, graph, False, source or name)
+def categorical(name, values, source=None):
+    """Declared categories protected by a complete policy graph."""
+    values = tuple(values)
+    if not values or len(values) != len(set(values)):
+        raise ValueError("categorical values must be non-empty and unique")
+    return FieldSpec(name, source or name, Full(values))
 
 
 # ---- the loader ------------------------------------------------------------
@@ -101,7 +76,7 @@ def load(spec):
     """`(records, Schema)` for a dataset module declaring CSV and COLUMNS.
 
     `records` is an (n, d) array of integer codes, one column per attribute in
-    spec order.  The schema carries the sizes the encoders actually achieved.
+    spec order. The schema carries each declared public domain size.
     """
     with open(spec.CSV) as f:
         rows = list(csv.DictReader(f))
@@ -110,9 +85,12 @@ def load(spec):
     codes, attrs = [], []
     for col in spec.COLUMNS:
         raw = [r[col.source] for r in rows]
-        c, size = col.encoder(raw, col.graph)
+        if isinstance(col.policy, Threshold):
+            c, size = fixed_width_codes(raw, *col.bounds)
+        else:
+            c, size = nominal_codes(raw, col.policy)
         codes.append(np.asarray(c, dtype=np.int64))
-        attrs.append(Attribute(col.name, int(size), col.graph, col.ordinal))
+        attrs.append(Attribute(col.name, int(size), col.policy, col.bounds))
 
     recs = np.empty((len(rows), len(attrs)), dtype=np.int64)
     for a, c in enumerate(codes):
@@ -125,34 +103,26 @@ def load(spec):
 
 
 def check(recs, sch):
-    """Every code inside its domain, and every domain value used.
-
-    An unused value is not cosmetic: it leaves an isolated vertex in the policy
-    graph and a structurally empty cell in every marginal that touches the axis.
-    For a partition it would also mean a block smaller than declared, which
-    moves Delta_2.
-    """
+    """Every encoded value lies inside its declared public domain."""
     for a, at in enumerate(sch.attrs):
         col = recs[:, a]
         assert col.min() >= 0 and col.max() < at.size, (
             f"{at.name}: codes {col.min()}..{col.max()} outside 0..{at.size-1}")
-        obs = len(np.unique(col))
-        assert obs == at.size, (
-            f"{at.name}: {obs} values observed, {at.size} in the domain")
-        if isinstance(at.graph, Partition):
-            assert at.graph.blocks()[-1][1] == at.size, (
-                f"{at.name}: partition blocks do not cover the domain")
 
 
 if __name__ == "__main__":
-    from datasets import adult
+    from policy_comparison.adult import dataset
 
-    recs, sch = load(adult)
+    toy, size = fixed_width_codes([0, 4.9, 5, 9.9], 0, 10, 5)
+    assert size == 2 and toy.tolist() == [0, 0, 1, 1]
+    print("fixed-width boundary encoding agrees")
+
+    recs, sch = load(dataset)
     print(sch, "\n")
-    print(f"{'attr':<16}{'size':>6}{'graph':>12}{'ordinal':>9}")
+    print(f"{'attr':<16}{'size':>6}{'policy':>12}{'ordinal':>9}")
     for at in sch.attrs:
         print(f"{at.name:<16}{at.size:>6}"
-              f"{at.graph.describe()['kind']:>12}{str(at.ordinal):>9}")
+              f"{at.policy.describe()['kind']:>12}{str(at.ordinal):>9}")
     print(f"\nrecords {recs.shape}")
     print(f"implied joint {np.prod([float(s) for s in sch.sizes]):.3e} cells "
           f"-- never formed")

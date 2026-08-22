@@ -1,9 +1,14 @@
 # Diabetes result
 
+> **Historical result — stale for the current mechanism.** This sweep used
+> observed-rank numeric encoding. The current code uses public fixed-width
+> bins. A new sweep is required.
+
 The 100-run Diabetes sweep uses all 253,680 rows and 22 attributes. It keeps
 the Adult protocol unchanged: five zCDP budgets, four arms, five paired seeds,
 ten AIM rounds, and the same fitting settings. Lower error is better. See the
-[policy](POLICY.md) and [shared method](../README.md).
+[policy](POLICY.md) and
+[shared method](../README.md).
 
 ## Finding
 
