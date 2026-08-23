@@ -4,7 +4,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \pdfminorversion=7
-\documentclass[12pt,twoside]{report}
+\documentclass[12pt,twoside,openany]{report}
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -26,7 +26,7 @@
 
 \newenvironment{preliminary}%
   {\pagestyle{plain}\pagenumbering{roman}}%
-  {\cleardoublepage\pagenumbering{arabic}}
+  {\clearpage\pagenumbering{arabic}}
 
 \if@twoside
 \def\ps@thesis{\let\@mkboth\markboth
@@ -75,7 +75,7 @@
   \begin{large}
   \begin{center}
     \mbox{}\vfill
-    {\MakeUppercase{\reporttitle}}\\
+    {\reporttitle}\\
     (Report format: \reportformat)\\
     \vfill
     by\\
@@ -112,53 +112,53 @@
 
 \maketitle
 
-\cleardoublepage
-\begin{center}
-\fbox{\parbox{0.9\textwidth}{\textbf{Current-result notice.}
-The experiments and conclusions in this report use the regenerated fixed-width,
-threshold-only sweeps committed with the current mechanism.}}
-\end{center}
-\vspace{1em}
+\clearpage
 \addcontentsline{toc}{chapter}{Abstract}
 \begin{center}
   \Large\textbf{Abstract}
 \end{center}
 \normalsize
 
-Differential privacy usually protects every allowed one-record change in the
-same way. Blowfish privacy instead uses a public graph to state which value
-changes must be difficult to distinguish. This report studies whether that
-policy can improve differentially private synthetic data produced by AIM, an
-adaptive select-measure-reconstruct algorithm. The proposed mechanism replaces
-direct marginal-count measurements with minimum-norm edge measurements induced
-by the policy graph, calibrates Gaussian noise to the graph sensitivity, and
-fits all measurements with Private-PGM in the same edge space. A controlled
-$2\times2$ experiment compares standard and policy-aware measurements under
-bounded and unbounded neighboring-dataset definitions. Five privacy budgets,
-four arms, five paired seeds, and identical fitting settings are evaluated on
-the Adult census and BRFSS diabetes datasets. General utility is measured on
-all three-way marginals; policy-targeted utility is measured using exhaustive
-range queries over ordered attributes. On Adult, bounded general error is
-effectively unchanged and 112 of 115 bounded range comparisons improve; under
-unbounded privacy general error increases by 7 percent and 65 of 115 range
-comparisons improve. On Diabetes, general error is unchanged under both
-relations, while 83 of 95 bounded and 44 of 95 unbounded range comparisons
-improve. The results show a targeted utility shift rather than a universal
-improvement. The gain is strongest for wide ranges under bounded privacy, where
-interior edge contributions cancel; unbounded bottom edges weaken this effect.
+Differential privacy bounds how much a released output can change when one
+record is altered, treating every possible substitution as equally sensitive.
+Blowfish privacy relaxes this uniformity: a curator specifies, via a graph over
+each attribute's values, which substitutions must stay hidden and which need
+not, so privacy budget is spent only where it is actually needed. Realizing
+this benefit requires a synthesis mechanism whose internals are sensitive to
+the graph in the first place, and most are not.
+
+We examine this question for select-measure-reconstruct, the dominant paradigm
+for differentially private synthetic data, with AIM as its leading instance.
+AIM measures noisy marginals over the private data and reconstructs a synthetic
+dataset matching them, but it treats every cell of a marginal as equally
+protected, regardless of any policy graph in play. We build a policy-aware
+variant of AIM that measures and releases weight on the policy graph's edges
+instead of on individual cells, and we compare it against unmodified AIM at
+matched privacy budget across two privacy definitions, bounded and unbounded
+DP, and two accuracy notions: the marginal workload AIM already targets, and
+range queries over ordinal attributes. The adaptation is not a free win. It
+costs cell-level accuracy in order to buy range accuracy, and whether that trade
+pays off depends entirely on which neighboring relation the policy is
+relaxing. Under bounded DP, the policy excuses most of the protection a
+synthesizer would otherwise pay for, so the transform earns its cost. Under
+unbounded DP, an unmodified marginal already has low sensitivity, leaving
+little for the policy to excuse. The result is a general lesson for
+policy-based privacy: a Blowfish policy should be evaluated against the
+specific neighboring relation it relaxes, not treated as a privacy definition
+in its own right.
 
 \vfill
 \noindent\textbf{Keywords:} differential privacy, Blowfish privacy, synthetic
 data, AIM, Private-PGM, policy graph, range queries, zCDP
 
-\cleardoublepage
+\clearpage
 \tableofcontents
 
-\cleardoublepage
+\clearpage
 \addcontentsline{toc}{chapter}{List of Figures}
 \listoffigures
 
-\cleardoublepage
+\clearpage
 \addcontentsline{toc}{chapter}{List of Tables}
 \listoftables
 
@@ -309,7 +309,7 @@ cliques adaptive~\cite{mckenna2022aim}:
   \item repeat until the allocated rounds are exhausted.
 \end{enumerate}
 
-The repository stops at the fitted model for evaluation. It does not sample a
+The evaluation stops at the fitted model. It does not sample a
 synthetic CSV, because sampling would add another source of error and obscure
 the effect of the measurement strategy. Sampling would remain privacy-free by
 post-processing.
@@ -451,11 +451,9 @@ The Adult file contains the 32,561 training records from the UCI Adult dataset
 axes use public fixed-width bins. The implied joint domain has
 $7.316\times10^{13}$ cells and is never materialized.
 
-The Diabetes file is the unbalanced, three-class BRFSS 2015 dataset. The
-outcome contains 213,703 no-diabetes or pregnancy-only records, 4,631
-prediabetes records, and 35,346 diabetes records. All twenty-two attributes are
-used. The file contains no survey weights, so the experiment reports empirical
-counts rather than population estimates.
+The Diabetes file is the three-class BRFSS 2015 dataset. The outcome contains
+213,703 no-diabetes or pregnancy-only records, 4,631 prediabetes records, and
+35,346 diabetes records. All twenty-two attributes are used.
 
 Numeric lower bounds, exclusive upper bounds, and bin widths are public study
 declarations. Empty bins remain graph vertices. Categorical codes are
@@ -534,6 +532,8 @@ and help wide ranges.
 \label{chap:results}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\raggedbottom
+
 \section{Adult}
 
 \subsection{General workload}
@@ -558,8 +558,8 @@ $\rho$ & B. std. & B. policy & Ratio & U. std. & U. policy & Ratio \\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.96\textwidth]{../../experiment/studies/policy_comparison/adult/figures/workload-error.pdf}
-\caption{Adult three-way workload error across the budget sweep, generated with Matplotlib.}
+\includegraphics[width=0.82\textwidth]{../../experiment/studies/policy_comparison/adult/figures/workload-error.pdf}
+\caption{Adult three-way workload error across the budget sweep.}
 \label{fig:adult-workload}
 \end{figure}
 
@@ -590,7 +590,7 @@ Unbounded policy   & 14.0 & 17.8 & 22.3 & \textbf{23.0} \\
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.96\textwidth]{../../experiment/studies/policy_comparison/adult/figures/range-age.pdf}
-\caption{Adult age-range error by interval width at $\rho=0.16$, generated with Matplotlib.}
+\caption{Adult age-range error by interval width at $\rho=0.16$.}
 \label{fig:adult-age}
 \end{figure}
 
@@ -626,7 +626,7 @@ $\rho$ & B. std. & B. policy & Ratio & U. std. & U. policy & Ratio \\
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.96\textwidth]{../../experiment/studies/policy_comparison/diabetes/figures/workload-error.pdf}
-\caption{Diabetes three-way workload error across the budget sweep, generated with Matplotlib.}
+\caption{Diabetes three-way workload error across the budget sweep.}
 \label{fig:diabetes-workload}
 \end{figure}
 
@@ -658,7 +658,7 @@ Education & 13/15 & 0.643 & 11/15 & 0.869 \\
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.96\textwidth]{../../experiment/studies/policy_comparison/diabetes/figures/range-bmi.pdf}
-\caption{Diabetes BMI-range error by interval width at $\rho=0.16$, generated with Matplotlib.}
+\caption{Diabetes BMI-range error by interval width at $\rho=0.16$.}
 \label{fig:diabetes-bmi}
 \end{figure}
 
@@ -722,7 +722,7 @@ $\theta$ & 1--2 & 3--5 & 6--10 & 11--20 \\
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.94\textwidth]{../../experiment/studies/theta_sweep/adult/age/figures/range-ratio-grid.pdf}
-\caption{Adult age-range policy/standard ratios as the threshold radius changes under both neighbor relations, generated with Matplotlib.}
+\caption{Adult age-range policy/standard ratios as the threshold radius changes under both neighbor relations.}
 \label{fig:theta}
 \end{figure}
 
@@ -733,6 +733,8 @@ still improve while short unbounded ranges are substantially worse. This final
 radius makes the age graph complete, but other attribute policies remain fixed
 and the policy arm still noises the edge representation $\QG x$ rather than
 direct counts. It therefore need not match the standard arm's error.
+
+\flushbottom
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Discussion}
@@ -780,6 +782,32 @@ attribute uses a full graph, so the study does not disclose categorical
 partitions. The threshold radii remain privacy choices, not hyperparameters
 that can be selected from accuracy alone.
 
+\section{Recommendation}
+
+The evidence supports a narrow, workload-specific recommendation.
+
+\paragraph{Use threshold-policy AIM when:}
+\begin{itemize}
+  \item ordered range queries are a declared primary workload, especially wide
+  intervals;
+  \item bounded replacement privacy matches the intended release; and
+  \item the public threshold graph expresses an acceptable weaker promise for
+  distant value changes.
+\end{itemize}
+
+\paragraph{Prefer standard DP when:}
+\begin{itemize}
+  \item all value substitutions require equal protection;
+  \item the workload is broad, unknown, or dominated by individual cells and
+  other graph-misaligned queries; or
+  \item unbounded add/remove privacy is required without attribute-specific
+  evidence of a policy benefit.
+\end{itemize}
+
+The policy and its transform are one design choice: equal $\rho$ does not make
+their privacy promise equivalent to standard DP, and the range gain should not
+be presented separately from the weaker policy semantics.
+
 \section{Limitations}
 
 \begin{itemize}
@@ -789,35 +817,36 @@ that can be selected from accuracy alone.
   statistical population.
   \item The evaluation scores a fitted probabilistic model, not sampled
   synthetic records.
-  \item AIM's SELECT objective uses uniform candidate weights and does not know
-  that range queries are the evaluation target.
   \item Ten rounds measure a small fraction of the available two-way
   marginals, especially on the 22-attribute Diabetes schema.
   \item Ordered bounds and bin widths are public modelling choices; categorical
   universes would also need to be public in a deployment.
-  \item BRFSS survey weights are absent, and the prediabetes outcome is highly
-  imbalanced.
   \item No classifier, downstream task, membership attack, or inference-gap
   experiment is included.
   \item The dense graph solver limits a measured marginal to 7,000 cells.
 \end{itemize}
 
-All 280 committed runs were regenerated with the current encoding, policy
-matrix, dense solver, named-clique interface, and readable result schema.
+\section{Next experiments}
 
-\section{Next experiment}
+Two experiments extend policy awareness beyond the present threshold
+measurements.
 
-The most direct extension is to apply the Blowfish transform only to measured
-marginals containing an ordered attribute. The present policy arm transforms
-every marginal, including purely categorical marginals that cannot help the
-range workload. Private-PGM already supports mixing standard and transformed
-measurements. A selective-transform arm would test whether the wide-range gains
-can be preserved while reducing the general-accuracy cost.
+\paragraph{Blowfish-aware SELECT.}
+The SELECT score already uses the graph's exact sensitivity and
+reconstruction penalty in its noise term, but its model-error term remains a
+cell-space $L_1$ residual. The next study should compare this score with a
+policy-space residual, $\QG(x_r-\hat{x}_r)$, and a declared-workload score. It
+should track target and three-way error plus selected marginals, and derive the
+Blowfish sensitivity of each replacement score.
 
-Other useful extensions include workload-aware selection, adaptive AIM pacing,
-public or privately learned encodings, sampled-data evaluation, and direct
-measurement of the inference distinctions that each policy declines to
-protect.
+\paragraph{Attribute and partition graphs.}
+Extend the graph interface to arbitrary public attribute graphs; a partition
+policy is the disconnected special case. Test graph-aligned subset queries
+grouped by boundary size, $|\partial_G(S)|$. Partition totals and unions,
+neighborhoods, communities, and connected-subgraph totals are the low-boundary
+targets; arbitrary high-boundary subsets are controls. The hypothesis is that
+smaller boundaries produce larger policy/standard accuracy improvements. For
+partitions, the study must also report which component totals are unprotected.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Conclusion}
@@ -846,6 +875,10 @@ policy semantics that produced them.
 \chapter{Reproduction Guide}
 \label{app:reproduction}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begingroup
+\small
+\setlength{\topsep}{3pt}
 
 All commands are run from the repository root:
 
@@ -888,17 +921,7 @@ BLOWFISH_JAX_CACHE=/tmp/aim \
   .venv/bin/python -m experiment.checks.aim_checks
 \end{verbatim}
 
-On Windows with MiKTeX, change to the report directory and run pdfLaTeX three
-times so the table of contents and cross-references stabilize:
-
-\begin{verbatim}
-cd docs/report
-pdflatex policy_aware_data_synthesis.tex
-pdflatex policy_aware_data_synthesis.tex
-pdflatex policy_aware_data_synthesis.tex
-\end{verbatim}
-
-The resulting PDF is written beside the source with the same base name.
+\endgroup
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \addcontentsline{toc}{chapter}{Bibliography}

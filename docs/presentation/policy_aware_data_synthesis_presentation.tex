@@ -45,10 +45,9 @@
 \newcommand{\source}[1]{\vfill{\tiny\color{dpgray}Source: #1}}
 
 \title[Policy-Aware AIM]{Policy-Aware Data Synthesis via Select-Measure-Reconstruct}
-\subtitle{A Blowfish-aware implementation of AIM\\
-\textcolor{white}{Current fixed-width, threshold-only sweeps: 280 completed runs}}
+\subtitle{A Blowfish-aware implementation of AIM}
 \author[Gautham Ramesh Babu]{Gautham Ramesh Babu}
-\institute{Western University\\Reading Course Presentation}
+\institute{Western University\\Directed Study Presentation}
 \date{2026}
 
 \begin{document}
@@ -87,15 +86,15 @@ and what does it cost, relative to standard-DP AIM?
 \end{columns}
 
 \vspace{0.25cm}
-\takeaway{The useful claim is targeted: policy awareness shifts error toward the workload named by the policy.}
+\takeaway{The mechanism creates a cell-versus-range trade-off; the broad-workload cost is measurable only for Adult under unbounded privacy.}
 \note{[Sources] Adult and Diabetes policy-comparison sweeps in the repository; project report, Results and Discussion.}
 \end{frame}
 
-\begin{frame}{Standard DP may protect unnecessary substitutions}
+\begin{frame}{Bounded DP may protect unnecessary substitutions}
 \begin{columns}[T]
 \begin{column}{0.46\textwidth}
-\begin{block}{Standard neighboring relation}
-Every allowed one-record value change must be difficult to distinguish.
+\begin{block}{Standard bounded relation}
+Every allowed one-record substitution must be difficult to distinguish.
 \end{block}
 \begin{itemize}
   \item Uniform protection is simple and robust
@@ -187,7 +186,7 @@ edge-incidence operator is the policy matrix $\PG$.
 \vspace{0.45cm}
 \begin{itemize}
   \item The workload, privacy accounting, AIM rounds, and PGM fitting stay unchanged.
-  \item The fitted graphical model remains the released object; no full joint table is formed.
+  \item AIM reconstructs a fitted probabilistic model that can generate synthetic records; this experiment evaluates the model directly.
 \end{itemize}
 \takeaway{The integration changes the measurement geometry, not the overall AIM architecture.}
 \source{McKenna et al. (2019, 2022); repository mechanism implementation.}
@@ -228,7 +227,7 @@ through autodiff during Private-PGM fitting.
 
 \section{Experiment}
 
-\begin{frame}{The $2\times2$ design isolates policy awareness}
+\begin{frame}{The $2\times2$ design crosses policy and neighbor choices}
 \begin{center}
 \begin{tabular}{lll}
 \toprule
@@ -248,7 +247,7 @@ Everything else is paired:
   \item $5$ budgets $\times$ $4$ arms $\times$ $5$ seeds $=100$ runs per dataset
 \end{itemize}
 
-\takeaway{The $2\times2$ design separates the cost of the policy transform from the bounded/unbounded definition.}
+\takeaway{The design tests the combined policy-and-transform choice under each neighboring relation.}
 \source{Saved Adult and Diabetes sweep metadata.}
 \note{[Sources] experiment/studies/policy_comparison/adult/results/sweep.json and experiment/studies/policy_comparison/diabetes/results/sweep.json.}
 \end{frame}
@@ -280,7 +279,7 @@ BRFSS Diabetes & 253,680 & 22 & 231 & 1,540 \\
 \begin{itemize}
   \item 22 cleaned BRFSS indicators
   \item Conservative threshold policies
-  \item Unweighted empirical dataset
+  \item Three-class outcome and larger schema
 \end{itemize}
 \end{column}
 \end{columns}
@@ -444,7 +443,6 @@ Utility gains cannot be reported without the graph and neighboring relation.
 \textbf{Empirical limits}
 \begin{itemize}
   \item Two tabular datasets
-  \item Diabetes rows lack survey weights
   \item Marginal and range metrics only
   \item No downstream task evaluation
 \end{itemize}
@@ -452,6 +450,69 @@ Utility gains cannot be reported without the graph and neighboring relation.
 \end{columns}
 \source{Study policies, result documents, and project report limitations.}
 \note{[Sources] Adult and Diabetes POLICY.md and RESULT.md; project report, Limitations.}
+\end{frame}
+
+\section{Recommendation}
+
+\begin{frame}{Use it only when workload and privacy semantics align}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textcolor{dpgreen}{\textbf{Use threshold-policy AIM when}}
+\begin{itemize}
+  \item Ordered ranges are a declared primary workload
+  \item Wide intervals matter
+  \item Bounded replacement privacy applies
+  \item Weaker protection for distant changes is acceptable
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textcolor{dpred}{\textbf{Prefer standard DP when}}
+\begin{itemize}
+  \item All substitutions need equal protection
+  \item Workloads are broad, unknown, or cell-focused
+  \item Unbounded use lacks attribute-specific evidence
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{0.3cm}
+\takeaway{The graph and its transform are one design choice: report the range gain together with the weaker privacy semantics.}
+\source{Recommendation synthesized from the Adult, Diabetes, and age-threshold results.}
+\note{[Sources] Adult and Diabetes RESULT.md; age-threshold RESULT.md; project report, Recommendation.}
+\end{frame}
+
+\section{Next steps}
+
+\begin{frame}{Two experiments extend policy awareness}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{1. Blowfish-aware SELECT}
+The current score combines a cell-space residual with a graph-aware
+sensitivity and noise penalty.
+\begin{itemize}
+  \item Compare cell-, $\QG$-, and workload-space residuals
+  \item Track target error and selected marginals
+  \item Derive each score's Blowfish sensitivity
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{2. Attribute and partition graphs}
+Treat partitions as disconnected attribute graphs and test graph-aligned
+subset counts.
+\begin{itemize}
+  \item Targets: partition unions, neighborhoods, communities
+  \item Group queries by boundary size $|\partial_G(S)|$
+  \item Use arbitrary high-boundary subsets as controls
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+
+\vspace{0.25cm}
+\takeaway{Hypothesis: smaller policy boundaries produce larger policy/standard accuracy improvements.}
+\source{Proposed extensions derived from the current SELECT score and graph-boundary interpretation.}
+\note{[Sources] Project report, Selection and inference and Next experiments; experiment/mechanism/aim.py and policy.py.}
 \end{frame}
 
 \begin{frame}{Sources and evidence}
@@ -467,7 +528,7 @@ Utility gains cannot be reported without the graph and neighboring relation.
 \end{enumerate}
 
 \vspace{0.2cm}
-\textbf{Project evidence:} paired 100-run Adult and Diabetes sweeps, plus an 80-run Adult age-threshold study---280 current runs in total.
+\textbf{Project evidence:} paired 100-run Adult and Diabetes sweeps, plus an 80-run Adult age-threshold study.
 \note{[Sources] The two datasets and six papers listed on the slide; repository saved experiments and report.}
 \end{frame}
 
@@ -477,7 +538,7 @@ Utility gains cannot be reported without the graph and neighboring relation.
 \begin{enumerate}
   \item \textbf{Mechanism:} $\QG$ integrates Blowfish edge measurements into AIM without forking Private-PGM.
   \item \textbf{Utility:} wide ordered ranges improve most reliably under bounded policies.
-  \item \textbf{Trade-off:} general accuracy is neutral bounded; Adult is worse unbounded.
+  \item \textbf{Trade-off:} targeted range gains can cost broad accuracy; the measured cost appears only for Adult unbounded.
   \item \textbf{Privacy:} the graph is a weaker, explicit promise--not a free optimization.
 \end{enumerate}
 
