@@ -1,0 +1,72 @@
+{
+  "baseline_commit": "48f304e3efcf0f77eb4266b1e43e0957420ede1b",
+  "policy_owner": "policy_comparison",
+  "relation": "bounded",
+  "measurement": "policy",
+  "baseline_rounds": 10,
+  "iters": 1000,
+  "warm_fraction": 0.1,
+  "select_fraction": 0.45,
+  "measure_fraction": 0.45,
+  "arms": [
+    "scalar",
+    "attribute"
+  ],
+  "primary": {
+    "dataset": "adult",
+    "rho": 0.01,
+    "metric": "workload_error",
+    "practical_relative_reduction": 0.05
+  },
+  "confirmation": {
+    "datasets": [
+      "adult",
+      "diabetes"
+    ],
+    "rhos": [
+      0.0025,
+      0.01,
+      0.04
+    ],
+    "seeds": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119
+    ]
+  },
+  "pilot": {
+    "datasets": [
+      "adult"
+    ],
+    "rhos": [
+      0.01
+    ],
+    "seeds": [
+      9000
+    ]
+  },
+  "analysis": {
+    "primary": "paired_mean_log_error_ratio",
+    "confidence": 0.95,
+    "confirmation_pairs_required": 20,
+    "secondary": "descriptive_only"
+  },
+  "scope": "Original fixed-round, two-way-candidate baseline; no archived adaptive code."
+}
