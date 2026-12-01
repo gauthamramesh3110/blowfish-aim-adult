@@ -27,6 +27,30 @@ The private mechanism has four runtime modules:
 Regression code lives under `experiment/checks/`; study orchestration and saved
 results live under `experiment/studies/`.
 
+## Experimental strategy optimization (opt-in)
+
+`aim.run_optimized()` delegates to `optimized_aim.py`. `strategy.py` searches a
+public graph-to-isotropic covariance family, exactly calibrating the whitened
+query operator against every protected marginal edge. `pgm.MatrixQuery` fits
+these measurements in their actual release space. Original `aim.run()` and
+its eager projection default remain intact, so historical sweeps remain valid.
+New study results are under `experiment/studies/archive/strategy_optimization/`, with
+an advance protocol, isolated development/confirmation seeds, source hashes,
+package lock, raw three-way errors and range errors, and reproducible figures.
+
+Experimental variants admit three-way marginal graphs up to 256 cells; they
+retain the 7000-cell hard solver limit and never construct the full joint domain.
+Both graph and optimized controls use the same candidates and 32 MiB junction
+tree parameter guard. Their one-way warm start uses the original graph releases.
+The residual variant measures the orthogonal complement of already measured
+one-way directions; a completeness check verifies these two parts span a full
+marginal. `projection.Projector` is an exact NumPy execution path for repeated
+queries of the fitted model, verified against eager JAX, not an approximation.
+
+See the study PROTOCOL.md for privacy accounting, finite-family limitations,
+range-surrogate versus final-range distinction, and standard-DP information
+controls. These experimental additions do not replace the established sweeps.
+
 ## Named cliques
 
 Every marginal is named by attributes, for example `("age", "income")`.

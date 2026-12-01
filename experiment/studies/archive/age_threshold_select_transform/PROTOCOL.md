@@ -1,0 +1,17 @@
+# Age theta=1: transformation in SELECT and MEASURE
+
+Frozen before new results. Compare Standard DP, the previous MEASURE-only Blowfish arm, and a new SELECT+MEASURE Blowfish arm. Reuse both preceding arms with verified source/data/settings hashes; run only the new arm. Same full Adult/Diabetes data, encodings, age-only theta=1 policy, rho .0025/.01/.04, seeds10-14, candidate set, 10 rounds, 1000 fitting iterations/5000 final, 32 MiB cap and 30/10/60 warm/selection/measurement split. No additional exact constraints. Theta denotes adjacent encoded bins, not years. Non-age coordinates retain complete graphs.
+
+## Isolated change
+
+Q=P_G.T (P_G P_G.T)^-1 is the identical edge-and-noisy-anchor query used in measurement and fitting. Score each feasible marginal with ||Q(actual-fitted)||_1 - sqrt(2/pi)*sigma_measure*Delta2(Q)*m, where m is the number of released edge-and-anchor coordinates. This noise penalty is expected L1 norm of the fresh Gaussian release noise. The previous score used raw cell discrepancy and reconstructed-cell noise. No workload weights, optimization, or budget tuning are added. This is the repository's fixed-round AIM-style pipeline, not full published AIM.
+
+For SELECT use S=max_candidates max_protected_edges ||Q(e_u-e_v)||_1, conditional on the previous private transcript. Triangle inequality bounds each score's change by S; the penalty and feasible set are public conditional on that transcript. Use probabilities proportional to exp(epsilon_select*score/(2*S)). The exponential mechanism has bounded-range zCDP accounting rho_select=epsilon_select^2/8, as in the preceding pipeline. Gaussian L2 sensitivity and privacy ledger are unchanged. The transformed L1 score requires its own L1 sensitivity; retaining the old constant2 or substituting measurement L2 sensitivity would be unjustified.
+
+Compute the edge maximum exactly using graph symmetries for one path times complete graphs: each path edge position is represented; each complete-axis edge is represented at every path position with remaining complete coordinates zero. Complete-coordinate permutations preserve the L1 edge currents. Although the anchor singles out cell0, Q(e_u-e_v)'s anchor coordinate is zero and grounding only changes potentials by a constant, so the edge-current orbit argument still applies. Tiny upward floating-point padding is applied; exhaustive small graphs validate this reduction. No Kronecker products or joint domain are formed. New module is opt-in and original sources remain unchanged.
+
+## Evaluation
+
+Identical prior metrics: mean absolute record error across all contiguous age intervals; fine-age-bin MAE; mean normalized L1 across every age-containing three-way table. Also retain all-three-way L1 and multi-bin ranges. Evaluate fitted models, not sampled synthetic records. Compare each new fit to both preceding arms at matched dataset/rho/seed. Display all five seed observations and mean lines, and export paired differences and descriptive95% t intervals. Five algorithm seeds are the replicate unit; no formal equivalence or independent confirmation claim. Retain unfavorable outcomes; no tuning based on these results.
+
+Figure title explicitly says Transformation in SELECT and MEASURE and describes adjacent age-bin protection. Include the previous MEASURE-only arm to isolate the added selection transformation. Preserve all earlier figures and raw results.

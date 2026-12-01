@@ -1,0 +1,923 @@
+{
+  "metadata": {
+    "dataset": "adult",
+    "dataset_sha256": "1e29c2fec8e606ea6eaff993bd055317534dda237c569d49370399032374b2ba",
+    "domain": {
+      "age": 16,
+      "workclass": 9,
+      "fnlwgt": 30,
+      "education.num": 16,
+      "marital.status": 7,
+      "occupation": 15,
+      "relationship": 6,
+      "race": 5,
+      "sex": 2,
+      "capital.gain": 10,
+      "capital.loss": 10,
+      "hours.per.week": 20,
+      "native.country": 42,
+      "income": 2
+    },
+    "thresholds": {
+      "age": 1
+    },
+    "encoding": {
+      "age": [
+        15,
+        95,
+        5
+      ],
+      "fnlwgt": [
+        0,
+        1500000,
+        50000
+      ],
+      "education.num": [
+        1,
+        17,
+        1
+      ],
+      "capital.gain": [
+        0,
+        100000,
+        10000
+      ],
+      "capital.loss": [
+        0,
+        5000,
+        500
+      ],
+      "hours.per.week": [
+        0,
+        100,
+        5
+      ]
+    },
+    "settings": {
+      "iters": 1000,
+      "max_three_cells": 256,
+      "max_model_mb": 32
+    },
+    "source_sha256": {
+      "experiment/mechanism/smooth_aim.py": "16976ebf1ac101a9d19a969576d96c17b68faa6ccd28ad187fea62047e343cb6",
+      "experiment/mechanism/adaptive_aim.py": "a7764a3a1e2a77a8ac786240b6e6c5be10430174e55248adc5530a1a83c84c00",
+      "experiment/mechanism/aim.py": "6e7ec52ad7957dd980612159341ab928427b470e3819ee87a5cfb9084a9cd612",
+      "experiment/mechanism/pgm.py": "98940742978be4d4dd91dae5dc5f49eba577e6f091c90ce59602d4fba9504d26",
+      "experiment/mechanism/policy.py": "bf0ed6a218774ec1566fa03be6e41220da3a009dce27d491069ee6b2dd0760e5",
+      "experiment/mechanism/data.py": "02e8854bea1e577244489eccf5d7cc9dd42a5509fba252e7d17db34f1b529292",
+      "experiment/mechanism/projection.py": "e16ced6c2412c686380990d8791e0c70abe0e16651d2609d0a77d452a72edb3b",
+      "experiment/mechanism/model_guard.py": "48b0df5afb8730831ad82131f4fd563e26b059b6107a20f12296dc39019ddb77",
+      "experiment/evaluation/smooth_aim.py": "00631f6cae701bdfd033df7b4e5fa7ac65c9f97b85649a9776b89988b5697a6f",
+      "experiment/studies/policy_comparison/adult/encoding.py": "e80ae119244eef6123ad29b0658223da678432f57d377269d296c43f29cb5825",
+      "experiment/studies/smooth_aim_adult/PROTOCOL.md": "9602d42fb8088328e99802615580814ddd7cc4c79b7b8c9af72d2b385b4d5128",
+      "experiment/studies/smooth_aim_adult/run.py": "68ec537dbd8a39d670a08ce8af6293880a3fb134f9009e56533442b95d835d79"
+    },
+    "environment": {
+      "python": "3.14.4",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "jax": "0.11.2",
+      "mbi": "1.1.0"
+    }
+  },
+  "rows": [
+    {
+      "clique": [
+        "age"
+      ],
+      "arm": "haney_curvature",
+      "cells": 16,
+      "sensitivity": 1.0000000000000018,
+      "prior_stddev": 381.46174808140114,
+      "warm_sigma": 111.55467020454361,
+      "expected_local_cell_l1": 901.3179377453288,
+      "ratio_to_vanilla_haney_noise": 0.45586788933380085
+    },
+    {
+      "clique": [
+        "age"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 16,
+      "sensitivity": 0.5,
+      "prior_stddev": 381.46174808140114,
+      "warm_sigma": 55.77733510227171,
+      "expected_local_cell_l1": 776.8855912793506,
+      "ratio_to_vanilla_haney_noise": 0.3929325933935069
+    },
+    {
+      "clique": [
+        "age"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 16,
+      "sensitivity": 0.33071891388307384,
+      "prior_stddev": 381.46174808140114,
+      "warm_sigma": 36.89323936863109,
+      "expected_local_cell_l1": 692.6508218097629,
+      "ratio_to_vanilla_haney_noise": 0.35032839685140915
+    },
+    {
+      "clique": [
+        "age",
+        "workclass"
+      ],
+      "arm": "haney_curvature",
+      "cells": 144,
+      "sensitivity": 0.5163480469294655,
+      "prior_stddev": 42.38463867571124,
+      "warm_sigma": 57.601036085976624,
+      "expected_local_cell_l1": 8109.742194145987,
+      "ratio_to_vanilla_haney_noise": 0.38986410731227794
+    },
+    {
+      "clique": [
+        "age",
+        "workclass"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 144,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 42.38463867571124,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 5528.161479649402,
+      "ratio_to_vanilla_haney_noise": 0.2657583544267768
+    },
+    {
+      "clique": [
+        "age",
+        "workclass"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 144,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 42.38463867571124,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 5040.680380449681,
+      "ratio_to_vanilla_haney_noise": 0.24232340680189474
+    },
+    {
+      "clique": [
+        "age",
+        "fnlwgt"
+      ],
+      "arm": "haney_curvature",
+      "cells": 480,
+      "sensitivity": 0.3047347329531931,
+      "prior_stddev": 12.715391602713371,
+      "warm_sigma": 33.994582634463065,
+      "expected_local_cell_l1": 25118.306925918623,
+      "ratio_to_vanilla_haney_noise": 0.34720616713826125
+    },
+    {
+      "clique": [
+        "age",
+        "fnlwgt"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 480,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 12.715391602713371,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 14904.555809590522,
+      "ratio_to_vanilla_haney_noise": 0.20602318901543448
+    },
+    {
+      "clique": [
+        "age",
+        "fnlwgt"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 480,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 12.715391602713371,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 13352.97446953544,
+      "ratio_to_vanilla_haney_noise": 0.18457593894111166
+    },
+    {
+      "clique": [
+        "age",
+        "education.num"
+      ],
+      "arm": "haney_curvature",
+      "cells": 256,
+      "sensitivity": 0.40506622913714446,
+      "prior_stddev": 23.84135925508757,
+      "warm_sigma": 45.187029602392165,
+      "expected_local_cell_l1": 13947.927441710659,
+      "ratio_to_vanilla_haney_noise": 0.36784466365789453
+    },
+    {
+      "clique": [
+        "age",
+        "education.num"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 256,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 23.84135925508757,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 8823.205828366084,
+      "ratio_to_vanilla_haney_noise": 0.23269186005470363
+    },
+    {
+      "clique": [
+        "age",
+        "education.num"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 256,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 23.84135925508757,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 7967.637886566899,
+      "ratio_to_vanilla_haney_noise": 0.21012821372783405
+    },
+    {
+      "clique": [
+        "age",
+        "marital.status"
+      ],
+      "arm": "haney_curvature",
+      "cells": 112,
+      "sensitivity": 0.5699940018775354,
+      "prior_stddev": 54.49453544020016,
+      "warm_sigma": 63.585492898016355,
+      "expected_local_cell_l1": 6361.36092078499,
+      "ratio_to_vanilla_haney_noise": 0.3988015992936895
+    },
+    {
+      "clique": [
+        "age",
+        "marital.status"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 112,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 54.49453544020016,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 4525.302443241795,
+      "ratio_to_vanilla_haney_noise": 0.283696818043421
+    },
+    {
+      "clique": [
+        "age",
+        "marital.status"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 112,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 54.49453544020016,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 4146.994807736133,
+      "ratio_to_vanilla_haney_noise": 0.25998024356456645
+    },
+    {
+      "clique": [
+        "age",
+        "occupation"
+      ],
+      "arm": "haney_curvature",
+      "cells": 240,
+      "sensitivity": 0.41665466868730366,
+      "prior_stddev": 25.430783205426742,
+      "warm_sigma": 46.47977415459546,
+      "expected_local_cell_l1": 13135.381040029542,
+      "ratio_to_vanilla_haney_noise": 0.3703709778880244
+    },
+    {
+      "clique": [
+        "age",
+        "occupation"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 240,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 25.430783205426742,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 8366.781887817542,
+      "ratio_to_vanilla_haney_noise": 0.23591345999962135
+    },
+    {
+      "clique": [
+        "age",
+        "occupation"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 240,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 25.430783205426742,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 7562.783725150446,
+      "ratio_to_vanilla_haney_noise": 0.213243574381555
+    },
+    {
+      "clique": [
+        "age",
+        "relationship"
+      ],
+      "arm": "haney_curvature",
+      "cells": 96,
+      "sensitivity": 0.6040833808648323,
+      "prior_stddev": 63.57695801356685,
+      "warm_sigma": 67.38832232842195,
+      "expected_local_cell_l1": 5468.435139802397,
+      "ratio_to_vanilla_haney_noise": 0.40385483954251267
+    },
+    {
+      "clique": [
+        "age",
+        "relationship"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 96,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 63.57695801356685,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 4007.344141346682,
+      "ratio_to_vanilla_haney_noise": 0.2959503557819784
+    },
+    {
+      "clique": [
+        "age",
+        "relationship"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 96,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 63.57695801356685,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 3684.9203292953553,
+      "ratio_to_vanilla_haney_noise": 0.2721387143248249
+    },
+    {
+      "clique": [
+        "age",
+        "race"
+      ],
+      "arm": "haney_curvature",
+      "cells": 80,
+      "sensitivity": 0.6452967263195583,
+      "prior_stddev": 76.29234961628023,
+      "warm_sigma": 71.98586348864983,
+      "expected_local_cell_l1": 4560.630495072,
+      "ratio_to_vanilla_haney_noise": 0.40921350582511207
+    },
+    {
+      "clique": [
+        "age",
+        "race"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 80,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 76.29234961628023,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 3475.1112895116075,
+      "ratio_to_vanilla_haney_noise": 0.31181269244462667
+    },
+    {
+      "clique": [
+        "age",
+        "race"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 80,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 76.29234961628023,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 3209.7077060070033,
+      "ratio_to_vanilla_haney_noise": 0.2879987195779754
+    },
+    {
+      "clique": [
+        "age",
+        "sex"
+      ],
+      "arm": "haney_curvature",
+      "cells": 32,
+      "sensitivity": 0.855599677167353,
+      "prior_stddev": 190.73087404070057,
+      "warm_sigma": 95.44613981351787,
+      "expected_local_cell_l1": 1761.0078864680313,
+      "ratio_to_vanilla_haney_noise": 0.42451069856697476
+    },
+    {
+      "clique": [
+        "age",
+        "sex"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 32,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 190.73087404070057,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 1740.4293393586202,
+      "ratio_to_vanilla_haney_noise": 0.4195500090231985
+    },
+    {
+      "clique": [
+        "age",
+        "sex"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 32,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 190.73087404070057,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 1656.5523943718897,
+      "ratio_to_vanilla_haney_noise": 0.3993305308575469
+    },
+    {
+      "clique": [
+        "age",
+        "capital.gain"
+      ],
+      "arm": "haney_curvature",
+      "cells": 160,
+      "sensitivity": 0.4946898502057082,
+      "prior_stddev": 38.14617480814012,
+      "warm_sigma": 55.18496309323276,
+      "expected_local_cell_l1": 8968.24986705635,
+      "ratio_to_vanilla_haney_noise": 0.38595552479934775
+    },
+    {
+      "clique": [
+        "age",
+        "capital.gain"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 160,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 38.14617480814012,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 6016.386944842693,
+      "ratio_to_vanilla_haney_noise": 0.2589198355436628
+    },
+    {
+      "clique": [
+        "age",
+        "capital.gain"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 160,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 38.14617480814012,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 5475.249896677149,
+      "ratio_to_vanilla_haney_noise": 0.2356315868319156
+    },
+    {
+      "clique": [
+        "age",
+        "capital.loss"
+      ],
+      "arm": "haney_curvature",
+      "cells": 160,
+      "sensitivity": 0.4946898502057082,
+      "prior_stddev": 38.14617480814012,
+      "warm_sigma": 55.18496309323276,
+      "expected_local_cell_l1": 8968.24986705635,
+      "ratio_to_vanilla_haney_noise": 0.38595552479934775
+    },
+    {
+      "clique": [
+        "age",
+        "capital.loss"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 160,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 38.14617480814012,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 6016.386944842693,
+      "ratio_to_vanilla_haney_noise": 0.2589198355436628
+    },
+    {
+      "clique": [
+        "age",
+        "capital.loss"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 160,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 38.14617480814012,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 5475.249896677149,
+      "ratio_to_vanilla_haney_noise": 0.2356315868319156
+    },
+    {
+      "clique": [
+        "age",
+        "hours.per.week"
+      ],
+      "arm": "haney_curvature",
+      "cells": 320,
+      "sensitivity": 0.36684036305064033,
+      "prior_stddev": 19.07308740407006,
+      "warm_sigma": 40.922755717829155,
+      "expected_local_cell_l1": 17154.608365008615,
+      "ratio_to_vanilla_haney_noise": 0.3593302063324426
+    },
+    {
+      "clique": [
+        "age",
+        "hours.per.week"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 320,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 19.07308740407006,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 10614.348813322917,
+      "ratio_to_vanilla_haney_noise": 0.22233420128410641
+    },
+    {
+      "clique": [
+        "age",
+        "hours.per.week"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 320,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 19.07308740407006,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 9556.219542341956,
+      "ratio_to_vanilla_haney_noise": 0.20017002235458092
+    },
+    {
+      "clique": [
+        "age",
+        "native.country"
+      ],
+      "arm": "haney_curvature",
+      "cells": 672,
+      "sensitivity": 0.26019225444339444,
+      "prior_stddev": 9.082422573366694,
+      "warm_sigma": 29.02566113420951,
+      "expected_local_cell_l1": 34895.08704315967,
+      "ratio_to_vanilla_haney_noise": 0.3424257793472708
+    },
+    {
+      "clique": [
+        "age",
+        "native.country"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 672,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 9.082422573366694,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 19886.495102667333,
+      "ratio_to_vanilla_haney_noise": 0.1951463418215319
+    },
+    {
+      "clique": [
+        "age",
+        "native.country"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 672,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 9.082422573366694,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 17713.605401997604,
+      "ratio_to_vanilla_haney_noise": 0.17382375711878523
+    },
+    {
+      "clique": [
+        "age",
+        "income"
+      ],
+      "arm": "haney_curvature",
+      "cells": 32,
+      "sensitivity": 0.855599677167353,
+      "prior_stddev": 190.73087404070057,
+      "warm_sigma": 95.44613981351787,
+      "expected_local_cell_l1": 1761.0078864680313,
+      "ratio_to_vanilla_haney_noise": 0.42451069856697476
+    },
+    {
+      "clique": [
+        "age",
+        "income"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 32,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 190.73087404070057,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 1740.4293393586202,
+      "ratio_to_vanilla_haney_noise": 0.4195500090231985
+    },
+    {
+      "clique": [
+        "age",
+        "income"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 32,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 190.73087404070057,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 1656.5523943718897,
+      "ratio_to_vanilla_haney_noise": 0.3993305308575469
+    },
+    {
+      "clique": [
+        "age",
+        "marital.status",
+        "sex"
+      ],
+      "arm": "haney_curvature",
+      "cells": 224,
+      "sensitivity": 0.5268712716860953,
+      "prior_stddev": 27.24726772010008,
+      "warm_sigma": 58.774950953190746,
+      "expected_local_cell_l1": 11268.225255349209,
+      "ratio_to_vanilla_haney_noise": 0.360046098267506
+    },
+    {
+      "clique": [
+        "age",
+        "marital.status",
+        "sex"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 224,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 27.24726772010008,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 7906.426414466083,
+      "ratio_to_vanilla_haney_noise": 0.2526287784685788
+    },
+    {
+      "clique": [
+        "age",
+        "marital.status",
+        "sex"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 224,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 27.24726772010008,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 7154.353517211937,
+      "ratio_to_vanilla_haney_noise": 0.22859829397497589
+    },
+    {
+      "clique": [
+        "age",
+        "marital.status",
+        "income"
+      ],
+      "arm": "haney_curvature",
+      "cells": 224,
+      "sensitivity": 0.5268712716860953,
+      "prior_stddev": 27.24726772010008,
+      "warm_sigma": 58.774950953190746,
+      "expected_local_cell_l1": 11268.225255349209,
+      "ratio_to_vanilla_haney_noise": 0.360046098267506
+    },
+    {
+      "clique": [
+        "age",
+        "marital.status",
+        "income"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 224,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 27.24726772010008,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 7906.426414466083,
+      "ratio_to_vanilla_haney_noise": 0.2526287784685788
+    },
+    {
+      "clique": [
+        "age",
+        "marital.status",
+        "income"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 224,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 27.24726772010008,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 7154.353517211937,
+      "ratio_to_vanilla_haney_noise": 0.22859829397497589
+    },
+    {
+      "clique": [
+        "age",
+        "relationship",
+        "sex"
+      ],
+      "arm": "haney_curvature",
+      "cells": 192,
+      "sensitivity": 0.5561437410908009,
+      "prior_stddev": 31.788479006783426,
+      "warm_sigma": 62.04043162370527,
+      "expected_local_cell_l1": 9715.743480429423,
+      "ratio_to_vanilla_haney_noise": 0.36424036344291083
+    },
+    {
+      "clique": [
+        "age",
+        "relationship",
+        "sex"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 192,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 31.788479006783426,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 6972.319088197207,
+      "ratio_to_vanilla_haney_noise": 0.2613901904512457
+    },
+    {
+      "clique": [
+        "age",
+        "relationship",
+        "sex"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 192,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 31.788479006783426,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 6325.072785546974,
+      "ratio_to_vanilla_haney_noise": 0.23712511706913317
+    },
+    {
+      "clique": [
+        "age",
+        "relationship",
+        "income"
+      ],
+      "arm": "haney_curvature",
+      "cells": 192,
+      "sensitivity": 0.5561437410908009,
+      "prior_stddev": 31.788479006783426,
+      "warm_sigma": 62.04043162370527,
+      "expected_local_cell_l1": 9715.743480429423,
+      "ratio_to_vanilla_haney_noise": 0.36424036344291083
+    },
+    {
+      "clique": [
+        "age",
+        "relationship",
+        "income"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 192,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 31.788479006783426,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 6972.319088197207,
+      "ratio_to_vanilla_haney_noise": 0.2613901904512457
+    },
+    {
+      "clique": [
+        "age",
+        "relationship",
+        "income"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 192,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 31.788479006783426,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 6325.072785546974,
+      "ratio_to_vanilla_haney_noise": 0.23712511706913317
+    },
+    {
+      "clique": [
+        "age",
+        "race",
+        "sex"
+      ],
+      "arm": "haney_curvature",
+      "cells": 160,
+      "sensitivity": 0.5909849696553973,
+      "prior_stddev": 38.14617480814012,
+      "warm_sigma": 65.92713338574994,
+      "expected_local_cell_l1": 8144.90949709241,
+      "ratio_to_vanilla_haney_noise": 0.369024836514628
+    },
+    {
+      "clique": [
+        "age",
+        "race",
+        "sex"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 160,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 38.14617480814012,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 6016.386944842693,
+      "ratio_to_vanilla_haney_noise": 0.272586970981309
+    },
+    {
+      "clique": [
+        "age",
+        "race",
+        "sex"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 160,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 38.14617480814012,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 5475.249896677149,
+      "ratio_to_vanilla_haney_noise": 0.24806944739156436
+    },
+    {
+      "clique": [
+        "age",
+        "race",
+        "income"
+      ],
+      "arm": "haney_curvature",
+      "cells": 160,
+      "sensitivity": 0.5909849696553973,
+      "prior_stddev": 38.14617480814012,
+      "warm_sigma": 65.92713338574994,
+      "expected_local_cell_l1": 8144.90949709241,
+      "ratio_to_vanilla_haney_noise": 0.369024836514628
+    },
+    {
+      "clique": [
+        "age",
+        "race",
+        "income"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 160,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 38.14617480814012,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 6016.386944842693,
+      "ratio_to_vanilla_haney_noise": 0.272586970981309
+    },
+    {
+      "clique": [
+        "age",
+        "race",
+        "income"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 160,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 38.14617480814012,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 5475.249896677149,
+      "ratio_to_vanilla_haney_noise": 0.24806944739156436
+    },
+    {
+      "clique": [
+        "age",
+        "sex",
+        "income"
+      ],
+      "arm": "haney_curvature",
+      "cells": 64,
+      "sensitivity": 0.7570549418443732,
+      "prior_stddev": 95.36543702035029,
+      "warm_sigma": 84.45301436416884,
+      "expected_local_cell_l1": 3336.0853762904,
+      "ratio_to_vanilla_haney_noise": 0.39253915124435046
+    },
+    {
+      "clique": [
+        "age",
+        "sex",
+        "income"
+      ],
+      "arm": "smooth3_curvature",
+      "cells": 64,
+      "sensitivity": 0.8660254037844386,
+      "prior_stddev": 95.36543702035029,
+      "warm_sigma": 96.60917830792958,
+      "expected_local_cell_l1": 2924.7171776492487,
+      "ratio_to_vanilla_haney_noise": 0.3441356767136499
+    },
+    {
+      "clique": [
+        "age",
+        "sex",
+        "income"
+      ],
+      "arm": "smooth5_curvature",
+      "cells": 64,
+      "sensitivity": 0.739509972887452,
+      "prior_stddev": 95.36543702035029,
+      "warm_sigma": 82.49579113843055,
+      "expected_local_cell_l1": 2717.763557851161,
+      "ratio_to_vanilla_haney_noise": 0.3197845618291681
+    }
+  ],
+  "note": "Public noise surrogate only; unknown reconstruction bias excluded."
+}

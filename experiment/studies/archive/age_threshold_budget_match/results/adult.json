@@ -1,0 +1,6556 @@
+{
+  "dataset": "adult",
+  "thresholds": {
+    "age": 1
+  },
+  "benchmark": "reconstructed cell MAE",
+  "settings": {
+    "rounds": 10,
+    "iters": 1000,
+    "max_three_cells": 256,
+    "max_model_mb": 32,
+    "warm_share": 0.3,
+    "selection_share": 0.1
+  },
+  "rhos": [
+    0.0025,
+    0.01,
+    0.04
+  ],
+  "seeds": [
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "arms": [
+    "standard_dp",
+    "threshold_graph",
+    "accuracy_matched"
+  ],
+  "environment": {
+    "python": "3.14.7",
+    "jax": "0.11.2",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6"
+  },
+  "baseline_path": "experiment\\studies\\age_threshold_graph_only\\results\\adult.json",
+  "baseline_sha256": "bf541fbeb96da7411d5bcea03ad9b0f239e739458dd04f46a58b61d5cc36c998",
+  "dataset_sha256": "1e29c2fec8e606ea6eaff993bd055317534dda237c569d49370399032374b2ba",
+  "source_sha256": {
+    "experiment/mechanism/aim.py": "6e7ec52ad7957dd980612159341ab928427b470e3819ee87a5cfb9084a9cd612",
+    "experiment/mechanism/optimized_aim.py": "de2bcc5b53e1018e7a7f777a09382e4115e4db2ba02a26fbb7441bb42ce96921",
+    "experiment/mechanism/pgm.py": "64106e2307ab9b2ad66fe8bea0ea442779f21beffc87bf0de0b472f8563713c3",
+    "experiment/mechanism/policy.py": "bf0ed6a218774ec1566fa03be6e41220da3a009dce27d491069ee6b2dd0760e5",
+    "experiment/mechanism/projection.py": "e16ced6c2412c686380990d8791e0c70abe0e16651d2609d0a77d452a72edb3b",
+    "experiment/mechanism/model_guard.py": "48b0df5afb8730831ad82131f4fd563e26b059b6107a20f12296dc39019ddb77",
+    "experiment/mechanism/data.py": "02e8854bea1e577244489eccf5d7cc9dd42a5509fba252e7d17db34f1b529292",
+    "experiment/studies/policy_comparison/adult/encoding.py": "e80ae119244eef6123ad29b0658223da678432f57d377269d296c43f29cb5825",
+    "experiment/studies/policy_comparison/diabetes/encoding.py": "077ef09de03075a84771b69b7867ac0b66a2e9864f22241e1591f2462bf051dd",
+    "experiment\\studies\\age_partition_graph_only\\run.py": "6423e347e01037c89493142c2c8460beccc6bbed3e43b13cba04aadc6adcea53",
+    "experiment\\studies\\age_threshold_graph_only\\run.py": "7bb17573bd591a6015cb9228c5551ade3f954c27f54ce81cb63852c7a26ea6ee",
+    "experiment\\studies\\age_threshold_graph_only\\evaluation.py": "56972b99e075a1b54477c2cbb67f46359776084ce32a6233cc957dfe278f838f",
+    "experiment\\studies\\age_threshold_graph_only\\PROTOCOL.md": "b9c977b0bef3d5744d7107e95b1b4c7f9c8c0a521473bfce5ed2c8b2ba59a240",
+    "experiment/mechanism/budget_matched_aim.py": "d71a02ea7d0928ad6716a4f038ae4211715d53350aa04f34c394b494c6596249",
+    "experiment\\studies\\age_threshold_budget_match\\run.py": "29cda0f9ae32f3e10c635309f80cd50b4e3dd67117c8a77a362b8b82cf4a7fb4"
+  },
+  "feasibility": {
+    "age_budget_fraction": 0.9905382605558597,
+    "warm_savings_fraction": 0.00020275155951729224,
+    "maximum_savings_fraction": 0.00020275155951729224,
+    "minimum_extra_round_fraction": 0.06999999999999999,
+    "extra_round_possible_under_bound": false,
+    "candidates": 156,
+    "discounted_candidates": 0
+  },
+  "quotes": [
+    {
+      "clique": [
+        "age"
+      ],
+      "strategy": "policy",
+      "policy_to_dp_mae": 0.9952578864575049,
+      "budget_fraction": 0.9905382605558597
+    },
+    {
+      "clique": [
+        "workclass"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0000000000000022,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "fnlwgt"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0000000000000118,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0000000000000033,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0000000000000004,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "occupation"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.000000000000005,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0000000000000009,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "race"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0000000000000004,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 0.9999999999999998,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "capital.gain"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0000000000000016,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0000000000000016,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "hours.per.week"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.000000000000003,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "native.country"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0000000000000169,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 0.9999999999999998,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "workclass"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1513876512081396,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "fnlwgt"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.198622328426494,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "education.num"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1789817910964562,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "marital.status"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1361096599183216,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "occupation"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1763837303705262,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "relationship"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1258060172593727,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "race"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1127951120222035,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0406872114459849,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "capital.gain"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1572072936788471,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1572072936788471,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "hours.per.week"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1870753197667447,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "native.country"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.2056463022127628,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0406872114459849,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "fnlwgt"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0286154562977547,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "education.num"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.014579040474784,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "marital.status"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0080322575483842,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "occupation"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0129755194402053,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "relationship"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0149821078449088,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "race"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0256451881367452,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1399408934860238,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "capital.gain"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0026576157893239,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0026576157893239,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "hours.per.week"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0199323467314656,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "native.country"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0345867737795458,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1399408934860238,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "fnlwgt",
+        "education.num"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0091709809556042,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "fnlwgt",
+        "marital.status"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0422349628719985,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "fnlwgt",
+        "occupation"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0107073386617784,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "fnlwgt",
+        "relationship"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0526193275774969,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "fnlwgt",
+        "race"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0672497607279268,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "fnlwgt",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1958615077686625,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "fnlwgt",
+        "capital.gain"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0239604402894251,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "fnlwgt",
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0239604402894251,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "fnlwgt",
+        "hours.per.week"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.004829739147202,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "fnlwgt",
+        "native.country"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.002710121636915,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "fnlwgt",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1958615077686625,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "marital.status"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.026098906500969,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "occupation"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.001011770519565,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "relationship"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0352634133051732,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "race"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.048550191703198,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1731769201708289,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "capital.gain"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0108267320110367,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0108267320110367,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "hours.per.week"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0033034950451092,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "native.country"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0136029422353818,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1731769201708289,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "occupation"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0241831129983983,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "relationship"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0056127662511491,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "race"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0145993123917887,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1208970766356101,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "capital.gain"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0114434748483572,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0114434748483572,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "hours.per.week"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0323826884708784,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "native.country"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.048785604066025,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1208970766356101,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "occupation",
+        "relationship"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0331581342355607,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "occupation",
+        "race"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0462287486943793,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "occupation",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1701146768577761,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "occupation",
+        "capital.gain"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0093522409490017,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "occupation",
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0093522409490017,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "occupation",
+        "hours.per.week"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0045286848284667,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "occupation",
+        "native.country"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0153206770847982,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "occupation",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1701146768577761,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "race"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.007806519720541,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1078234188139953,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "capital.gain"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0188893920442783,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0188893920442783,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "hours.per.week"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0421002114378413,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "native.country"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0594857055003424,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1078234188139953,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "race",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0910894511799623,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "race",
+        "capital.gain"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0301575072754314,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "race",
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0301575072754314,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "race",
+        "hours.per.week"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.056007346163637,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "race",
+        "native.country"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.074445658217651,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "race",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0910894511799623,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "sex",
+        "capital.gain"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1470786693528097,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "sex",
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1470786693528097,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "sex",
+        "hours.per.week"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1826247919781687,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "sex",
+        "native.country"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.2037728204632012,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "sex",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0000000000000004,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "capital.gain",
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0000000000000193,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "capital.gain",
+        "hours.per.week"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0157882631951292,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "capital.gain",
+        "native.country"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0296682150135728,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "capital.gain",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.147078669352811,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "capital.loss",
+        "hours.per.week"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0157882631951292,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "capital.loss",
+        "native.country"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0296682150135728,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "capital.loss",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.147078669352811,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "hours.per.week",
+        "native.country"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0086328130128523,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "hours.per.week",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1826247919781667,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "native.country",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.2037728204631895,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "marital.status",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1124823310134977,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "marital.status",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1124823310134977,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "relationship",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1065514424429646,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "relationship",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1065514424429646,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "race",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.099220509169161,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "race",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.099220509169161,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "age",
+        "sex",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0615970545125488,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "marital.status",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0462052640593462,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "marital.status",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0462052640593462,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "relationship",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0490137304092126,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "relationship",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0490137304092126,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "race",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0534386378264144,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "race",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0534386378264144,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "sex",
+        "capital.gain"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0426930902739342,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "sex",
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0426930902739342,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "sex",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0935283241892744,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "capital.gain",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.042693090273938,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "workclass",
+        "capital.loss",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.042693090273938,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "fnlwgt",
+        "sex",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1433764422015154,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "marital.status",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0511578070994165,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "marital.status",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0511578070994165,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "relationship",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0572611064067667,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "relationship",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0572611064067667,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "race",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.065580133360613,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "race",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.065580133360613,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "education.num",
+        "sex",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1221672153735698,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "occupation",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0503775472838066,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "occupation",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0503775472838066,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "relationship",
+        "race"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.006179255508146,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "relationship",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.047084305186875,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "relationship",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.047084305186875,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "race",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0491706935658323,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "race",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0491706935658323,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "sex",
+        "capital.gain"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0466826725125666,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "sex",
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0466826725125666,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "sex",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0783035268753562,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "capital.gain",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0466826725125702,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "marital.status",
+        "capital.loss",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0466826725125702,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "occupation",
+        "relationship",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0561876920378168,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "occupation",
+        "relationship",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0561876920378168,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "occupation",
+        "race",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0641683146650542,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "occupation",
+        "race",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0641683146650542,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "occupation",
+        "sex",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1194118351585762,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "race",
+        "sex"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0471737766993687,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "race",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0471737766993687,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "sex",
+        "capital.gain"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0502100630210178,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "sex",
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0502100630210178,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "sex",
+        "hours.per.week"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0610539390670009,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "sex",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0683184674178803,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "capital.gain",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.050210063021021,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "capital.loss",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.050210063021021,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "relationship",
+        "hours.per.week",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0610539390670115,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "race",
+        "sex",
+        "capital.gain"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.055500827301883,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "race",
+        "sex",
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.055500827301883,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "race",
+        "sex",
+        "hours.per.week"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0703735974705295,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "race",
+        "sex",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0560720716652725,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "race",
+        "capital.gain",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0555008273018847,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "race",
+        "capital.loss",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0555008273018847,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "race",
+        "hours.per.week",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.070373597470537,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "sex",
+        "capital.gain",
+        "capital.loss"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0416190791627684,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "sex",
+        "capital.gain",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.099450412156553,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "sex",
+        "capital.loss",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.099450412156553,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "sex",
+        "hours.per.week",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1308265559557764,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "sex",
+        "native.country",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.1511216543746887,
+      "budget_fraction": 1.0
+    },
+    {
+      "clique": [
+        "capital.gain",
+        "capital.loss",
+        "income"
+      ],
+      "strategy": "direct_dp",
+      "policy_to_dp_mae": 1.0416190791627664,
+      "budget_fraction": 1.0
+    }
+  ],
+  "runs": [
+    {
+      "rho": 0.0025,
+      "seed": 10,
+      "arm": "standard_dp",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 43.383849747014736,
+        "age_range_mae_records": 96.6584791226074,
+        "three_way_age_l1": 0.23559458275205453,
+        "three_way_all_l1": 0.18542082477627853
+      }
+    },
+    {
+      "rho": 0.0025,
+      "seed": 10,
+      "arm": "threshold_graph",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 26.611396963343804,
+        "age_range_mae_records": 30.03501095618813,
+        "three_way_age_l1": 0.24538284630143012,
+        "three_way_all_l1": 0.19804314652045993
+      }
+    },
+    {
+      "rho": 0.0025,
+      "seed": 11,
+      "arm": "standard_dp",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 53.989063191648015,
+        "age_range_mae_records": 174.1742067389665,
+        "three_way_age_l1": 0.23645317650233771,
+        "three_way_all_l1": 0.18822502710892747
+      }
+    },
+    {
+      "rho": 0.0025,
+      "seed": 11,
+      "arm": "threshold_graph",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 51.510101246967665,
+        "age_range_mae_records": 49.03702950004796,
+        "three_way_age_l1": 0.24194230340642475,
+        "three_way_all_l1": 0.19299176301882467
+      }
+    },
+    {
+      "rho": 0.0025,
+      "seed": 12,
+      "arm": "standard_dp",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 74.64712103253632,
+        "age_range_mae_records": 148.2709174567379,
+        "three_way_age_l1": 0.245486646237454,
+        "three_way_all_l1": 0.19208765359543453
+      }
+    },
+    {
+      "rho": 0.0025,
+      "seed": 12,
+      "arm": "threshold_graph",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 53.11344395183083,
+        "age_range_mae_records": 65.13549942018021,
+        "three_way_age_l1": 0.2586432496432081,
+        "three_way_all_l1": 0.1920937509737721
+      }
+    },
+    {
+      "rho": 0.0025,
+      "seed": 13,
+      "arm": "standard_dp",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 64.1648914615891,
+        "age_range_mae_records": 80.40148433626636,
+        "three_way_age_l1": 0.23766678278746903,
+        "three_way_all_l1": 0.19015310273383135
+      }
+    },
+    {
+      "rho": 0.0025,
+      "seed": 13,
+      "arm": "threshold_graph",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 34.41015959220255,
+        "age_range_mae_records": 37.13262060128706,
+        "three_way_age_l1": 0.2363661268591761,
+        "three_way_all_l1": 0.19253900051280776
+      }
+    },
+    {
+      "rho": 0.0025,
+      "seed": 14,
+      "arm": "standard_dp",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 65.08012448961775,
+        "age_range_mae_records": 153.5540522136604,
+        "three_way_age_l1": 0.24000587568973336,
+        "three_way_all_l1": 0.19393097513104396
+      }
+    },
+    {
+      "rho": 0.0025,
+      "seed": 14,
+      "arm": "threshold_graph",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 63.369528478343014,
+        "age_range_mae_records": 53.87621036128971,
+        "three_way_age_l1": 0.24216687924453387,
+        "three_way_all_l1": 0.19166291204205216
+      }
+    },
+    {
+      "rho": 0.01,
+      "seed": 10,
+      "arm": "standard_dp",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 31.354802959598246,
+        "age_range_mae_records": 43.27138430144224,
+        "three_way_age_l1": 0.19587259534288698,
+        "three_way_all_l1": 0.1503451192283822
+      }
+    },
+    {
+      "rho": 0.01,
+      "seed": 10,
+      "arm": "threshold_graph",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 23.28009038419222,
+        "age_range_mae_records": 24.661627523178538,
+        "three_way_age_l1": 0.21701493751690967,
+        "three_way_all_l1": 0.16493794247748336
+      }
+    },
+    {
+      "rho": 0.01,
+      "seed": 11,
+      "arm": "standard_dp",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 29.97777195463127,
+        "age_range_mae_records": 64.50042888499436,
+        "three_way_age_l1": 0.21052128740230946,
+        "three_way_all_l1": 0.1583808009269305
+      }
+    },
+    {
+      "rho": 0.01,
+      "seed": 11,
+      "arm": "threshold_graph",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 30.66298991950319,
+        "age_range_mae_records": 25.85250076915993,
+        "three_way_age_l1": 0.21445182953735925,
+        "three_way_all_l1": 0.1601109009637603
+      }
+    },
+    {
+      "rho": 0.01,
+      "seed": 12,
+      "arm": "standard_dp",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 40.77633111985091,
+        "age_range_mae_records": 97.69080112988388,
+        "three_way_age_l1": 0.2037584652122742,
+        "three_way_all_l1": 0.15509544138806886
+      }
+    },
+    {
+      "rho": 0.01,
+      "seed": 12,
+      "arm": "threshold_graph",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 33.67698326669645,
+        "age_range_mae_records": 29.754573029769173,
+        "three_way_age_l1": 0.21495559940504394,
+        "three_way_all_l1": 0.1606700629674662
+      }
+    },
+    {
+      "rho": 0.01,
+      "seed": 13,
+      "arm": "standard_dp",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 30.191584980576877,
+        "age_range_mae_records": 64.55216681043002,
+        "three_way_age_l1": 0.21092750344453953,
+        "three_way_all_l1": 0.15915497591374583
+      }
+    },
+    {
+      "rho": 0.01,
+      "seed": 13,
+      "arm": "threshold_graph",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 17.270265456109577,
+        "age_range_mae_records": 19.20211955384294,
+        "three_way_age_l1": 0.21288725250342738,
+        "three_way_all_l1": 0.16014999172522185
+      }
+    },
+    {
+      "rho": 0.01,
+      "seed": 14,
+      "arm": "standard_dp",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 37.03493435439035,
+        "age_range_mae_records": 88.27203957607813,
+        "three_way_age_l1": 0.21784509152152617,
+        "three_way_all_l1": 0.16281968371419775
+      }
+    },
+    {
+      "rho": 0.01,
+      "seed": 14,
+      "arm": "threshold_graph",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 29.558627334055235,
+        "age_range_mae_records": 25.107215652207206,
+        "three_way_age_l1": 0.2149374623460013,
+        "three_way_all_l1": 0.16132405637022817
+      }
+    },
+    {
+      "rho": 0.04,
+      "seed": 10,
+      "arm": "standard_dp",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 13.20739567534196,
+        "age_range_mae_records": 31.28844161652012,
+        "three_way_age_l1": 0.1521844021296929,
+        "three_way_all_l1": 0.1214900151738849
+      }
+    },
+    {
+      "rho": 0.04,
+      "seed": 10,
+      "arm": "threshold_graph",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 11.407293896143017,
+        "age_range_mae_records": 13.91047099167374,
+        "three_way_age_l1": 0.1516037267231386,
+        "three_way_all_l1": 0.12057877154992691
+      }
+    },
+    {
+      "rho": 0.04,
+      "seed": 11,
+      "arm": "standard_dp",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 17.256921183956834,
+        "age_range_mae_records": 51.52142066301573,
+        "three_way_age_l1": 0.15092793922807807,
+        "three_way_all_l1": 0.11972017826612688
+      }
+    },
+    {
+      "rho": 0.04,
+      "seed": 11,
+      "arm": "threshold_graph",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 9.222892080180335,
+        "age_range_mae_records": 10.385340413600703,
+        "three_way_age_l1": 0.15077959013136644,
+        "three_way_all_l1": 0.11930466689093724
+      }
+    },
+    {
+      "rho": 0.04,
+      "seed": 12,
+      "arm": "standard_dp",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 25.01996900309258,
+        "age_range_mae_records": 69.33474087120838,
+        "three_way_age_l1": 0.15487459777022478,
+        "three_way_all_l1": 0.1216017765863725
+      }
+    },
+    {
+      "rho": 0.04,
+      "seed": 12,
+      "arm": "threshold_graph",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 10.296072979390498,
+        "age_range_mae_records": 11.404050525133115,
+        "three_way_age_l1": 0.1530678922641054,
+        "three_way_all_l1": 0.12020103500278416
+      }
+    },
+    {
+      "rho": 0.04,
+      "seed": 13,
+      "arm": "standard_dp",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 21.50638463364487,
+        "age_range_mae_records": 48.30096563838926,
+        "three_way_age_l1": 0.1536618369325158,
+        "three_way_all_l1": 0.12095203928999629
+      }
+    },
+    {
+      "rho": 0.04,
+      "seed": 13,
+      "arm": "threshold_graph",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 13.222147809607163,
+        "age_range_mae_records": 12.466510848801246,
+        "three_way_age_l1": 0.15286524077347347,
+        "three_way_all_l1": 0.12045280616470307
+      }
+    },
+    {
+      "rho": 0.04,
+      "seed": 14,
+      "arm": "standard_dp",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 29.370765506514537,
+        "age_range_mae_records": 75.16121580369945,
+        "three_way_age_l1": 0.15546232913374716,
+        "three_way_all_l1": 0.12177927069458583
+      }
+    },
+    {
+      "rho": 0.04,
+      "seed": 14,
+      "arm": "threshold_graph",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 14.499613713520763,
+        "age_range_mae_records": 13.923995366522977,
+        "three_way_age_l1": 0.15281195612529763,
+        "three_way_all_l1": 0.12128777016757082
+      }
+    },
+    {
+      "rho": 0.0025,
+      "seed": 10,
+      "arm": "accuracy_matched",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 40.364056289900454,
+        "age_range_mae_records": 55.5576368611907,
+        "three_way_age_l1": 0.2335795264039941,
+        "three_way_all_l1": 0.1849899305343826
+      },
+      "metrics_by_round": {
+        "10": {
+          "age_histogram_mae_records": 40.364056289900454,
+          "age_range_mae_records": 55.5576368611907,
+          "three_way_age_l1": 0.2335795264039941,
+          "three_way_all_l1": 0.1849899305343826
+        }
+      },
+      "seconds": 39.55919319999521,
+      "ledger": [
+        {
+          "clique": [
+            "age"
+          ],
+          "round": 0,
+          "strategy": "policy",
+          "rho_measure": 5.306454967263534e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 97.06949286460613
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "round": 1,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "round": 2,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "relationship",
+            "income"
+          ],
+          "round": 3,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status"
+          ],
+          "round": 4,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "education.num",
+            "income"
+          ],
+          "round": 5,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "round": 6,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "hours.per.week",
+            "income"
+          ],
+          "round": 7,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "sex",
+            "hours.per.week"
+          ],
+          "round": 8,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "age",
+            "income"
+          ],
+          "round": 9,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "sex",
+            "income"
+          ],
+          "round": 10,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        }
+      ],
+      "rho_before_extra": 5.068788987930978e-07,
+      "rho_unused": 5.068788987930978e-07,
+      "extra_candidates": 0
+    },
+    {
+      "rho": 0.0025,
+      "seed": 11,
+      "arm": "accuracy_matched",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 45.55846492785866,
+        "age_range_mae_records": 56.103780707658125,
+        "three_way_age_l1": 0.23093282975838186,
+        "three_way_all_l1": 0.18702125348532975
+      },
+      "metrics_by_round": {
+        "10": {
+          "age_histogram_mae_records": 45.55846492785866,
+          "age_range_mae_records": 56.103780707658125,
+          "three_way_age_l1": 0.23093282975838186,
+          "three_way_all_l1": 0.18702125348532975
+        }
+      },
+      "seconds": 28.722249000013107,
+      "ledger": [
+        {
+          "clique": [
+            "age"
+          ],
+          "round": 0,
+          "strategy": "policy",
+          "rho_measure": 5.306454967263534e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 97.06949286460613
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "round": 1,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "round": 2,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "marital.status",
+            "income"
+          ],
+          "round": 3,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status"
+          ],
+          "round": 4,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "round": 5,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "education.num",
+            "income"
+          ],
+          "round": 6,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "hours.per.week",
+            "income"
+          ],
+          "round": 7,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "sex",
+            "hours.per.week"
+          ],
+          "round": 8,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "age",
+            "income"
+          ],
+          "round": 9,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "race",
+            "sex",
+            "income"
+          ],
+          "round": 10,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        }
+      ],
+      "rho_before_extra": 5.068788987930978e-07,
+      "rho_unused": 5.068788987930978e-07,
+      "extra_candidates": 0
+    },
+    {
+      "rho": 0.0025,
+      "seed": 12,
+      "arm": "accuracy_matched",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 68.5211724701904,
+        "age_range_mae_records": 95.76618443757066,
+        "three_way_age_l1": 0.24284649069898392,
+        "three_way_all_l1": 0.1914873727894995
+      },
+      "metrics_by_round": {
+        "10": {
+          "age_histogram_mae_records": 68.5211724701904,
+          "age_range_mae_records": 95.76618443757066,
+          "three_way_age_l1": 0.24284649069898392,
+          "three_way_all_l1": 0.1914873727894995
+        }
+      },
+      "seconds": 26.425821599987103,
+      "ledger": [
+        {
+          "clique": [
+            "age"
+          ],
+          "round": 0,
+          "strategy": "policy",
+          "rho_measure": 5.306454967263534e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 97.06949286460613
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "round": 1,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "round": 2,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "relationship",
+            "income"
+          ],
+          "round": 3,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status"
+          ],
+          "round": 4,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "round": 5,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "education.num",
+            "income"
+          ],
+          "round": 6,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "hours.per.week",
+            "income"
+          ],
+          "round": 7,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "sex",
+            "hours.per.week"
+          ],
+          "round": 8,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "age",
+            "income"
+          ],
+          "round": 9,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "workclass",
+            "sex"
+          ],
+          "round": 10,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        }
+      ],
+      "rho_before_extra": 5.068788987930978e-07,
+      "rho_unused": 5.068788987930978e-07,
+      "extra_candidates": 0
+    },
+    {
+      "rho": 0.0025,
+      "seed": 13,
+      "arm": "accuracy_matched",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 74.19052498714916,
+        "age_range_mae_records": 74.86067511849872,
+        "three_way_age_l1": 0.23691659929920023,
+        "three_way_all_l1": 0.18996258875745511
+      },
+      "metrics_by_round": {
+        "10": {
+          "age_histogram_mae_records": 74.19052498714916,
+          "age_range_mae_records": 74.86067511849872,
+          "three_way_age_l1": 0.23691659929920023,
+          "three_way_all_l1": 0.18996258875745511
+        }
+      },
+      "seconds": 29.336491099995328,
+      "ledger": [
+        {
+          "clique": [
+            "age"
+          ],
+          "round": 0,
+          "strategy": "policy",
+          "rho_measure": 5.306454967263534e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 97.06949286460613
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "round": 1,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "relationship",
+            "sex",
+            "income"
+          ],
+          "round": 2,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "round": 3,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status"
+          ],
+          "round": 4,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "education.num",
+            "income"
+          ],
+          "round": 5,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "round": 6,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "sex",
+            "hours.per.week"
+          ],
+          "round": 7,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "hours.per.week",
+            "income"
+          ],
+          "round": 8,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "age",
+            "income"
+          ],
+          "round": 9,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "race",
+            "income"
+          ],
+          "round": 10,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        }
+      ],
+      "rho_before_extra": 5.068788987930978e-07,
+      "rho_unused": 5.068788987930978e-07,
+      "extra_candidates": 0
+    },
+    {
+      "rho": 0.0025,
+      "seed": 14,
+      "arm": "accuracy_matched",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 57.45602469731569,
+        "age_range_mae_records": 72.01617338664852,
+        "three_way_age_l1": 0.23159791632446144,
+        "three_way_all_l1": 0.19040356702014075
+      },
+      "metrics_by_round": {
+        "10": {
+          "age_histogram_mae_records": 57.45602469731569,
+          "age_range_mae_records": 72.01617338664852,
+          "three_way_age_l1": 0.23159791632446144,
+          "three_way_all_l1": 0.19040356702014075
+        }
+      },
+      "seconds": 26.926632599992445,
+      "ledger": [
+        {
+          "clique": [
+            "age"
+          ],
+          "round": 0,
+          "strategy": "policy",
+          "rho_measure": 5.306454967263534e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 97.06949286460613
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 5.3571428571428575e-05,
+          "rho_select": 0.0,
+          "rho_dp_reference": 5.3571428571428575e-05,
+          "noise_stddev": 136.62601021279465
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "round": 1,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "round": 2,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status"
+          ],
+          "round": 3,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "marital.status",
+            "income"
+          ],
+          "round": 4,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "education.num",
+            "income"
+          ],
+          "round": 5,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "round": 6,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "hours.per.week",
+            "income"
+          ],
+          "round": 7,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "sex",
+            "hours.per.week"
+          ],
+          "round": 8,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "age",
+            "income"
+          ],
+          "round": 9,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        },
+        {
+          "clique": [
+            "workclass",
+            "marital.status"
+          ],
+          "round": 10,
+          "strategy": "direct_dp",
+          "rho_measure": 0.00015000000000000001,
+          "rho_select": 2.5e-05,
+          "rho_dp_reference": 0.00015000000000000001,
+          "noise_stddev": 81.64965809277261
+        }
+      ],
+      "rho_before_extra": 5.068788987930978e-07,
+      "rho_unused": 5.068788987930978e-07,
+      "extra_candidates": 0
+    },
+    {
+      "rho": 0.01,
+      "seed": 10,
+      "arm": "accuracy_matched",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 26.74795760831098,
+        "age_range_mae_records": 33.44063946724024,
+        "three_way_age_l1": 0.19554215940270284,
+        "three_way_all_l1": 0.15021193431630808
+      },
+      "metrics_by_round": {
+        "10": {
+          "age_histogram_mae_records": 26.74795760831098,
+          "age_range_mae_records": 33.44063946724024,
+          "three_way_age_l1": 0.19554215940270284,
+          "three_way_all_l1": 0.15021193431630808
+        }
+      },
+      "seconds": 32.7270251000009,
+      "ledger": [
+        {
+          "clique": [
+            "age"
+          ],
+          "round": 0,
+          "strategy": "policy",
+          "rho_measure": 0.00021225819869054137,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 48.534746432303066
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "round": 1,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "round": 2,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "income"
+          ],
+          "round": 3,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "round": 4,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation"
+          ],
+          "round": 5,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "hours.per.week",
+            "income"
+          ],
+          "round": 6,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "sex",
+            "hours.per.week"
+          ],
+          "round": 7,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "education.num",
+            "income"
+          ],
+          "round": 8,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "age",
+            "relationship"
+          ],
+          "round": 9,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "occupation",
+            "relationship"
+          ],
+          "round": 10,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        }
+      ],
+      "rho_before_extra": 2.027515595172391e-06,
+      "rho_unused": 2.027515595172391e-06,
+      "extra_candidates": 0
+    },
+    {
+      "rho": 0.01,
+      "seed": 11,
+      "arm": "accuracy_matched",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 27.688987885076745,
+        "age_range_mae_records": 30.10406714337294,
+        "three_way_age_l1": 0.209747370565805,
+        "three_way_all_l1": 0.15822148723449542
+      },
+      "metrics_by_round": {
+        "10": {
+          "age_histogram_mae_records": 27.688987885076745,
+          "age_range_mae_records": 30.10406714337294,
+          "three_way_age_l1": 0.209747370565805,
+          "three_way_all_l1": 0.15822148723449542
+        }
+      },
+      "seconds": 28.51074139997945,
+      "ledger": [
+        {
+          "clique": [
+            "age"
+          ],
+          "round": 0,
+          "strategy": "policy",
+          "rho_measure": 0.00021225819869054137,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 48.534746432303066
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "round": 1,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "round": 2,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status"
+          ],
+          "round": 3,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "round": 4,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "relationship",
+            "income"
+          ],
+          "round": 5,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation"
+          ],
+          "round": 6,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "hours.per.week",
+            "income"
+          ],
+          "round": 7,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "sex",
+            "hours.per.week"
+          ],
+          "round": 8,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "education.num",
+            "income"
+          ],
+          "round": 9,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "age",
+            "income"
+          ],
+          "round": 10,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        }
+      ],
+      "rho_before_extra": 2.027515595172391e-06,
+      "rho_unused": 2.027515595172391e-06,
+      "extra_candidates": 0
+    },
+    {
+      "rho": 0.01,
+      "seed": 12,
+      "arm": "accuracy_matched",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 33.50121165950116,
+        "age_range_mae_records": 46.357615996280884,
+        "three_way_age_l1": 0.20335158360761948,
+        "three_way_all_l1": 0.15468882482221874
+      },
+      "metrics_by_round": {
+        "10": {
+          "age_histogram_mae_records": 33.50121165950116,
+          "age_range_mae_records": 46.357615996280884,
+          "three_way_age_l1": 0.20335158360761948,
+          "three_way_all_l1": 0.15468882482221874
+        }
+      },
+      "seconds": 31.25703069998417,
+      "ledger": [
+        {
+          "clique": [
+            "age"
+          ],
+          "round": 0,
+          "strategy": "policy",
+          "rho_measure": 0.00021225819869054137,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 48.534746432303066
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "round": 1,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "income"
+          ],
+          "round": 2,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "round": 3,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "round": 4,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation"
+          ],
+          "round": 5,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "hours.per.week",
+            "income"
+          ],
+          "round": 6,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "sex",
+            "hours.per.week"
+          ],
+          "round": 7,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "education.num",
+            "income"
+          ],
+          "round": 8,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "age",
+            "relationship"
+          ],
+          "round": 9,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "education.num",
+            "relationship"
+          ],
+          "round": 10,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        }
+      ],
+      "rho_before_extra": 2.027515595172391e-06,
+      "rho_unused": 2.027515595172391e-06,
+      "extra_candidates": 0
+    },
+    {
+      "rho": 0.01,
+      "seed": 13,
+      "arm": "accuracy_matched",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 29.54954179048522,
+        "age_range_mae_records": 41.53695662852453,
+        "three_way_age_l1": 0.21089108733338022,
+        "three_way_all_l1": 0.1591241711345639
+      },
+      "metrics_by_round": {
+        "10": {
+          "age_histogram_mae_records": 29.54954179048522,
+          "age_range_mae_records": 41.53695662852453,
+          "three_way_age_l1": 0.21089108733338022,
+          "three_way_all_l1": 0.1591241711345639
+        }
+      },
+      "seconds": 28.20089989999542,
+      "ledger": [
+        {
+          "clique": [
+            "age"
+          ],
+          "round": 0,
+          "strategy": "policy",
+          "rho_measure": 0.00021225819869054137,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 48.534746432303066
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "round": 1,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "round": 2,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status"
+          ],
+          "round": 3,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "round": 4,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "relationship",
+            "income"
+          ],
+          "round": 5,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation"
+          ],
+          "round": 6,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "sex",
+            "hours.per.week"
+          ],
+          "round": 7,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "hours.per.week",
+            "income"
+          ],
+          "round": 8,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "age",
+            "income"
+          ],
+          "round": 9,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "education.num",
+            "income"
+          ],
+          "round": 10,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        }
+      ],
+      "rho_before_extra": 2.027515595172391e-06,
+      "rho_unused": 2.027515595172391e-06,
+      "extra_candidates": 0
+    },
+    {
+      "rho": 0.01,
+      "seed": 14,
+      "arm": "accuracy_matched",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 38.60120172167391,
+        "age_range_mae_records": 39.99480834685085,
+        "three_way_age_l1": 0.2133633203416339,
+        "three_way_all_l1": 0.1616339900946664
+      },
+      "metrics_by_round": {
+        "10": {
+          "age_histogram_mae_records": 38.60120172167391,
+          "age_range_mae_records": 39.99480834685085,
+          "three_way_age_l1": 0.2133633203416339,
+          "three_way_all_l1": 0.1616339900946664
+        }
+      },
+      "seconds": 28.06475010002032,
+      "ledger": [
+        {
+          "clique": [
+            "age"
+          ],
+          "round": 0,
+          "strategy": "policy",
+          "rho_measure": 0.00021225819869054137,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 48.534746432303066
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0002142857142857143,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0002142857142857143,
+          "noise_stddev": 68.31300510639733
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "round": 1,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "round": 2,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status"
+          ],
+          "round": 3,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "round": 4,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "marital.status",
+            "income"
+          ],
+          "round": 5,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation"
+          ],
+          "round": 6,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "sex",
+            "hours.per.week"
+          ],
+          "round": 7,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "hours.per.week",
+            "income"
+          ],
+          "round": 8,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "education.num",
+            "income"
+          ],
+          "round": 9,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        },
+        {
+          "clique": [
+            "age",
+            "income"
+          ],
+          "round": 10,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0006000000000000001,
+          "rho_select": 0.0001,
+          "rho_dp_reference": 0.0006000000000000001,
+          "noise_stddev": 40.824829046386306
+        }
+      ],
+      "rho_before_extra": 2.027515595172391e-06,
+      "rho_unused": 2.027515595172391e-06,
+      "extra_candidates": 0
+    },
+    {
+      "rho": 0.04,
+      "seed": 10,
+      "arm": "accuracy_matched",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 13.046531722220601,
+        "age_range_mae_records": 17.80866195714335,
+        "three_way_age_l1": 0.15196896335972687,
+        "three_way_all_l1": 0.12079004816587532
+      },
+      "metrics_by_round": {
+        "10": {
+          "age_histogram_mae_records": 13.046531722220601,
+          "age_range_mae_records": 17.80866195714335,
+          "three_way_age_l1": 0.15196896335972687,
+          "three_way_all_l1": 0.12079004816587532
+        }
+      },
+      "seconds": 35.652318399981596,
+      "ledger": [
+        {
+          "clique": [
+            "age"
+          ],
+          "round": 0,
+          "strategy": "policy",
+          "rho_measure": 0.0008490327947621655,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 24.267373216151533
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "round": 1,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "income"
+          ],
+          "round": 2,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "round": 3,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation"
+          ],
+          "round": 4,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "round": 5,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "occupation",
+            "hours.per.week"
+          ],
+          "round": 6,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "relationship",
+            "hours.per.week"
+          ],
+          "round": 7,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "age",
+            "relationship"
+          ],
+          "round": 8,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "education.num",
+            "relationship",
+            "income"
+          ],
+          "round": 9,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "age",
+            "workclass"
+          ],
+          "round": 10,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        }
+      ],
+      "rho_before_extra": 8.110062380689564e-06,
+      "rho_unused": 8.110062380689564e-06,
+      "extra_candidates": 0
+    },
+    {
+      "rho": 0.04,
+      "seed": 11,
+      "arm": "accuracy_matched",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 14.321742388122365,
+        "age_range_mae_records": 13.869123915668633,
+        "three_way_age_l1": 0.14971883871330366,
+        "three_way_all_l1": 0.11931323391052824
+      },
+      "metrics_by_round": {
+        "10": {
+          "age_histogram_mae_records": 14.321742388122365,
+          "age_range_mae_records": 13.869123915668633,
+          "three_way_age_l1": 0.14971883871330366,
+          "three_way_all_l1": 0.11931323391052824
+        }
+      },
+      "seconds": 38.46935850000591,
+      "ledger": [
+        {
+          "clique": [
+            "age"
+          ],
+          "round": 0,
+          "strategy": "policy",
+          "rho_measure": 0.0008490327947621655,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 24.267373216151533
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "round": 1,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "income"
+          ],
+          "round": 2,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "round": 3,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "round": 4,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation"
+          ],
+          "round": 5,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "occupation",
+            "hours.per.week"
+          ],
+          "round": 6,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "relationship",
+            "hours.per.week"
+          ],
+          "round": 7,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "age",
+            "relationship"
+          ],
+          "round": 8,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "education.num",
+            "relationship",
+            "income"
+          ],
+          "round": 9,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "age",
+            "workclass"
+          ],
+          "round": 10,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        }
+      ],
+      "rho_before_extra": 8.110062380689564e-06,
+      "rho_unused": 8.110062380689564e-06,
+      "extra_candidates": 0
+    },
+    {
+      "rho": 0.04,
+      "seed": 12,
+      "arm": "accuracy_matched",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 18.769085437192096,
+        "age_range_mae_records": 27.794459190537893,
+        "three_way_age_l1": 0.15278617016125065,
+        "three_way_all_l1": 0.12096265247378549
+      },
+      "metrics_by_round": {
+        "10": {
+          "age_histogram_mae_records": 18.769085437192096,
+          "age_range_mae_records": 27.794459190537893,
+          "three_way_age_l1": 0.15278617016125065,
+          "three_way_all_l1": 0.12096265247378549
+        }
+      },
+      "seconds": 33.16021209998871,
+      "ledger": [
+        {
+          "clique": [
+            "age"
+          ],
+          "round": 0,
+          "strategy": "policy",
+          "rho_measure": 0.0008490327947621655,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 24.267373216151533
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "round": 1,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "income"
+          ],
+          "round": 2,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "round": 3,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation"
+          ],
+          "round": 4,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "round": 5,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "occupation",
+            "hours.per.week"
+          ],
+          "round": 6,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "relationship",
+            "hours.per.week"
+          ],
+          "round": 7,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "age",
+            "relationship"
+          ],
+          "round": 8,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "education.num",
+            "relationship",
+            "income"
+          ],
+          "round": 9,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "age",
+            "workclass"
+          ],
+          "round": 10,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        }
+      ],
+      "rho_before_extra": 8.110062380689564e-06,
+      "rho_unused": 8.110062380689564e-06,
+      "extra_candidates": 0
+    },
+    {
+      "rho": 0.04,
+      "seed": 13,
+      "arm": "accuracy_matched",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 16.081693969181522,
+        "age_range_mae_records": 17.17013081839632,
+        "three_way_age_l1": 0.1520116557217075,
+        "three_way_all_l1": 0.12052577224048895
+      },
+      "metrics_by_round": {
+        "10": {
+          "age_histogram_mae_records": 16.081693969181522,
+          "age_range_mae_records": 17.17013081839632,
+          "three_way_age_l1": 0.1520116557217075,
+          "three_way_all_l1": 0.12052577224048895
+        }
+      },
+      "seconds": 32.51264300002367,
+      "ledger": [
+        {
+          "clique": [
+            "age"
+          ],
+          "round": 0,
+          "strategy": "policy",
+          "rho_measure": 0.0008490327947621655,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 24.267373216151533
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "round": 1,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "income"
+          ],
+          "round": 2,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "round": 3,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation"
+          ],
+          "round": 4,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "round": 5,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "occupation",
+            "hours.per.week"
+          ],
+          "round": 6,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "relationship",
+            "hours.per.week"
+          ],
+          "round": 7,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "age",
+            "relationship"
+          ],
+          "round": 8,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "education.num",
+            "relationship",
+            "income"
+          ],
+          "round": 9,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "age",
+            "workclass"
+          ],
+          "round": 10,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        }
+      ],
+      "rho_before_extra": 8.110062380689564e-06,
+      "rho_unused": 8.110062380689564e-06,
+      "extra_candidates": 0
+    },
+    {
+      "rho": 0.04,
+      "seed": 14,
+      "arm": "accuracy_matched",
+      "rounds": 10,
+      "metrics": {
+        "age_histogram_mae_records": 19.63876450793952,
+        "age_range_mae_records": 23.549497421476307,
+        "three_way_age_l1": 0.1533681968140008,
+        "three_way_all_l1": 0.12122329356945852
+      },
+      "metrics_by_round": {
+        "10": {
+          "age_histogram_mae_records": 19.63876450793952,
+          "age_range_mae_records": 23.549497421476307,
+          "three_way_age_l1": 0.1533681968140008,
+          "three_way_all_l1": 0.12122329356945852
+        }
+      },
+      "seconds": 30.15205609999248,
+      "ledger": [
+        {
+          "clique": [
+            "age"
+          ],
+          "round": 0,
+          "strategy": "policy",
+          "rho_measure": 0.0008490327947621655,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 24.267373216151533
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "round": 0,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0008571428571428572,
+          "rho_select": 0.0,
+          "rho_dp_reference": 0.0008571428571428572,
+          "noise_stddev": 34.15650255319866
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "round": 1,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "income"
+          ],
+          "round": 2,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "round": 3,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation"
+          ],
+          "round": 4,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "round": 5,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "occupation",
+            "hours.per.week"
+          ],
+          "round": 6,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "relationship",
+            "hours.per.week"
+          ],
+          "round": 7,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "age",
+            "relationship"
+          ],
+          "round": 8,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "education.num",
+            "relationship",
+            "income"
+          ],
+          "round": 9,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        },
+        {
+          "clique": [
+            "age",
+            "workclass"
+          ],
+          "round": 10,
+          "strategy": "direct_dp",
+          "rho_measure": 0.0024000000000000002,
+          "rho_select": 0.0004,
+          "rho_dp_reference": 0.0024000000000000002,
+          "noise_stddev": 20.412414523193153
+        }
+      ],
+      "rho_before_extra": 8.110062380689564e-06,
+      "rho_unused": 8.110062380689564e-06,
+      "extra_candidates": 0
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+Keep total privacy budget, preprocessing, seeds, and evaluation fixed. Apply shared changes to both standard and Blowfish arms.
+
+1. **Give measurement more budget.**  
+   Change the current 10% initialization / 45% selection / 45% measurement split to **10% / 10% / 80%**, keeping ten rounds.  
+   **Why:** more accurate measurements may outweigh less accurate selection.
+
+2. **Allow two- and three-way candidates.**  
+   Retain two-way options and admit three-way marginals within measurement and model-size limits.  
+   **Why:** three-way measurements can reveal interactions that pairwise measurements cannot identify.
+
+3. **Test transformed selection as a separate variant.**  
+   Transform both true and model marginals before scoring discrepancy. Recalculate the noise penalty and selection-score sensitivity accordingly.  
+   **Why:** it may select discrepancies the Blowfish measurement can resolve more effectively. This is a hypothesis, not a guaranteed gain.
+
+4. **Test a hybrid measurement strategy.**  
+   For each marginal, choose direct counts or the graph transform using the **smaller publicly calculated expected reconstructed cell-error penalty**.  
+   **Why:** avoid forcing graph measurements onto marginals where direct counts have better expected cell accuracy.
+
+5. **Check whether measurement noise is actually the bottleneck.**  
+   Fit exact, noiseless measurements for a fixed selected set as a benchmark diagnostic.  
+   **Why:** if three-way error remains high, prioritize richer measurements and selection rather than further noise reduction.
+
+**Start with steps 1 and 2, separately and then together.** They are the clearest tests of budget allocation and missing information. Track three-way error, range error, and runtime; then test steps 3 and 4 independently.

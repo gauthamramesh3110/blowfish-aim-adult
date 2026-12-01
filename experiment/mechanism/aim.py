@@ -48,15 +48,15 @@ def noisy(marginal, sigma, rng, graph, relation):
         0, sigma * graph.sensitivity, transformed.shape)
 
 
-def select(true, model, domain, sigma, epsilon, rng, graphs, relation):
+def select(true, model, domain, sigma, epsilon, rng, graphs, relation, projector=None):
     """Exponential-mechanism selection using AIM's quality score."""
     candidates = domain.two_way()
     scores = []
     for clique in candidates:
         graph = graphs.get(clique) if graphs else None
         cost = measurement_cost(clique, graph, domain, relation)
-        error = np.abs(true.marginal(clique)
-                       - pgm.project(model, clique, domain)).sum()
+        predicted = (projector(clique) if projector else pgm.project(model, clique, domain))
+        error = np.abs(true.marginal(clique) - predicted).sum()
         expected_noise = (np.sqrt(2.0 / np.pi) * sigma
                           * cost.sensitivity * cost.penalty)
         scores.append(error - expected_noise)
@@ -69,7 +69,7 @@ def select(true, model, domain, sigma, epsilon, rng, graphs, relation):
 
 
 def run(true, domain, thresholds, rho, seed, relation="unbounded",
-        measurement="standard", rounds=10, iters=1000):
+        measurement="standard", rounds=10, iters=1000, fast_projection=False):
     """Run one standard or policy-aware AIM arm and return its fitted model."""
     if relation not in {"bounded", "unbounded"}:
         raise ValueError("relation must be 'bounded' or 'unbounded'")
@@ -103,8 +103,13 @@ def run(true, domain, thresholds, rho, seed, relation="unbounded",
     model = pgm.fit(measurements, n_hat, iters, domain)
     selected = []
     for _ in range(rounds):
+        if fast_projection:
+            from experiment.mechanism.projection import Projector
+            projector = Projector(model, domain)
+        else:
+            projector = None
         clique = select(true, model, domain, sigma_measure, epsilon_select,
-                        rng, graphs, relation)
+                        rng, graphs, relation, projector)
         selected.append(clique)
         graph = graphs.get(clique) if graphs else None
         cost = measurement_cost(clique, graph, domain, relation)
@@ -120,3 +125,9 @@ def run(true, domain, thresholds, rho, seed, relation="unbounded",
     final = pgm.fit(measurements, n_hat, iters * 5, domain,
                     potentials=model.potentials)
     return final, selected
+
+
+def run_optimized(*args, **kwargs):
+    """Opt-in public strategy study; the original ``run`` remains reproducible."""
+    from experiment.mechanism.optimized_aim import run as optimized_run
+    return optimized_run(*args, **kwargs)

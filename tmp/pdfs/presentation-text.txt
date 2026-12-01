@@ -1,0 +1,558 @@
+===== SLIDE 1 =====
+                                                  
+                                                  
+                                                  
+                                                  
+                                                  
+            Policy-Aware Data Synthesis via       
+              Select-Measure-Reconstruct          
+                                                  
+             A Blowfish-aware implementation of AIM
+                                                  
+                                                  
+                  Gautham Ramesh Babu             
+                                                  
+                     WesternUniversity            
+                   DirectedStudyPresentation      
+                        2026                      
+                                                  
+                                                  
+                                                  
+                                                  
+    GauthamRameshBabu Policy-AwareAIM          1/21
+
+===== SLIDE 2 =====
+                                                  
+ Policy awareness reallocates utility             
+                                                  
+ Research question                                
+                                                  
+ At a matched zCDP budget, what does a Blowfish-aware measurement strategy
+ buy, and what does it cost, relative to standard-DP AIM?
+                                                  
+  What it buys            What it costs           
+    Large gains for wide ranges over Worse broad accuracy for Adult
+    ordered attributes       unbounded            
+                                                  
+    Most reliable gains under bounded Neutral broad accuracy in the
+    privacy                  other comparisons    
+    Consistent bounded-range gains A deliberately weaker, public
+    on both datasets         privacy policy       
+                                                  
+  The mechanism creates a cell-versus-range trade-off; the
+  broad-workload cost is measurable only for Adult under unbounded
+  privacy.                                        
+    GauthamRameshBabu Policy-AwareAIM          2/21
+
+===== SLIDE 3 =====
+                                                  
+ Bounded DP may protect unnecessary substitutions 
+                                                  
+                                                  
+  Standard bounded relation Application need      
+  Every allowed one-record substitution For age or BMI, nearby substitutions may
+  must be difficult to distinguish. be sensitive while distant changes need
+                         not receive the same direct protection.
+    Uniform protection is simple and              
+    robust                  The neighboring relation can encode
+    Noise is calibrated to the worst this distinction
+    allowed change          A narrower graph can improve
+    Ordered values are treated as utility for an aligned workload
+    unrelated categories    The policy must be disclosed with
+                            every utility claim   
+                                                  
+  Blowfish changes the privacy question before it changes the algorithm.
+                                                  
+                                                  
+ Source:Dworketal.(2006);He,Machanavajjhala,andDing(2014).
+    GauthamRameshBabu Policy-AwareAIM          3/21
+
+===== SLIDE 4 =====
+                                                  
+ A policy graph states which value changes remain protected
+                                                  
+     Complete attribute graph Threshold graph: ordered policy
+                                                  
+            1                 1   2  3  4  5      
+                             Edges connect nearby values
+       5         2                                
+                             The radius θ controls the promise
+                                                  
+         4      3                                 
+                                                  
+    Every pair within the attribute is            
+    adjacent                                      
+    No within-attribute pair is                   
+    removed                                       
+ For a marginal, per-attribute graphs combine by Cartesian product. The resulting
+ edge-incidence operator is the policy matrix P . 
+                            G                     
+ Source:He,Machanavajjhala,andDing(2014);repositorypolicyimplementation.
+    GauthamRameshBabu Policy-AwareAIM          4/21
+
+===== SLIDE 5 =====
+                                                  
+ One measurement hook makes AIM policy-aware      
+                                                  
+         SELECT       MEASURE        REFIT        
+         a marginal with Gaussian noise Private-PGM
+                                                  
+                                                  
+                                                  
+                    Policyhook: QG query          
+                   andexactgraphsensitivity       
+                                                  
+    The workload, privacy accounting, AIM rounds, and PGM fitting stay
+    unchanged.                                    
+    AIM reconstructs a fitted probabilistic model that can generate synthetic
+    records; this experiment evaluates the model directly.
+  The integration changes the measurement geometry, not the overall
+  AIM architecture.                               
+                                                  
+                                                  
+          Source:McKennaetal.(2019,2022);repositorymechanismimplementation.
+    GauthamRameshBabu Policy-AwareAIM          5/21
+
+===== SLIDE 6 =====
+                                                  
+ Noise is isotropic in policy-edge space          
+                                                  
+ For a selected marginal S with true count vector x , define and measure
+                              S                   
+      Q =PT(P PT)−1, y =Q x +σ∆ (G)Z, Z ∼N(0,I).  
+       G   G G G         G S   2                  
+ Private-PGM then fits the same query against its model marginal:
+                                                  
+                min (cid:88) ∥Q G µ S (p)−y∥2 2.  
+                 p       (σ∆ (G))2                
+                   (S,y,σ,G) 2                    
+  Privacy calibration     Implementation boundary 
+  σ is the base noise multiplier and The Q transform is carried as a linear
+                              G                   
+  ∆ (G) scales the released standard query. JAX supplies its adjoint through
+   2                                              
+  deviation; the Gaussian cost is autodiff during Private-PGM fitting.
+  ρ=1/(2σ2).                                      
+ Source:Haney,Machanavajjhala,andDing(2015);repositorypolicyandPGMmodules.
+    GauthamRameshBabu Policy-AwareAIM          6/21
+
+===== SLIDE 7 =====
+                                                  
+ The 2 × 2 design crosses policy and neighbor choices
+                                                  
+                                                  
+                  Standard measurement Policy measurement
+                                                  
+   Bounded neighbors bounded standard bounded policy
+   Unbounded neighbors unbounded standard unbounded policy
+                                                  
+ Everything else is paired:                       
+    Five zCDP budgets: 0.000625,0.0025,0.01,0.04,0.16
+    Five seeds; 1,000 fit iterations per round and 5,000 for the final fit
+                                                  
+    5 budgets × 4 arms × 5 seeds =100 runs per dataset
+  The design tests the combined policy-and-transform choice under each
+  neighboring relation.                           
+                                                  
+                                                  
+ Source:SavedAdultandDiabetessweepmetadata.       
+                                                  
+    GauthamRameshBabu Policy-AwareAIM          7/21
+
+===== SLIDE 8 =====
+                                                  
+ Two datasets stress different synthesis regimes  
+                                                  
+                                                  
+                                                  
+  Dataset      Rows Attributes 2-way choices 3-way workload
+  Adult train 32,561     14        91         364 
+  BRFSS Diabetes 253,680 22       231        1,540
+                                                  
+  Adult                   Diabetes                
+                                                  
+    Mixed categorical and ordered 22 cleaned BRFSS indicators
+    attributes               Conservative threshold policies
+    Threshold and full policies Three-class outcome and larger
+    UCI training split; broader error schema      
+    movement                                      
+                                                  
+ Source:Adult:BeckerandKohavi(1996),UCI;Diabetes:Teboul,Kaggle/CDCBRFSS2015;repositoryspecifications.
+                                                  
+                                                  
+    GauthamRameshBabu Policy-AwareAIM          8/21
+
+===== SLIDE 9 =====
+                                                  
+ Broad and targeted metrics answer different questions
+                                                  
+                                                  
+                                                  
+  Broad utility: three-way workload Targeted utility: ordered ranges
+                                                  
+                              E([ℓ,h))=|C[h]−C[ℓ]|
+    E   = 1 (cid:88) ∥x S −xˆ S ∥ 1               
+     3-way |W|    n       where C is the cumulative sum of
+            S∈W           xˆ−x.                   
+                          All intervals are grouped by width:
+  All three-attribute marginals test              
+                          1–2, 3–5, 6–10, 11–20, and >20.
+  general cell-level fidelity.                    
+  A cell-wise workload tests general synthesis; range queries test the
+  utility the threshold graph is designed to improve.
+                                                  
+ Source:Repositoryevaluationmetricsandprojectreport.
+                                                  
+    GauthamRameshBabu Policy-AwareAIM          9/21
+
+===== SLIDE 10 =====
+                                                  
+ Adult is workload-neutral bounded, costlier unbounded
+                                                  
+                                                  
+                                                  
+       0.28                                       
+       0.26                                       
+       0.24                                       
+       0.22                                       
+       0.20                                       
+                                                  
+       0.18                                       
+       0.16                                       
+       0.14                                       
+         0.000625 0.0025  0.01    0.04    0.16    
+                       zCDP budget rho            
+      rorre                                       
+      1L                                          
+      dezilamron                                  
+      naem                                        
+      Three-way workload error across matched privacy budgets
+         Mean over 5 paired seeds; lower is better.
+                                experiment arm    
+                           bounded standard DP unbounded standard DP
+                           bounded policy unbounded policy
+  Policy/standard averages 0.99 bounded and 1.07 unbounded; the
+  unbounded gap narrows as ρ grows.               
+         Source:Adultpolicy-comparisonsweep;meanoverfivepairedseeds.Lowerisbetter.
+    GauthamRameshBabu Policy-AwareAIM          10/21
+
+===== SLIDE 11 =====
+                                                  
+ Adult’s widest available bounded age error falls 59 percent
+                                                  
+                                                  
+       35                                         
+                                                  
+       30                                         
+                                                  
+       25                                         
+                                                  
+       20                                         
+                                                  
+                                                  
+       15                                         
+         1-2        3-5        6-10       11-20   
+                  interval width in adjacent encoded values
+      sdrocer                                     
+      ni                                          
+      rorre                                       
+      etulosba                                    
+      naem                                        
+      Range error on age by interval width        
+        rho=0.16; 5 paired seeds; policy theta=2; lower is better.
+                experiment arm                    
+           bounded standard DP unbounded standard DP
+           bounded policy unbounded policy        
+  At ρ=0.16, bounded policy reduces the 11–20-bin age error from 33.3
+  to 13.6 records.                                
+           Source:Adultrangeevaluationatρ=0.16;meanoverfivepairedseeds.
+    GauthamRameshBabu Policy-AwareAIM          11/21
+
+===== SLIDE 12 =====
+                                                  
+ Diabetes broad accuracy is almost policy-neutral 
+                                                  
+                                                  
+       0.10600                                    
+       0.10575                                    
+       0.10550                                    
+                                                  
+       0.10525                                    
+       0.10500                                    
+       0.10475                                    
+       0.10450                                    
+       0.10425                                    
+       0.10400                                    
+          0.000625 0.0025  0.01   0.04    0.16    
+                        zCDP budget rho           
+      rorre                                       
+      1L                                          
+      dezilamron                                  
+      naem                                        
+      Three-way workload error across matched privacy budgets
+           Mean over 5 paired seeds; lower is better.
+                                experiment arm    
+                           bounded standard DP unbounded standard DP
+                           bounded policy unbounded policy
+  Policy/standard averages 1.00 under both relations: broad accuracy is
+  effectively neutral.                            
+        Source:Diabetespolicy-comparisonsweep;meanoverfivepairedseeds.Lowerisbetter.
+    GauthamRameshBabu Policy-AwareAIM          12/21
+
+===== SLIDE 13 =====
+                                                  
+ Diabetes BMI ranges improve strongly when bounded
+                                                  
+                                                  
+       45                                         
+                                                  
+       40                                         
+       35                                         
+       30                                         
+       25                                         
+                                                  
+       20                                         
+       15                                         
+       10                                         
+         1-2        3-5        6-10       11-20   
+                  interval width in adjacent encoded values
+      sdrocer                                     
+      ni                                          
+      rorre                                       
+      etulosba                                    
+      naem                                        
+      Range error on BMI by interval width        
+        rho=0.16; 5 paired seeds; policy theta=1; lower is better.
+                experiment arm                    
+           bounded standard DP unbounded standard DP
+           bounded policy unbounded policy        
+  For 11–20-bin BMI ranges, bounded error falls from 35.9 to 10.6
+  records; unbounded falls from 28.2 to 25.5.     
+          Source:DiabetesBMIrangeevaluationatρ=0.16;meanoverfivepairedseeds.
+    GauthamRameshBabu Policy-AwareAIM          13/21
+
+===== SLIDE 14 =====
+                                                  
+ Bounded range gains replicate across datasets    
+                                                  
+                                                  
+   Dataset B. workload U. workload B. range wins U. range wins
+                                                  
+   Adult    0.99     1.07     112/115    65/115   
+   Diabetes 1.00     1.00      83/95     44/95    
+                                                  
+    Workload entries are mean policy/standard ratios across budgets.
+    Range wins count attribute, budget, and interval-width comparisons.
+                                                  
+    General accuracy is neutral bounded; unbounded range behavior is
+    attribute-dependent.                          
+  Both datasets support the same narrow conclusion: bounded threshold
+  policies reliably improve their matching range workload.
+                                                  
+                                                  
+ Source:AdultandDiabetessavedsweepanalyses.       
+                                                  
+    GauthamRameshBabu Policy-AwareAIM          14/21
+
+===== SLIDE 15 =====
+                                                  
+ A smaller age radius buys more targeted utility  
+                                                  
+                                                  
+                                                  
+                                                  
+                                                  
+                                                  
+                                                  
+                                                  
+                                                  
+                                                  
+                                                  
+                                                  
+        1-2 3-5 6-10 11-20                        
+             interval width                       
+     ateht                                        
+     dlohserht                                    
+     ega                                          
+      1                                           
+      tnerruc                                     
+      2                                           
+      3                                           
+      5                                           
+      8                                           
+      21                                          
+      51                                          
+             Bounded                              
+        0.67 0.44 0.34 0.31                       
+        0.79 0.62 0.47 0.41                       
+        0.82 0.69 0.58 0.46                       
+        1.02 1.05 0.82 0.62                       
+        1.08 1.18 1.04 0.61                       
+        0.97 1.04 0.91 0.71                       
+        0.95 0.87 0.82 0.73                       
+                          1-2 3-5 6-10 11-20      
+                              interval width      
+                        1                         
+                        tnerruc                   
+                        2                         
+                        3                         
+                        5                         
+                        8                         
+                        21                        
+                        51                        
+                               Unbounded          
+                          0.95 0.78 0.63 0.58 1.5 
+                          1.00 0.89 0.82 0.77 1.0 
+                          0.98 0.86 0.75 0.77 0.5 
+                          1.26 1.41 1.20 0.97 0.0 
+                          1.39 1.34 1.12 0.92 −0.5
+                          1.28 1.27 0.99 0.81 −1.0
+                          1.37 1.62 1.44 0.87 −1.5
+                                             )PD  
+                                             dradnats
+                                             /    
+                                             ycilop(2gol
+     Age range error ratio across threshold radii 
+     Blue favors policy; red favors standard DP; outlined row is the declared policy
+  At θ =2, the widest ratios are 0.41 bounded and 0.77 unbounded;
+  short unbounded ranges worsen at large radii.   
+         Source:Adultage-thresholdstudyatρ=0.16;bothrelations,meanoverfiveseeds.
+    GauthamRameshBabu Policy-AwareAIM          15/21
+
+===== SLIDE 16 =====
+                                                  
+ Interior cancellation explains the bounded advantage
+                                                  
+                                                  
+                                                  
+  Bounded replacement     Unbounded add/remove    
+  A range indicator w cancels every edge Every cell also has an edge to the
+  wholly inside or outside the range: absent-record value ⊥:
+       (P G Tw) (i,j) =w i −w j . (P G Tw) (i,⊥) =w i .
+                                                  
+  Only edges crossing a range boundary Every included cell contributes a
+  remain, so width need not increase the ground-edge term, so their number
+  number of released terms. grows with range width.
+                                                  
+                                                  
+  The transform naturally favors wide bounded ranges; unbounded
+  bottom edges weaken that cancellation.          
+                                                  
+ Source:Policytransformderivationintheprojectreportandimplementation.
+                                                  
+    GauthamRameshBabu Policy-AwareAIM          16/21
+
+===== SLIDE 17 =====
+                                                  
+ Equal ρ does not mean equal semantic privacy     
+                                                  
+                                                  
+                                                  
+ The policy is part of the result                 
+ Removing graph edges deliberately removes direct protection for those
+ substitutions. Utility gains cannot be reported without the graph and neighboring
+ relation.                                        
+                                                  
+  Interpretation limits   Empirical limits        
+    Policy and encoding are public Two tabular datasets
+    Smaller θ is a weaker promise Marginal and range metrics only
+    Categorical attributes retain No downstream task evaluation
+    full-graph protection                         
+                                                  
+                                                  
+ Source:Studypolicies,resultdocuments,andprojectreportlimitations.
+                                                  
+                                                  
+    GauthamRameshBabu Policy-AwareAIM          17/21
+
+===== SLIDE 18 =====
+                                                  
+ Use it only when workload and privacy semantics align
+                                                  
+                                                  
+  Use threshold-policy AIM when Prefer standard DP when
+    Ordered ranges are a declared All substitutions need equal
+    primary workload         protection           
+    Wide intervals matter    Workloads are broad, unknown, or
+                                                  
+    Bounded replacement privacy cell-focused      
+    applies                  Unbounded use lacks  
+    Weaker protection for distant attribute-specific evidence
+    changes is acceptable                         
+                                                  
+  The graph and its transform are one design choice: report the range
+  gain together with the weaker privacy semantics.
+                                                  
+                                                  
+ Source:RecommendationsynthesizedfromtheAdult,Diabetes,andage-thresholdresults.
+                                                  
+    GauthamRameshBabu Policy-AwareAIM          18/21
+
+===== SLIDE 19 =====
+                                                  
+ Two experiments extend policy awareness          
+                                                  
+                                                  
+  1. Blowfish-aware SELECT 2. Attribute and partition graphs
+  The current score combines a Treat partitions as disconnected
+  cell-space residual with a graph-aware attribute graphs and test graph-aligned
+  sensitivity and noise penalty. subset counts.   
+    Compare cell-, Q -, and  Targets: partition unions,
+              G                                   
+    workload-space residuals neighborhoods, communities
+    Track target error and selected Group queries by boundary size
+    marginals                |∂ (S)|              
+                              G                   
+    Derive each score’s Blowfish Use arbitrary high-boundary
+    sensitivity              subsets as controls  
+  Hypothesis: smaller policy boundaries produce larger policy/standard
+  accuracy improvements.                          
+                                                  
+ Source:ProposedextensionsderivedfromthecurrentSELECTscoreandgraph-boundaryinterpretation.
+    GauthamRameshBabu Policy-AwareAIM          19/21
+
+===== SLIDE 20 =====
+                                                  
+ Sources and evidence                             
+                                                  
+   1 B. Becker and R.Kohavi. Adult [Dataset]. UCI Machine Learning Repository, 1996.
+    doi:10.24432/C5XW20; A. Teboul. Diabetes Health Indicators Dataset. Kaggle,
+    derived from CDC 2015 BRFSS.                  
+   2 C. Dwork, F. McSherry, K. Nissim, and A. Smith. “Calibrating Noise to Sensitivity
+    in Private Data Analysis.” TCC, 2006.         
+   3 X. He, A. Machanavajjhala, and B. Ding. “Blowfish Privacy: Tuning Privacy-Utility
+    Trade-offs Using Policies.” SIGMOD, 2014.     
+   4 M. Haney, A. Machanavajjhala, and B. Ding. “Design of Policy-Aware Differentially
+    Private Algorithms.” 2015.                    
+   5 C. Li, M. Hay, V. Rastogi, G. Miklau, and A. McGregor. “Optimizing Linear
+    Counting Queries Under Differential Privacy.” PODS, 2010.
+   6 R. McKenna, D. Sheldon, and G. Miklau. “Graphical-Model Based Estimation and
+    Inference for Differential Privacy.” ICML, 2019.
+   7 R. McKenna, B. Mullins, D. Sheldon, and G. Miklau. “AIM: An Adaptive and
+    Iterative Mechanism for Differentially Private Synthetic Data.” PVLDB, 2022.
+ Project evidence: paired 100-run Adult and Diabetes sweeps, plus an 80-run Adult
+ age-threshold study.                             
+    GauthamRameshBabu Policy-AwareAIM          20/21
+
+===== SLIDE 21 =====
+                                                  
+ Policy-aware AIM requires aligned workload and semantics
+                                                  
+                                                  
+   1 Mechanism: Q G integrates Blowfish edge measurements into AIM without
+    forking Private-PGM.                          
+   2 Utility: wide ordered ranges improve most reliably under bounded policies.
+   3 Trade-off: targeted range gains can cost broad accuracy; the measured cost
+    appears only for Adult unbounded.             
+   4 Privacy: the graph is a weaker, explicit promise–not a free optimization.
+                                                  
+                                                  
+ Answer                                           
+ Policy-aware synthesis is promising for a declared range-query workload, but it
+ should be judged as a privacy-and-utility design choice rather than a universal
+ replacement for standard DP.                     
+                                                  
+               Questions and discussion           
+                                                  
+                                                  
+    GauthamRameshBabu Policy-AwareAIM          21/21

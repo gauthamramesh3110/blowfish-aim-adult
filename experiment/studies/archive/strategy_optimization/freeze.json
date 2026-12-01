@@ -1,0 +1,50 @@
+{
+  "frozen_at_utc": "2026-10-13T04:21:16.002598+00:00",
+  "primary_arm": "graph3",
+  "covariance_comparison": "optimized3 versus graph3",
+  "arms": [
+    "policy",
+    "graph3",
+    "optimized3",
+    "standard3"
+  ],
+  "rhos": [
+    0.0025,
+    0.01,
+    0.04
+  ],
+  "seeds": [
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "relation": "bounded",
+  "settings": {
+    "rounds": 10,
+    "iters": 1000,
+    "max_three_cells": 256,
+    "max_model_mb": 32,
+    "range_guard": 1.1,
+    "range_weight": 0.15,
+    "selection_share": 0.1,
+    "warm_share": 0.3
+  },
+  "source_sha256": {
+    "experiment/mechanism/strategy.py": "33b97ac0624453b43767e616b8348929601968213c3c0294c8645c493d1ccc31",
+    "experiment/mechanism/optimized_aim.py": "de2bcc5b53e1018e7a7f777a09382e4115e4db2ba02a26fbb7441bb42ce96921",
+    "experiment/mechanism/aim.py": "6e7ec52ad7957dd980612159341ab928427b470e3819ee87a5cfb9084a9cd612",
+    "experiment/mechanism/pgm.py": "64106e2307ab9b2ad66fe8bea0ea442779f21beffc87bf0de0b472f8563713c3",
+    "experiment/mechanism/projection.py": "e16ced6c2412c686380990d8791e0c70abe0e16651d2609d0a77d452a72edb3b",
+    "experiment/mechanism/model_guard.py": "48b0df5afb8730831ad82131f4fd563e26b059b6107a20f12296dc39019ddb77",
+    "experiment/studies/strategy_optimization/run.py": "b530099acf286f029c90aaef870f8cfeec6d3fd7124de03f6ecdd88e4c28aaa1"
+  },
+  "rationale": "Development: richer three-way measurements improve both datasets. The 30/10/60 split improves Adult marginal and range errors and reduces several Diabetes range regressions. Covariance optimization alone adds little and interaction-only releases worsen ranges. Choose graph3 as primary, retaining optimized3 to isolate the covariance effect and matched standard3 to separate policy and information gains. No further tuning on confirmation.",
+  "development_seeds": [
+    0,
+    1
+  ],
+  "privacy_scope": "Each run conditional on fixed public encoded schema and policy; bounded total public. Original policy reference keeps 10/45/45. Controlled arms use 30/10/60.",
+  "execution": "Seed chunks may run concurrently with separate result paths and JAX caches; no repeated seed cases. Fitting iterations and source are fixed."
+}

@@ -8,6 +8,10 @@ declarations, results, and interpretation live beneath that study.
 |---|---|
 | [Policy comparison](policy_comparison/README.md) | [Adult](policy_comparison/adult/POLICY.md), [Diabetes](policy_comparison/diabetes/POLICY.md) |
 | [Theta sweep](theta_sweep/README.md) | [Adult age](theta_sweep/adult/age/README.md) |
+| [Workload frontier](workload_frontier/README.md) | Adult age θ=1, mixed range and cell workload |
+| [Rectangle frontier](rectangle_frontier/README.md) | Adult, rectangles over the six ordered attributes and three-way cells |
+
+Exploratory October–November 2026 studies are in [`archive/`](archive/README.md).
 
 Shared private mechanism code lives in `experiment/mechanism/`; ground-truth
 metrics live in `experiment/evaluation/`.

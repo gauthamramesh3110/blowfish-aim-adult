@@ -1,0 +1,125 @@
+PASS query parity, exact SELECT/MEASURE sensitivity, and proportional variance
+PASS theta=4 graph queries and exhaustive L1/L2 edge calibration
+START standard_dp rho=0.0025 seed=10
+START standard_dp rho=0.01 seed=10
+START standard_dp rho=0.04 seed=10
+standard_dp rho=0.01 seed=10 round=10 spent=14.1%
+standard_dp rho=0.0025 seed=10 round=10 spent=19.5%
+standard_dp rho=0.04 seed=10 round=10 spent=10.1%
+standard_dp rho=0.01 seed=10 round=20 spent=53.4%
+standard_dp rho=0.0025 seed=10 round=20 spent=90.9%
+standard_dp rho=0.0025 seed=10 round=21 spent=100.0%
+standard_dp rho=0.04 seed=10 round=20 spent=26.6%
+DONE standard_dp rho=0.0025 seed=10 modified=0.00027225885 age=3.0630425e-05 seconds=133.0
+START equal rho=0.0025 seed=10
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\studies\age_adaptive_transformed_theta4\run.py", line 142, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\studies\age_adaptive_transformed_theta4\run.py", line 136, in main
+    fit(RHOS[args.budget_index], SEEDS if args.seed is None else (args.seed,))
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\studies\age_adaptive_transformed_theta4\run.py", line 89, in fit
+    model, ledger = mechanism.run(
+                    ~~~~~~~~~~~~~^
+        true, domain, None if arm == "standard_dp" else thresholds, rho, seed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        proportional=arm == "proportional", progress=progress, **control.SETTINGS,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\mechanism\transformed_adaptive_aim.py", line 105, in run
+    plans = query_plans(domain, candidates, thresholds)
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\mechanism\transformed_adaptive_aim.py", line 48, in query_plans
+    policy.validate(domain, thresholds)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\mechanism\policy.py", line 18, in validate
+    raise ValueError(f"threshold policy requires ordered encoding: {name}")
+ValueError: threshold policy requires ordered encoding: age
+standard_dp rho=0.01 seed=10 round=26 spent=100.0%
+DONE standard_dp rho=0.01 seed=10 modified=0.00018726091 age=1.730315e-05 seconds=169.9
+START equal rho=0.01 seed=10
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\studies\age_adaptive_transformed_theta4\run.py", line 142, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\studies\age_adaptive_transformed_theta4\run.py", line 136, in main
+    fit(RHOS[args.budget_index], SEEDS if args.seed is None else (args.seed,))
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\studies\age_adaptive_transformed_theta4\run.py", line 89, in fit
+    model, ledger = mechanism.run(
+                    ~~~~~~~~~~~~~^
+        true, domain, None if arm == "standard_dp" else thresholds, rho, seed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        proportional=arm == "proportional", progress=progress, **control.SETTINGS,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\mechanism\transformed_adaptive_aim.py", line 105, in run
+    cl for cl in workload if domain.cells(cl) <= max_three_cells
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\mechanism\transformed_adaptive_aim.py", line 48, in query_plans
+    attribute, radius = next(iter(thresholds.items()))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\mechanism\policy.py", line 18, in validate
+    raise ValueError(f"threshold policy requires ordered encoding: {name}")
+ValueError: threshold policy requires ordered encoding: age
+standard_dp rho=0.04 seed=10 round=30 spent=82.0%
+standard_dp rho=0.04 seed=10 round=32 spent=100.0%
+DONE standard_dp rho=0.04 seed=10 modified=0.00013766779 age=1.0875093e-05 seconds=212.3
+START equal rho=0.04 seed=10
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\studies\age_adaptive_transformed_theta4\run.py", line 142, in <module>
+    if args.check:
+    ^^^^^^
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\studies\age_adaptive_transformed_theta4\run.py", line 136, in main
+    mode = parser.add_mutually_exclusive_group()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\studies\age_adaptive_transformed_theta4\run.py", line 89, in fit
+        continue
+    
+    ...<2 lines>...
+    
+    
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\mechanism\transformed_adaptive_aim.py", line 105, in run
+    cl for cl in workload if domain.cells(cl) <= max_three_cells
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\mechanism\transformed_adaptive_aim.py", line 48, in query_plans
+    attribute, radius = next(iter(thresholds.items()))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\mechanism\policy.py", line 18, in validate
+    raise ValueError(f"threshold policy requires ordered encoding: {name}")
+ValueError: threshold policy requires ordered encoding: age
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\studies\age_adaptive_transformed_theta4\run.py", line 142, in <module>
+    if args.check:
+    ^^^^^^
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\studies\age_adaptive_transformed_theta4\run.py", line 138, in main
+    mode.add_argument("--budget-index", type=int, choices=range(len(RHOS)))
+        ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\studies\age_adaptive_transformed_theta4\run.py", line 120, in sweep
+    subprocess.run([sys.executable, "-B", "-m", MODULE, *args], check=True, env=env)
+            ^^^^^^^^^^^^^
+  File "C:\Users\Gautham\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\_base.py", line 454, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Gautham\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\_base.py", line 396, in __get_result
+    raise self._exception
+  File "C:\Users\Gautham\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "C:\Users\Gautham\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "C:\Users\Gautham\Workspace\blowfish\blowfish-aim-adult\experiment\studies\age_adaptive_transformed_theta4\run.py", line 111, in launch
+    del model
+  File "C:\Users\Gautham\AppData\Local\Programs\Python\Python314\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\Gautham\\Workspace\\blowfish\\blowfish-aim-adult\\.venv\\Scripts\\python.exe', '-B', '-m', 'experiment.studies.age_adaptive_transformed_theta4.run', '--budget-index', '0']' returned non-zero exit status 1.

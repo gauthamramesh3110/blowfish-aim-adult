@@ -73,19 +73,39 @@ class PolicyQuery:
         return self is other
 
 
+class MatrixQuery:
+    """A public dense strategy operator; autodiff supplies its exact adjoint."""
+
+    def __init__(self, graph):
+        self.matrix = jnp.asarray(graph.matrix)
+
+    def __call__(self, factor):
+        return self.matrix @ factor.datavector().reshape(-1)
+
+    __hash__ = object.__hash__
+
+    def __eq__(self, other):
+        return self is other
+
+
 @cache
 def policy_query(graph):
-    return PolicyQuery(graph)
+    return MatrixQuery(graph) if hasattr(graph, 'matrix') else PolicyQuery(graph)
 
 
 def fit(measurements, n, iters, domain, potentials=None):
     """Fit all current measurements and return a projectable PGM model."""
+    return fit_scoped(measurements.items(), n, iters, domain, potentials=potentials)
+
+
+def fit_scoped(measurements, n, iters, domain, potentials=None):
+    """Fit scoped measurements, including distinct operators on the same scope."""
     private = [
         LinearMeasurement(
             state.values.ravel(), clique, stddev=float(state.stddev),
             query=(Factor.datavector if state.graph is None
                    else policy_query(state.graph)))
-        for clique, state in measurements.items()
+        for clique, state in measurements
     ]
     return estimation.mirror_descent(
         mbi_domain(domain), private, known_total=float(n),
