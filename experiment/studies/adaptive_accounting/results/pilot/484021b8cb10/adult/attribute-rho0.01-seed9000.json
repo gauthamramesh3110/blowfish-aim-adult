@@ -1,0 +1,5782 @@
+{
+  "metadata": {
+    "fingerprint": "484021b8cb10a53dd319d7930ec9596639dd0884c5eba36f973d2525fcd7fc65",
+    "baseline_commit": "48f304e3efcf0f77eb4266b1e43e0957420ede1b",
+    "phase": "pilot",
+    "config": {
+      "baseline_commit": "48f304e3efcf0f77eb4266b1e43e0957420ede1b",
+      "policy_owner": "policy_comparison",
+      "arms": [
+        "scalar",
+        "attribute"
+      ],
+      "primary": {
+        "dataset": "adult",
+        "rho": 0.01,
+        "metric": "workload_error",
+        "practical_relative_reduction": 0.05
+      },
+      "confirmation": {
+        "datasets": [
+          "adult",
+          "diabetes"
+        ],
+        "rhos": [
+          0.0025,
+          0.01,
+          0.04
+        ],
+        "seeds": [
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119
+        ]
+      },
+      "pilot": {
+        "datasets": [
+          "adult"
+        ],
+        "rhos": [
+          0.01
+        ],
+        "seeds": [
+          9000
+        ]
+      },
+      "analysis": {
+        "primary": "paired_mean_log_error_ratio",
+        "confidence": 0.95,
+        "confirmation_pairs_required": 20,
+        "secondary": "descriptive_only"
+      },
+      "iters": 1000,
+      "max_three_cells": 256,
+      "max_model_mb": 32,
+      "scope": "Adaptive AIM, alpha=0, Cartesian bounded Blowfish policy"
+    },
+    "source_sha256": {
+      "experiment/evaluation/__init__.py": "c9c18e1bf829175ba6776bed7498b7a7654a4333343b226c772af28b3d869245",
+      "experiment/evaluation/metrics.py": "88fe5476f559e497c3c27a16c10cdf289afee4cf6a83ba53268fb6f458e1ebe9",
+      "experiment/evaluation/results.py": "0be7a09e68835a28b1c88d20c856e712d02f3ccec3ce85a6e8040c3f92de7e30",
+      "experiment/mechanism/__init__.py": "2b9a076ccda24a3089d338d0f57a5b0e333db5cdca94a9e46a9607be80274244",
+      "experiment/mechanism/accounting_aim.py": "6b44f40bda85f548510ab0f2a12a0d3d366c8306b4bc1e4c85ddaba3330bf10c",
+      "experiment/mechanism/adaptive_accounting/__init__.py": "4ebe92a4d641aefb803ecd480cea1864131688471fbe911d08173b48ac6911f1",
+      "experiment/mechanism/adaptive_accounting/core.py": "0384720b4a67947646aa38379d8708997f0ca6b260fcbb041b164aec2af8b62b",
+      "experiment/mechanism/adaptive_accounting/ledger.py": "38999a8cd27771c626137e576c2e6e1f3f5cd3a507066d73144b1fcaff3d3806",
+      "experiment/mechanism/adaptive_accounting/reference/__init__.py": "1050706289c24bb23cd4f6a17bb82a98684c9e531ade2e09840fae7f1020a5d9",
+      "experiment/mechanism/adaptive_accounting/reference/adaptive_aim.py": "a7764a3a1e2a77a8ac786240b6e6c5be10430174e55248adc5530a1a83c84c00",
+      "experiment/mechanism/adaptive_accounting/reference/model_guard.py": "48b0df5afb8730831ad82131f4fd563e26b059b6107a20f12296dc39019ddb77",
+      "experiment/mechanism/adaptive_accounting/reference/projection.py": "e16ced6c2412c686380990d8791e0c70abe0e16651d2609d0a77d452a72edb3b",
+      "experiment/mechanism/adaptive_accounting/reference/range_workload.py": "e7465e784cc8cb990bda1d09121bdb39112f30e8b5e802fe48538f1a03aa2de1",
+      "experiment/mechanism/adaptive_accounting/reference_loader.py": "44c2d6b1369189323046ea5c9db2c43a484df7987af955368e6c57104aa0b9c8",
+      "experiment/mechanism/aim.py": "3994b52481bac213a77dc143d23410255eea8b09721b3bacadac4615dd10b5ac",
+      "experiment/mechanism/data.py": "02e8854bea1e577244489eccf5d7cc9dd42a5509fba252e7d17db34f1b529292",
+      "experiment/mechanism/exposure_accounting.py": "e82b70d425f1ee13f5dd723e246fa4553c378d81171802f39bddb8c26a489400",
+      "experiment/mechanism/pgm.py": "156f42f179fb381912a1f9c98703f22ba77911b0f367e1563bc54e714381eb4b",
+      "experiment/mechanism/policy.py": "bf0ed6a218774ec1566fa03be6e41220da3a009dce27d491069ee6b2dd0760e5",
+      "experiment/studies/adaptive_accounting/PROTOCOL.md": "49dec38b58e5e93792ef30190b7162faef34976ef8658fae0e09edae4c3e5e3e",
+      "experiment/studies/adaptive_accounting/__init__.py": "f417470fb23e668222b84f3920c9d86187d34f70ed4c16d5cff743130dbae797",
+      "experiment/studies/adaptive_accounting/analyze.py": "bd76719c8e6c7c46a3877177160b4cd2ce5fa3efd27f9afbf39a0fe924eb43a3",
+      "experiment/studies/adaptive_accounting/checkpoint.py": "b3dee59684895f5926df3a863587f9a9a224534a887a02c586e621d68afa274b",
+      "experiment/studies/adaptive_accounting/checks.py": "a8010e5555d9030d3f27f63fb9c8484328823a1aee0119f2e3d9e785a6e75b33",
+      "experiment/studies/adaptive_accounting/common.py": "8dde5c839312a692b6004e3ba0e1bcc773fcebaf1ba717943e1d24dbda9ed7c4",
+      "experiment/studies/adaptive_accounting/config.json": "27fe3d5d9ba2cb021f577a082b39a241a6cffe17d1800d457c4f384f7f3b2b54",
+      "experiment/studies/adaptive_accounting/plan.py": "f8e1c1a9247f5b868638de36da73f8500298e192b55eae56a4688de14bd17089",
+      "experiment/studies/adaptive_accounting/reference_sources.json": "7a8e3fbff7b8abef2a056ff438cdec0a929f3ae69f1a48fa795a6a38c0f8f476",
+      "experiment/studies/adaptive_accounting/run.py": "f0fe9ec8e8beaaf731abb9ff2f8559566eba15ba99f2c3a5d601c0a72ec6d0eb",
+      "experiment/studies/attribute_accounting/common.py": "6f14f82e84a3c9fbdc68b8fb76a288c4d3d56ddc5464cce2571b11a8b6cf815a",
+      "experiment/studies/policy_comparison/adult/encoding.py": "e80ae119244eef6123ad29b0658223da678432f57d377269d296c43f29cb5825",
+      "experiment/studies/policy_comparison/adult/policy_spec.py": "6048b9b6c2722431b6690c5396de3d12c02e801be1ffa6092310b3c6e5b027b0",
+      "experiment/studies/policy_comparison/diabetes/encoding.py": "077ef09de03075a84771b69b7867ac0b66a2e9864f22241e1591f2462bf051dd",
+      "experiment/studies/policy_comparison/diabetes/policy_spec.py": "e6623e9e090ef6be91388e3b40d3604d83acf205823e06688d92be963edc0204",
+      "experiment/studies/sweep.py": "aadd9c7da4d8a4b1c291d3d69b526c962ceee2379de7f273ed4141dd4647a2e5",
+      "requirements.txt": "18c4b9c1a132aa2d594e26a96460129b70d8d2c9fc5b9b59211208f16ae5c799"
+    },
+    "rows": 32561.0,
+    "dataset_sha256": "1e29c2fec8e606ea6eaff993bd055317534dda237c569d49370399032374b2ba",
+    "environment": {
+      "python": "3.14.4",
+      "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+      "jax_device": "cpu:0",
+      "cpu_affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "environment": {
+        "PYTHONHASHSEED": "0",
+        "OPENBLAS_NUM_THREADS": "2",
+        "OMP_NUM_THREADS": "2"
+      },
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "jax": "0.11.2",
+      "jaxlib": "0.11.2",
+      "mbi": "1.1.0"
+    },
+    "dataset": "adult",
+    "domain": {
+      "age": 16,
+      "workclass": 9,
+      "fnlwgt": 30,
+      "education.num": 16,
+      "marital.status": 7,
+      "occupation": 15,
+      "relationship": 6,
+      "race": 5,
+      "sex": 2,
+      "capital.gain": 10,
+      "capital.loss": 10,
+      "hours.per.week": 20,
+      "native.country": 42,
+      "income": 2
+    },
+    "encoding": {
+      "age": {
+        "lower": 15,
+        "upper": 95,
+        "width": 5
+      },
+      "fnlwgt": {
+        "lower": 0,
+        "upper": 1500000,
+        "width": 50000
+      },
+      "education.num": {
+        "lower": 1,
+        "upper": 17,
+        "width": 1
+      },
+      "capital.gain": {
+        "lower": 0,
+        "upper": 100000,
+        "width": 10000
+      },
+      "capital.loss": {
+        "lower": 0,
+        "upper": 5000,
+        "width": 500
+      },
+      "hours.per.week": {
+        "lower": 0,
+        "upper": 100,
+        "width": 5
+      }
+    },
+    "thresholds": {
+      "age": 2,
+      "hours.per.week": 2,
+      "education.num": 2,
+      "fnlwgt": 2,
+      "capital.gain": 1,
+      "capital.loss": 2
+    }
+  },
+  "case": {
+    "dataset": "adult",
+    "rho": 0.01,
+    "seed": 9000,
+    "arm": "attribute"
+  },
+  "outcome": {
+    "trace": {
+      "mode": "attribute",
+      "initial_horizon": 224,
+      "rho_warm": 0.0005625000000000001,
+      "rounds": [
+        {
+          "round": 1,
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "rho_select": 4.464285714285714e-06,
+          "rho_measure": 4.017857142857143e-05,
+          "rho_spent": 0.0006071428571428572,
+          "scalar_rho": 0.0006071428571428572,
+          "max_attribute_rho": 8.482142857142857e-05,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 47.40162001711469,
+          "sensitivity": 0.4249182927994001,
+          "epsilon_select": 0.005976143046671968,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 11010.681937545909,
+          "model_change_l1": 38086.36679550362,
+          "candidate_count": 170,
+          "model_limit_mib": 1.942857142857143,
+          "model_size_mib": 0.00197601318359375,
+          "proposed_acquisition_clock": 0.0006071428571428572
+        },
+        {
+          "round": 2,
+          "clique": [
+            "relationship",
+            "sex",
+            "income"
+          ],
+          "rho_select": 4.464285714285714e-06,
+          "rho_measure": 4.017857142857143e-05,
+          "rho_spent": 0.0006517857142857143,
+          "scalar_rho": 0.0006517857142857143,
+          "max_attribute_rho": 0.00012946428571428573,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 62.3609564462324,
+          "sensitivity": 0.5590169943749478,
+          "epsilon_select": 0.005976143046671968,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 3168.5510398944534,
+          "model_change_l1": 12728.616286314373,
+          "candidate_count": 170,
+          "model_limit_mib": 2.085714285714286,
+          "model_size_mib": 0.00214385986328125,
+          "proposed_acquisition_clock": 0.0006517857142857143
+        },
+        {
+          "round": 3,
+          "clique": [
+            "occupation",
+            "sex"
+          ],
+          "rho_select": 4.464285714285714e-06,
+          "rho_measure": 4.017857142857143e-05,
+          "rho_spent": 0.0006964285714285715,
+          "scalar_rho": 0.0006964285714285715,
+          "max_attribute_rho": 0.00017410714285714287,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 46.86233489032058,
+          "sensitivity": 0.42008402520840377,
+          "epsilon_select": 0.005976143046671968,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 4349.15988937952,
+          "model_change_l1": 9856.435959551929,
+          "candidate_count": 170,
+          "model_limit_mib": 2.2285714285714286,
+          "model_size_mib": 0.00225830078125,
+          "proposed_acquisition_clock": 0.0006964285714285715
+        },
+        {
+          "round": 4,
+          "clique": [
+            "age",
+            "marital.status"
+          ],
+          "rho_select": 4.464285714285714e-06,
+          "rho_measure": 4.017857142857143e-05,
+          "rho_spent": 0.0007410714285714286,
+          "scalar_rho": 0.0007410714285714286,
+          "max_attribute_rho": 0.00017857142857142857,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 56.073529317813154,
+          "sensitivity": 0.5026551485025087,
+          "epsilon_select": 0.005976143046671968,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 15542.785826542604,
+          "model_change_l1": 16928.178063999607,
+          "candidate_count": 170,
+          "model_limit_mib": 2.3714285714285714,
+          "model_size_mib": 0.00299072265625,
+          "proposed_acquisition_clock": 0.0007410714285714286
+        },
+        {
+          "round": 5,
+          "clique": [
+            "occupation",
+            "income"
+          ],
+          "rho_select": 4.464285714285714e-06,
+          "rho_measure": 4.017857142857143e-05,
+          "rho_spent": 0.0007857142857142857,
+          "scalar_rho": 0.0007857142857142857,
+          "max_attribute_rho": 0.0001830357142857143,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 46.86233489032058,
+          "sensitivity": 0.42008402520840377,
+          "epsilon_select": 0.005976143046671968,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 4349.15988937952,
+          "model_change_l1": 7852.634828002592,
+          "candidate_count": 170,
+          "model_limit_mib": 2.5142857142857142,
+          "model_size_mib": 0.0032196044921875,
+          "proposed_acquisition_clock": 0.0007857142857142857
+        },
+        {
+          "round": 6,
+          "clique": [
+            "education.num",
+            "income"
+          ],
+          "rho_select": 4.464285714285714e-06,
+          "rho_measure": 4.017857142857143e-05,
+          "rho_spent": 0.0008303571428571429,
+          "scalar_rho": 0.0008303571428571429,
+          "max_attribute_rho": 0.0001875,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 84.4110316465886,
+          "sensitivity": 0.7566785997557518,
+          "epsilon_select": 0.005976143046671968,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 4637.858973659709,
+          "model_change_l1": 8584.65623551784,
+          "candidate_count": 170,
+          "model_limit_mib": 2.657142857142857,
+          "model_size_mib": 0.0033416748046875,
+          "proposed_acquisition_clock": 0.0008303571428571429
+        },
+        {
+          "round": 7,
+          "clique": [
+            "race",
+            "sex"
+          ],
+          "rho_select": 4.464285714285714e-06,
+          "rho_measure": 4.017857142857143e-05,
+          "rho_spent": 0.000875,
+          "scalar_rho": 0.0008749999999999999,
+          "max_attribute_rho": 0.00023214285714285717,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 73.02967433402218,
+          "sensitivity": 0.6546536707079773,
+          "epsilon_select": 0.005976143046671968,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 1315.37595785923,
+          "model_change_l1": 1623.1933450172662,
+          "candidate_count": 170,
+          "model_limit_mib": 2.8,
+          "model_size_mib": 0.00337982177734375,
+          "proposed_acquisition_clock": 0.000875
+        },
+        {
+          "round": 8,
+          "clique": [
+            "workclass",
+            "income"
+          ],
+          "rho_select": 4.464285714285714e-06,
+          "rho_measure": 4.017857142857143e-05,
+          "rho_spent": 0.0009196428571428572,
+          "scalar_rho": 0.0009196428571428573,
+          "max_attribute_rho": 0.00023660714285714284,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 58.257526500353606,
+          "sensitivity": 0.5222329678670942,
+          "epsilon_select": 0.005976143046671968,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 2517.613287970486,
+          "model_change_l1": 3563.729543283443,
+          "candidate_count": 170,
+          "model_limit_mib": 2.9428571428571426,
+          "model_size_mib": 0.003448486328125,
+          "proposed_acquisition_clock": 0.0009196428571428572
+        },
+        {
+          "round": 9,
+          "clique": [
+            "sex",
+            "hours.per.week"
+          ],
+          "rho_select": 4.464285714285714e-06,
+          "rho_measure": 4.017857142857143e-05,
+          "rho_spent": 0.0009642857142857143,
+          "scalar_rho": 0.0009642857142857144,
+          "max_attribute_rho": 0.00028125000000000003,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 84.41103128035223,
+          "sensitivity": 0.7566785964727305,
+          "epsilon_select": 0.005976143046671968,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 5842.657006150126,
+          "model_change_l1": 6399.558641351493,
+          "candidate_count": 170,
+          "model_limit_mib": 3.085714285714286,
+          "model_size_mib": 0.00360107421875,
+          "proposed_acquisition_clock": 0.0009642857142857143
+        },
+        {
+          "round": 10,
+          "clique": [
+            "capital.gain"
+          ],
+          "rho_select": 4.464285714285714e-06,
+          "rho_measure": 4.017857142857143e-05,
+          "rho_spent": 0.0010089285714285714,
+          "scalar_rho": 0.0010089285714285714,
+          "max_attribute_rho": 0.00028571428571428574,
+          "final_round": false,
+          "annealed": true,
+          "measurement_stddev": 111.55467020454351,
+          "sensitivity": 1.0000000000000009,
+          "epsilon_select": 0.005976143046671968,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 1221.8914417008175,
+          "model_change_l1": 139.92149596298395,
+          "candidate_count": 170,
+          "model_limit_mib": 3.2285714285714286,
+          "model_size_mib": 0.00360107421875,
+          "proposed_acquisition_clock": 0.0010089285714285714
+        },
+        {
+          "round": 11,
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "rho_select": 1.7857142857142855e-05,
+          "rho_measure": 0.00016071428571428573,
+          "rho_spent": 0.0011875,
+          "scalar_rho": 0.0011875,
+          "max_attribute_rho": 0.00034375000000000003,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 16.97250257391113,
+          "sensitivity": 0.3042903097251032,
+          "epsilon_select": 0.011952286093343936,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 8576.366833652044,
+          "model_change_l1": 13202.410613419277,
+          "candidate_count": 170,
+          "model_limit_mib": 3.8,
+          "model_size_mib": 0.005523681640625,
+          "proposed_acquisition_clock": 0.0011875
+        },
+        {
+          "round": 12,
+          "clique": [
+            "age",
+            "income"
+          ],
+          "rho_select": 1.7857142857142855e-05,
+          "rho_measure": 0.00016071428571428573,
+          "rho_spent": 0.0013660714285714285,
+          "scalar_rho": 0.0013660714285714285,
+          "max_attribute_rho": 0.00044196428571428577,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 42.2055158232943,
+          "sensitivity": 0.7566785997557518,
+          "epsilon_select": 0.011952286093343936,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 2318.9294868298543,
+          "model_change_l1": 5035.006654290943,
+          "candidate_count": 170,
+          "model_limit_mib": 4.371428571428571,
+          "model_size_mib": 0.0068359375,
+          "proposed_acquisition_clock": 0.0013660714285714285
+        },
+        {
+          "round": 13,
+          "clique": [
+            "age",
+            "relationship"
+          ],
+          "rho_select": 1.7857142857142855e-05,
+          "rho_measure": 0.00016071428571428573,
+          "rho_spent": 0.001544642857142857,
+          "scalar_rho": 0.0015446428571428573,
+          "max_attribute_rho": 0.0005,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 29.50936756072183,
+          "sensitivity": 0.5290566052790853,
+          "epsilon_select": 0.011952286093343936,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 6636.714863303443,
+          "model_change_l1": 8181.155421600101,
+          "candidate_count": 170,
+          "model_limit_mib": 4.942857142857142,
+          "model_size_mib": 0.015380859375,
+          "proposed_acquisition_clock": 0.001544642857142857
+        },
+        {
+          "round": 14,
+          "clique": [
+            "hours.per.week",
+            "income"
+          ],
+          "rho_select": 1.7857142857142855e-05,
+          "rho_measure": 0.00016071428571428573,
+          "rho_spent": 0.0017232142857142856,
+          "scalar_rho": 0.0017232142857142858,
+          "max_attribute_rho": 0.0006383928571428571,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 42.20551564017614,
+          "sensitivity": 0.7566785964727308,
+          "epsilon_select": 0.011952286093343936,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 2921.328503075065,
+          "model_change_l1": 5376.993663908841,
+          "candidate_count": 170,
+          "model_limit_mib": 5.514285714285714,
+          "model_size_mib": 0.01568603515625,
+          "proposed_acquisition_clock": 0.0017232142857142856
+        },
+        {
+          "round": 15,
+          "clique": [
+            "sex",
+            "hours.per.week"
+          ],
+          "rho_select": 1.7857142857142855e-05,
+          "rho_measure": 0.00016071428571428573,
+          "rho_spent": 0.0019017857142857141,
+          "scalar_rho": 0.0019017857142857141,
+          "max_attribute_rho": 0.00065625,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 42.20551564017612,
+          "sensitivity": 0.7566785964727305,
+          "epsilon_select": 0.011952286093343936,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 2921.328503075063,
+          "model_change_l1": 3139.226133312105,
+          "candidate_count": 170,
+          "model_limit_mib": 6.085714285714285,
+          "model_size_mib": 0.01568603515625,
+          "proposed_acquisition_clock": 0.0019017857142857141
+        },
+        {
+          "round": 16,
+          "clique": [
+            "capital.gain",
+            "income"
+          ],
+          "rho_select": 1.7857142857142855e-05,
+          "rho_measure": 0.00016071428571428573,
+          "rho_spent": 0.002080357142857143,
+          "scalar_rho": 0.002080357142857143,
+          "max_attribute_rho": 0.0008348214285714286,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 47.72306990716986,
+          "sensitivity": 0.8555996771747202,
+          "epsilon_select": 0.011952286093343936,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 1282.7359720655136,
+          "model_change_l1": 2190.7350507196293,
+          "candidate_count": 170,
+          "model_limit_mib": 6.6571428571428575,
+          "model_size_mib": 0.0157623291015625,
+          "proposed_acquisition_clock": 0.002080357142857143
+        },
+        {
+          "round": 17,
+          "clique": [
+            "marital.status",
+            "relationship"
+          ],
+          "rho_select": 1.7857142857142855e-05,
+          "rho_measure": 0.00016071428571428573,
+          "rho_spent": 0.0022589285714285715,
+          "scalar_rho": 0.0022589285714285715,
+          "max_attribute_rho": 0.0008526785714285715,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 23.630585231952328,
+          "sensitivity": 0.42365927286816357,
+          "epsilon_select": 0.011952286093343936,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 2629.17637867993,
+          "model_change_l1": 2948.329747429607,
+          "candidate_count": 170,
+          "model_limit_mib": 7.228571428571429,
+          "model_size_mib": 0.0157623291015625,
+          "proposed_acquisition_clock": 0.0022589285714285715
+        },
+        {
+          "round": 18,
+          "clique": [
+            "occupation",
+            "income"
+          ],
+          "rho_select": 1.7857142857142855e-05,
+          "rho_measure": 0.00016071428571428573,
+          "rho_spent": 0.0024375,
+          "scalar_rho": 0.0024375,
+          "max_attribute_rho": 0.00103125,
+          "final_round": false,
+          "annealed": true,
+          "measurement_stddev": 23.43116744516029,
+          "sensitivity": 0.42008402520840377,
+          "epsilon_select": 0.011952286093343936,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 2174.57994468976,
+          "model_change_l1": 1295.7237706090016,
+          "candidate_count": 170,
+          "model_limit_mib": 7.8,
+          "model_size_mib": 0.0157623291015625,
+          "proposed_acquisition_clock": 0.0024375
+        },
+        {
+          "round": 19,
+          "clique": [
+            "education.num",
+            "occupation"
+          ],
+          "rho_select": 7.142857142857142e-05,
+          "rho_measure": 0.0006428571428571429,
+          "rho_spent": 0.003151785714285714,
+          "scalar_rho": 0.003151785714285714,
+          "max_attribute_rho": 0.00134375,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 10.5211735130443,
+          "sensitivity": 0.37725622759685384,
+          "epsilon_select": 0.023904572186687872,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 8457.571490410395,
+          "model_change_l1": 13942.662591282751,
+          "candidate_count": 170,
+          "model_limit_mib": 10.085714285714285,
+          "model_size_mib": 0.0191802978515625,
+          "proposed_acquisition_clock": 0.003151785714285714
+        },
+        {
+          "round": 20,
+          "clique": [
+            "occupation",
+            "relationship"
+          ],
+          "rho_select": 7.142857142857142e-05,
+          "rho_measure": 0.0006428571428571429,
+          "rho_spent": 0.0038660714285714283,
+          "scalar_rho": 0.003866071428571429,
+          "max_attribute_rho": 0.002058035714285714,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 9.296222517045399,
+          "sensitivity": 0.3333333333333374,
+          "epsilon_select": 0.023904572186687872,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 2910.658288776258,
+          "model_change_l1": 6211.809475272442,
+          "candidate_count": 170,
+          "model_limit_mib": 12.37142857142857,
+          "model_size_mib": 0.0214691162109375,
+          "proposed_acquisition_clock": 0.0038660714285714283
+        },
+        {
+          "round": 21,
+          "clique": [
+            "workclass",
+            "sex"
+          ],
+          "rho_select": 7.142857142857142e-05,
+          "rho_measure": 0.0006428571428571429,
+          "rho_spent": 0.004580357142857143,
+          "scalar_rho": 0.004580357142857143,
+          "max_attribute_rho": 0.0021294642857142857,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 14.564381625088402,
+          "sensitivity": 0.5222329678670942,
+          "epsilon_select": 0.023904572186687872,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 629.4033219926215,
+          "model_change_l1": 2198.6731027653263,
+          "candidate_count": 170,
+          "model_limit_mib": 14.657142857142857,
+          "model_size_mib": 0.023529052734375,
+          "proposed_acquisition_clock": 0.004580357142857143
+        },
+        {
+          "round": 22,
+          "clique": [
+            "relationship",
+            "race"
+          ],
+          "rho_select": 7.142857142857142e-05,
+          "rho_measure": 0.0006428571428571429,
+          "rho_spent": 0.005294642857142857,
+          "scalar_rho": 0.005294642857142857,
+          "max_attribute_rho": 0.002200892857142857,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 13.026778945578636,
+          "sensitivity": 0.4670993664969153,
+          "epsilon_select": 0.023904572186687872,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 937.134614011962,
+          "model_change_l1": 2544.107284313892,
+          "candidate_count": 170,
+          "model_limit_mib": 16.942857142857143,
+          "model_size_mib": 0.0239105224609375,
+          "proposed_acquisition_clock": 0.005294642857142857
+        },
+        {
+          "round": 23,
+          "clique": [
+            "education.num",
+            "relationship"
+          ],
+          "rho_select": 7.142857142857142e-05,
+          "rho_measure": 0.0006428571428571429,
+          "rho_spent": 0.006008928571428571,
+          "scalar_rho": 0.006008928571428571,
+          "max_attribute_rho": 0.0029151785714285716,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 14.754683780360915,
+          "sensitivity": 0.5290566052790853,
+          "epsilon_select": 0.023904572186687872,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 3318.3574316517215,
+          "model_change_l1": 5312.555584382571,
+          "candidate_count": 170,
+          "model_limit_mib": 19.228571428571428,
+          "model_size_mib": 0.0422210693359375,
+          "proposed_acquisition_clock": 0.006008928571428571
+        },
+        {
+          "round": 24,
+          "clique": [
+            "marital.status",
+            "sex"
+          ],
+          "rho_select": 7.142857142857142e-05,
+          "rho_measure": 0.0006428571428571429,
+          "rho_spent": 0.0067232142857142855,
+          "scalar_rho": 0.006723214285714286,
+          "max_attribute_rho": 0.002986607142857143,
+          "final_round": false,
+          "annealed": true,
+          "measurement_stddev": 16.101529717988267,
+          "sensitivity": 0.5773502691896258,
+          "epsilon_select": 0.023904572186687872,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 478.2124044237577,
+          "model_change_l1": 355.49103052646103,
+          "candidate_count": 170,
+          "model_limit_mib": 21.514285714285712,
+          "model_size_mib": 0.0422210693359375,
+          "proposed_acquisition_clock": 0.0067232142857142855
+        },
+        {
+          "round": 25,
+          "clique": [
+            "occupation",
+            "hours.per.week"
+          ],
+          "rho_select": 0.0002857142857142857,
+          "rho_measure": 0.0025714285714285717,
+          "rho_spent": 0.009580357142857142,
+          "scalar_rho": 0.009580357142857144,
+          "max_attribute_rho": 0.005200892857142857,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 5.260586756521395,
+          "sensitivity": 0.3772562275967997,
+          "epsilon_select": 0.047809144373375745,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 5297.254315700904,
+          "model_change_l1": 8894.384893289836,
+          "candidate_count": 170,
+          "model_limit_mib": 30.657142857142855,
+          "model_size_mib": 0.0507659912109375,
+          "proposed_acquisition_clock": 0.009580357142857142
+        },
+        {
+          "round": 26,
+          "clique": [
+            "age",
+            "marital.status"
+          ],
+          "rho_select": 0.0002857142857142857,
+          "rho_measure": 0.0025714285714285717,
+          "rho_spent": 0.012437499999999999,
+          "scalar_rho": 0.012437499999999999,
+          "max_attribute_rho": 0.005486607142857143,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 7.009191164726644,
+          "sensitivity": 0.5026551485025087,
+          "epsilon_select": 0.047809144373375745,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 1942.8482283178255,
+          "model_change_l1": 3581.340293766495,
+          "candidate_count": 170,
+          "model_limit_mib": 32.0,
+          "model_size_mib": 0.0507659912109375,
+          "proposed_acquisition_clock": 0.012437499999999999
+        },
+        {
+          "round": 27,
+          "clique": [
+            "age",
+            "workclass"
+          ],
+          "rho_select": 0.0002857142857142857,
+          "rho_measure": 0.0025714285714285717,
+          "rho_spent": 0.015294642857142856,
+          "scalar_rho": 0.015294642857142857,
+          "max_attribute_rho": 0.0070178571428571425,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 6.4139459656975015,
+          "sensitivity": 0.45996790301559415,
+          "epsilon_select": 0.047809144373375745,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 2512.2117170661354,
+          "model_change_l1": 5410.511124658528,
+          "candidate_count": 170,
+          "model_limit_mib": 32.0,
+          "model_size_mib": 0.0937042236328125,
+          "proposed_acquisition_clock": 0.015294642857142856
+        },
+        {
+          "round": 28,
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "rho_select": 0.0002857142857142857,
+          "rho_measure": 0.0025714285714285717,
+          "rho_spent": 0.018151785714285714,
+          "scalar_rho": 0.018151785714285714,
+          "max_attribute_rho": 0.008629464285714285,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 5.472591744860662,
+          "sensitivity": 0.39245989323988145,
+          "epsilon_select": 0.047809144373375745,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 1048.4966908709328,
+          "model_change_l1": 2278.7906057911355,
+          "candidate_count": 170,
+          "model_limit_mib": 32.0,
+          "model_size_mib": 0.0937042236328125,
+          "proposed_acquisition_clock": 0.018151785714285714
+        },
+        {
+          "round": 29,
+          "clique": [
+            "relationship",
+            "hours.per.week"
+          ],
+          "rho_select": 0.0002857142857142857,
+          "rho_measure": 0.0025714285714285717,
+          "rho_spent": 0.02100892857142857,
+          "scalar_rho": 0.02100892857142857,
+          "max_attribute_rho": 0.008915178571428572,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 7.3773418901787435,
+          "sensitivity": 0.5290566052789624,
+          "epsilon_select": 0.047809144373375745,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 2082.9899537890005,
+          "model_change_l1": 3972.2931257543532,
+          "candidate_count": 129,
+          "model_limit_mib": 32.0,
+          "model_size_mib": 0.1394805908203125,
+          "proposed_acquisition_clock": 0.02100892857142857
+        },
+        {
+          "round": 30,
+          "clique": [
+            "education.num",
+            "sex",
+            "income"
+          ],
+          "rho_select": 0.0002857142857142857,
+          "rho_measure": 0.0025714285714285717,
+          "rho_spent": 0.023866071428571427,
+          "scalar_rho": 0.023866071428571427,
+          "max_attribute_rho": 0.009200892857142857,
+          "final_round": false,
+          "annealed": false,
+          "measurement_stddev": 9.483760204937024,
+          "sensitivity": 0.6801156912604646,
+          "epsilon_select": 0.047809144373375745,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 1147.9065886993037,
+          "model_change_l1": 2413.3128682662987,
+          "candidate_count": 112,
+          "model_limit_mib": 32.0,
+          "model_size_mib": 0.1614532470703125,
+          "proposed_acquisition_clock": 0.023866071428571427
+        },
+        {
+          "round": 31,
+          "clique": [
+            "race",
+            "native.country"
+          ],
+          "rho_select": 0.0002857142857142857,
+          "rho_measure": 0.0025714285714285717,
+          "rho_spent": 0.026723214285714284,
+          "scalar_rho": 0.026723214285714288,
+          "max_attribute_rho": 0.009486607142857144,
+          "final_round": false,
+          "annealed": true,
+          "measurement_stddev": 3.1510439562447234,
+          "sensitivity": 0.22597307314643558,
+          "epsilon_select": 0.047809144373375745,
+          "select_sensitivity": 312,
+          "expected_cell_l1": 3541.9540788805266,
+          "model_change_l1": 3331.3800674236163,
+          "candidate_count": 36,
+          "model_limit_mib": 32.0,
+          "model_size_mib": 0.1627349853515625,
+          "proposed_acquisition_clock": 0.026723214285714284
+        },
+        {
+          "round": 32,
+          "clique": [
+            "capital.loss",
+            "income"
+          ],
+          "rho_select": 0.0005133928571428571,
+          "rho_measure": 0.0008839285714285715,
+          "rho_spent": 0.028120535714285712,
+          "scalar_rho": 0.028120535714285712,
+          "max_attribute_rho": 0.01,
+          "final_round": true,
+          "annealed": false,
+          "measurement_stddev": 17.996599747644453,
+          "sensitivity": 0.7566831126371613,
+          "epsilon_select": 0.06408699444616557,
+          "select_sensitivity": 468,
+          "expected_cell_l1": 603.5027413564602,
+          "model_change_l1": 1612.965650243495,
+          "candidate_count": 149,
+          "model_limit_mib": 32.0,
+          "model_size_mib": 0.162811279296875,
+          "proposed_acquisition_clock": 0.031857142857142855
+        }
+      ],
+      "rho_used": 0.028120535714285712,
+      "accounting": {
+        "mode": "attribute",
+        "rho": 0.01,
+        "names": [
+          "age",
+          "workclass",
+          "fnlwgt",
+          "education.num",
+          "marital.status",
+          "occupation",
+          "relationship",
+          "race",
+          "sex",
+          "capital.gain",
+          "capital.loss",
+          "hours.per.week",
+          "native.country",
+          "income"
+        ],
+        "events": [
+          {
+            "kind": "warm",
+            "clique": [
+              "age"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "warm",
+            "clique": [
+              "workclass"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "warm",
+            "clique": [
+              "fnlwgt"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "warm",
+            "clique": [
+              "education.num"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "warm",
+            "clique": [
+              "marital.status"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "warm",
+            "clique": [
+              "occupation"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "warm",
+            "clique": [
+              "relationship"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "warm",
+            "clique": [
+              "race"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "warm",
+            "clique": [
+              "sex"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "warm",
+            "clique": [
+              "capital.gain"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "warm",
+            "clique": [
+              "capital.loss"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "warm",
+            "clique": [
+              "hours.per.week"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "warm",
+            "clique": [
+              "native.country"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "warm",
+            "clique": [
+              "income"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              2240
+            ],
+            "rho": 4.464285714285714e-06
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "marital.status",
+              "relationship",
+              "sex"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              2240
+            ],
+            "rho": 4.464285714285714e-06
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "relationship",
+              "sex",
+              "income"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              2240
+            ],
+            "rho": 4.464285714285714e-06
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "occupation",
+              "sex"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              2240
+            ],
+            "rho": 4.464285714285714e-06
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "age",
+              "marital.status"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              2240
+            ],
+            "rho": 4.464285714285714e-06
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "occupation",
+              "income"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              2240
+            ],
+            "rho": 4.464285714285714e-06
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "education.num",
+              "income"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              2240
+            ],
+            "rho": 4.464285714285714e-06
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "race",
+              "sex"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              2240
+            ],
+            "rho": 4.464285714285714e-06
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "workclass",
+              "income"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              2240
+            ],
+            "rho": 4.464285714285714e-06
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "sex",
+              "hours.per.week"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              2240
+            ],
+            "rho": 4.464285714285714e-06
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "capital.gain"
+            ],
+            "units": [
+              9,
+              2240
+            ],
+            "rho": 4.017857142857143e-05
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              560
+            ],
+            "rho": 1.7857142857142855e-05
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "workclass",
+              "occupation"
+            ],
+            "units": [
+              9,
+              560
+            ],
+            "rho": 0.00016071428571428573
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              560
+            ],
+            "rho": 1.7857142857142855e-05
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "age",
+              "income"
+            ],
+            "units": [
+              9,
+              560
+            ],
+            "rho": 0.00016071428571428573
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              560
+            ],
+            "rho": 1.7857142857142855e-05
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "age",
+              "relationship"
+            ],
+            "units": [
+              9,
+              560
+            ],
+            "rho": 0.00016071428571428573
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              560
+            ],
+            "rho": 1.7857142857142855e-05
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "hours.per.week",
+              "income"
+            ],
+            "units": [
+              9,
+              560
+            ],
+            "rho": 0.00016071428571428573
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              560
+            ],
+            "rho": 1.7857142857142855e-05
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "sex",
+              "hours.per.week"
+            ],
+            "units": [
+              9,
+              560
+            ],
+            "rho": 0.00016071428571428573
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              560
+            ],
+            "rho": 1.7857142857142855e-05
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "capital.gain",
+              "income"
+            ],
+            "units": [
+              9,
+              560
+            ],
+            "rho": 0.00016071428571428573
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              560
+            ],
+            "rho": 1.7857142857142855e-05
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "marital.status",
+              "relationship"
+            ],
+            "units": [
+              9,
+              560
+            ],
+            "rho": 0.00016071428571428573
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              560
+            ],
+            "rho": 1.7857142857142855e-05
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "occupation",
+              "income"
+            ],
+            "units": [
+              9,
+              560
+            ],
+            "rho": 0.00016071428571428573
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              140
+            ],
+            "rho": 7.142857142857142e-05
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "education.num",
+              "occupation"
+            ],
+            "units": [
+              9,
+              140
+            ],
+            "rho": 0.0006428571428571429
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              140
+            ],
+            "rho": 7.142857142857142e-05
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "occupation",
+              "relationship"
+            ],
+            "units": [
+              9,
+              140
+            ],
+            "rho": 0.0006428571428571429
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              140
+            ],
+            "rho": 7.142857142857142e-05
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "workclass",
+              "sex"
+            ],
+            "units": [
+              9,
+              140
+            ],
+            "rho": 0.0006428571428571429
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              140
+            ],
+            "rho": 7.142857142857142e-05
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "relationship",
+              "race"
+            ],
+            "units": [
+              9,
+              140
+            ],
+            "rho": 0.0006428571428571429
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              140
+            ],
+            "rho": 7.142857142857142e-05
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "education.num",
+              "relationship"
+            ],
+            "units": [
+              9,
+              140
+            ],
+            "rho": 0.0006428571428571429
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              140
+            ],
+            "rho": 7.142857142857142e-05
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "marital.status",
+              "sex"
+            ],
+            "units": [
+              9,
+              140
+            ],
+            "rho": 0.0006428571428571429
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              35
+            ],
+            "rho": 0.0002857142857142857
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "occupation",
+              "hours.per.week"
+            ],
+            "units": [
+              9,
+              35
+            ],
+            "rho": 0.0025714285714285717
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              35
+            ],
+            "rho": 0.0002857142857142857
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "age",
+              "marital.status"
+            ],
+            "units": [
+              9,
+              35
+            ],
+            "rho": 0.0025714285714285717
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              35
+            ],
+            "rho": 0.0002857142857142857
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "age",
+              "workclass"
+            ],
+            "units": [
+              9,
+              35
+            ],
+            "rho": 0.0025714285714285717
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              35
+            ],
+            "rho": 0.0002857142857142857
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "occupation",
+              "sex",
+              "income"
+            ],
+            "units": [
+              9,
+              35
+            ],
+            "rho": 0.0025714285714285717
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              35
+            ],
+            "rho": 0.0002857142857142857
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "relationship",
+              "hours.per.week"
+            ],
+            "units": [
+              9,
+              35
+            ],
+            "rho": 0.0025714285714285717
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              35
+            ],
+            "rho": 0.0002857142857142857
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "education.num",
+              "sex",
+              "income"
+            ],
+            "units": [
+              9,
+              35
+            ],
+            "rho": 0.0025714285714285717
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              1,
+              35
+            ],
+            "rho": 0.0002857142857142857
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "race",
+              "native.country"
+            ],
+            "units": [
+              9,
+              35
+            ],
+            "rho": 0.0025714285714285717
+          },
+          {
+            "kind": "select",
+            "clique": [
+              "age",
+              "workclass",
+              "fnlwgt",
+              "education.num",
+              "marital.status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital.gain",
+              "capital.loss",
+              "hours.per.week",
+              "native.country",
+              "income"
+            ],
+            "units": [
+              23,
+              448
+            ],
+            "rho": 0.0005133928571428571
+          },
+          {
+            "kind": "measure",
+            "clique": [
+              "capital.loss",
+              "income"
+            ],
+            "units": [
+              99,
+              1120
+            ],
+            "rho": 0.0008839285714285715
+          }
+        ],
+        "scalar_units": [
+          6299,
+          2240
+        ],
+        "attribute_units": {
+          "age": [
+            1943,
+            2240
+          ],
+          "workclass": [
+            295,
+            448
+          ],
+          "fnlwgt": [
+            71,
+            224
+          ],
+          "education.num": [
+            1583,
+            2240
+          ],
+          "marital.status": [
+            53,
+            80
+          ],
+          "occupation": [
+            1,
+            1
+          ],
+          "relationship": [
+            113,
+            140
+          ],
+          "race": [
+            1439,
+            2240
+          ],
+          "sex": [
+            2231,
+            2240
+          ],
+          "capital.gain": [
+            151,
+            448
+          ],
+          "capital.loss": [
+            227,
+            560
+          ],
+          "hours.per.week": [
+            1943,
+            2240
+          ],
+          "native.country": [
+            643,
+            1120
+          ],
+          "income": [
+            1,
+            1
+          ]
+        },
+        "scalar_rho": 0.028120535714285712,
+        "max_attribute_rho": 0.01,
+        "attribute_rho": {
+          "age": 0.008674107142857143,
+          "workclass": 0.0065848214285714295,
+          "fnlwgt": 0.003169642857142857,
+          "education.num": 0.007066964285714286,
+          "marital.status": 0.006625,
+          "occupation": 0.01,
+          "relationship": 0.008071428571428571,
+          "race": 0.006424107142857143,
+          "sex": 0.009959821428571429,
+          "capital.gain": 0.003370535714285715,
+          "capital.loss": 0.004053571428571429,
+          "hours.per.week": 0.008674107142857143,
+          "native.country": 0.005741071428571428,
+          "income": 0.01
+        }
+      },
+      "releases": [
+        {
+          "clique": [
+            "age"
+          ],
+          "sha256": "1f5c626ece636fce11cbde530d62291f39f23876b6c2803caf916b8576b0c84a",
+          "stddev": 87.6988576766226,
+          "sensitivity": 0.786151377757834
+        },
+        {
+          "clique": [
+            "workclass"
+          ],
+          "sha256": "3d153e2f69f30775c31aa0f0ad5746bc7b98185a3a892267a6cd3a9b60842e75",
+          "stddev": 52.58737584977448,
+          "sensitivity": 0.47140452079103273
+        },
+        {
+          "clique": [
+            "fnlwgt"
+          ],
+          "sha256": "c7c95facb450cb4bdd53c5a5f41c06b62b04a18442eb7eeffa5c32ce8d556ee5",
+          "stddev": 87.69885767657678,
+          "sensitivity": 0.7861513777574233
+        },
+        {
+          "clique": [
+            "education.num"
+          ],
+          "sha256": "8cfcf3c72a255add70b6f37d260bd55987c1aeddf4d1c06b2281401faf047efa",
+          "stddev": 87.6988576766226,
+          "sensitivity": 0.786151377757834
+        },
+        {
+          "clique": [
+            "marital.status"
+          ],
+          "sha256": "77b12b28d13ee38acf481f8e4d88cd7371bb9135477d8670d235827e79cb8913",
+          "stddev": 59.628479399994426,
+          "sensitivity": 0.534522483824849
+        },
+        {
+          "clique": [
+            "occupation"
+          ],
+          "sha256": "5ce80a1c2a82f0d5aa4b00c688d8a22ed35a9ed1a45b41cd5e77bea437d9266b",
+          "stddev": 40.734006177385446,
+          "sensitivity": 0.36514837167011255
+        },
+        {
+          "clique": [
+            "relationship"
+          ],
+          "sha256": "473c200903fb56719a4ebaf13ed777a353abc7866bcfa41e0bec59c68a48b87d",
+          "stddev": 64.40611887195313,
+          "sensitivity": 0.5773502691896263
+        },
+        {
+          "clique": [
+            "race"
+          ],
+          "sha256": "53b36033bf513313f0853aec42f2734661766b3bd3fb2e97c2f6ad7e792058b4",
+          "stddev": 70.55336829505578,
+          "sensitivity": 0.6324555320336761
+        },
+        {
+          "clique": [
+            "sex"
+          ],
+          "sha256": "00fdd818f280e6dd11acd2c999afdc74a032a24e717d574b4e02aaf2059e2bec",
+          "stddev": 111.55467020454341,
+          "sensitivity": 1.0
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "sha256": "2933f5c026c96032f9b96946ce8e1bf373eba3e825feb8e619a616046565e726",
+          "stddev": 111.55467020454351,
+          "sensitivity": 1.0000000000000009
+        },
+        {
+          "clique": [
+            "capital.loss"
+          ],
+          "sha256": "713eeee014dabf1760f63a649af847bc947d2bf072ee407dbb593284560b7d1d",
+          "stddev": 87.69886242863267,
+          "sensitivity": 0.7861514203558719
+        },
+        {
+          "clique": [
+            "hours.per.week"
+          ],
+          "sha256": "499af8b36fe00cbf2a181780f8ee3a7bf06e63c8796b193f0a4c94b385de2e76",
+          "stddev": 87.69885767657678,
+          "sensitivity": 0.7861513777574233
+        },
+        {
+          "clique": [
+            "native.country"
+          ],
+          "sha256": "d0765183442ca5656b9266ca6ce555115cefe4e0b62359dab8711cc59e1d3761",
+          "stddev": 24.343224778007794,
+          "sensitivity": 0.21821789023599605
+        },
+        {
+          "clique": [
+            "income"
+          ],
+          "sha256": "3cc20b5e2c1e1e7bb055297c1cb30b1d9b0bdab27a6c2058a9aa3d493b58580d",
+          "stddev": 111.55467020454341,
+          "sensitivity": 1.0
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "sha256": "890a210c95c3c6071427c130edc5135ec4b0a3df4fd0d0b14fe1792a4a32e6d2",
+          "stddev": 47.40162001711469,
+          "sensitivity": 0.4249182927994001
+        },
+        {
+          "clique": [
+            "relationship",
+            "sex",
+            "income"
+          ],
+          "sha256": "b68570f405eefe4722b671ac29b456fbb19fa8369cab2e6f9bea4b9c9bf1659d",
+          "stddev": 62.3609564462324,
+          "sensitivity": 0.5590169943749478
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex"
+          ],
+          "sha256": "d1de5e6576709fca9e7b2e88d10f6d2721a2a4bff460c60d0db7af0988c9fba0",
+          "stddev": 46.86233489032058,
+          "sensitivity": 0.42008402520840377
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status"
+          ],
+          "sha256": "a963e34af46c0560c01695b99c4a9753b6c876b79d46d2a5c8e0e74103b162bb",
+          "stddev": 56.073529317813154,
+          "sensitivity": 0.5026551485025087
+        },
+        {
+          "clique": [
+            "occupation",
+            "income"
+          ],
+          "sha256": "6b750c28dc83a266f50b8e1679687160bcea5108308073c309d7ad57f84a6b38",
+          "stddev": 46.86233489032058,
+          "sensitivity": 0.42008402520840377
+        },
+        {
+          "clique": [
+            "education.num",
+            "income"
+          ],
+          "sha256": "77c487c55264aeb8781cc7bc1017158023a79faeaf243da0340f76686a7ea491",
+          "stddev": 84.4110316465886,
+          "sensitivity": 0.7566785997557518
+        },
+        {
+          "clique": [
+            "race",
+            "sex"
+          ],
+          "sha256": "7800ee904bc0671eca5b903677c47fdbf55923f359b8f7912849a387cc772f54",
+          "stddev": 73.02967433402218,
+          "sensitivity": 0.6546536707079773
+        },
+        {
+          "clique": [
+            "workclass",
+            "income"
+          ],
+          "sha256": "b04348bebf96a164ca8df2a5712afbbd3e01dc436c958cb029c35e29410bbd0a",
+          "stddev": 58.257526500353606,
+          "sensitivity": 0.5222329678670942
+        },
+        {
+          "clique": [
+            "sex",
+            "hours.per.week"
+          ],
+          "sha256": "7227839f8e19eb106c10849a9d330f8dd892bf21067f68ad18578e890b461881",
+          "stddev": 84.41103128035223,
+          "sensitivity": 0.7566785964727305
+        },
+        {
+          "clique": [
+            "capital.gain"
+          ],
+          "sha256": "8b6523c3301169a879405b1e77d16c748c4e8453cfb8ebcafc22b2f5464e602a",
+          "stddev": 111.55467020454351,
+          "sensitivity": 1.0000000000000009
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation"
+          ],
+          "sha256": "410c29a82678f99ad0c87de544710eac9e14b988a4308a4cd201302db01972d2",
+          "stddev": 16.97250257391113,
+          "sensitivity": 0.3042903097251032
+        },
+        {
+          "clique": [
+            "age",
+            "income"
+          ],
+          "sha256": "baee5a84dcedf7f27f41f3a2b51a8c18ca631d2c05975e4c4e696758568ca51d",
+          "stddev": 42.2055158232943,
+          "sensitivity": 0.7566785997557518
+        },
+        {
+          "clique": [
+            "age",
+            "relationship"
+          ],
+          "sha256": "cf1bf237b568c102fe9a94cf9feb3b5e9422ad08b509164e9f177e6a6bdd3822",
+          "stddev": 29.50936756072183,
+          "sensitivity": 0.5290566052790853
+        },
+        {
+          "clique": [
+            "hours.per.week",
+            "income"
+          ],
+          "sha256": "9055b22528ee1801741796cb716965e757053849f029510d0f57c0eed74788e4",
+          "stddev": 42.20551564017614,
+          "sensitivity": 0.7566785964727308
+        },
+        {
+          "clique": [
+            "sex",
+            "hours.per.week"
+          ],
+          "sha256": "cc3ec5b225429dfc4a0180c1d23ddcd47ce89036402f0edcf9c9ff05f7bef421",
+          "stddev": 42.20551564017612,
+          "sensitivity": 0.7566785964727305
+        },
+        {
+          "clique": [
+            "capital.gain",
+            "income"
+          ],
+          "sha256": "a6f9d2a5940d17713af01122ad20fb9fc8c291e6862915d8d3e8e1532cdf2ada",
+          "stddev": 47.72306990716986,
+          "sensitivity": 0.8555996771747202
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship"
+          ],
+          "sha256": "ac33c2f859390974d012747050850bdd1810fb9b889a6dff43e16f552c000c60",
+          "stddev": 23.630585231952328,
+          "sensitivity": 0.42365927286816357
+        },
+        {
+          "clique": [
+            "occupation",
+            "income"
+          ],
+          "sha256": "dff14e8da4a505cd201e253f590a717854ed8d05f2e06f68dde0b2b15190506d",
+          "stddev": 23.43116744516029,
+          "sensitivity": 0.42008402520840377
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation"
+          ],
+          "sha256": "7f7451d874fbcafc3b4b582c995457cbcaf05a37d4938d23404ae75d8fcf7244",
+          "stddev": 10.5211735130443,
+          "sensitivity": 0.37725622759685384
+        },
+        {
+          "clique": [
+            "occupation",
+            "relationship"
+          ],
+          "sha256": "50040d41e2ca0543331e00f2b9f1ecdbc4cdb5134af3db489542caab90d1a5cf",
+          "stddev": 9.296222517045399,
+          "sensitivity": 0.3333333333333374
+        },
+        {
+          "clique": [
+            "workclass",
+            "sex"
+          ],
+          "sha256": "af6d67ee3669274b904c09c41ef0b5c75deabfb8af1bf47b6f48f2624afad4b1",
+          "stddev": 14.564381625088402,
+          "sensitivity": 0.5222329678670942
+        },
+        {
+          "clique": [
+            "relationship",
+            "race"
+          ],
+          "sha256": "f67f8141b3ac1ff15691c78d404118fd712f8279c95d47834bf1ccccafa39432",
+          "stddev": 13.026778945578636,
+          "sensitivity": 0.4670993664969153
+        },
+        {
+          "clique": [
+            "education.num",
+            "relationship"
+          ],
+          "sha256": "b4245a1b98d140db83d0c387c4bd6b1a4de7c8dea986843c73803e72f4a8a786",
+          "stddev": 14.754683780360915,
+          "sensitivity": 0.5290566052790853
+        },
+        {
+          "clique": [
+            "marital.status",
+            "sex"
+          ],
+          "sha256": "7c7b1639fcd7e65103f308bf5fafb677157d0ff7d41ffa7d16e3b09e3e47fe62",
+          "stddev": 16.101529717988267,
+          "sensitivity": 0.5773502691896258
+        },
+        {
+          "clique": [
+            "occupation",
+            "hours.per.week"
+          ],
+          "sha256": "abd3f3bc7effaa47df7daef3c387bb87ae540a30f1c74c45972443efe73a8c19",
+          "stddev": 5.260586756521395,
+          "sensitivity": 0.3772562275967997
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status"
+          ],
+          "sha256": "15223bbee544ce14f075871a5be2b90d3ba59f00cfa105e1d22bbd72e841780b",
+          "stddev": 7.009191164726644,
+          "sensitivity": 0.5026551485025087
+        },
+        {
+          "clique": [
+            "age",
+            "workclass"
+          ],
+          "sha256": "a7f99af7de0079fc4fae5a0a256afaefb69fdf6d47d6123ec4d97f1cd7cf94cc",
+          "stddev": 6.4139459656975015,
+          "sensitivity": 0.45996790301559415
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "sha256": "8e3975a625aede9de1a83c16d7ea1991602c0bccdbd484805556687ed574baa5",
+          "stddev": 5.472591744860662,
+          "sensitivity": 0.39245989323988145
+        },
+        {
+          "clique": [
+            "relationship",
+            "hours.per.week"
+          ],
+          "sha256": "b56fa7921d2a369f1eae249d7859b8ff346fed96b6388710ea9ac7c8a427f4e6",
+          "stddev": 7.3773418901787435,
+          "sensitivity": 0.5290566052789624
+        },
+        {
+          "clique": [
+            "education.num",
+            "sex",
+            "income"
+          ],
+          "sha256": "c2b6f8c5d041419d19c040239c9ef8fa34d2c8efef277cbda9b539e19729cb68",
+          "stddev": 9.483760204937024,
+          "sensitivity": 0.6801156912604646
+        },
+        {
+          "clique": [
+            "race",
+            "native.country"
+          ],
+          "sha256": "d96663d79d158d784f72923139bb442db96ff48be9080f8d7d81518125605a38",
+          "stddev": 3.1510439562447234,
+          "sensitivity": 0.22597307314643558
+        },
+        {
+          "clique": [
+            "capital.loss",
+            "income"
+          ],
+          "sha256": "7fc123132435d462dd9ba84493a7e6a5e2a157821cc0b09d67e2690b4aadc7c7",
+          "stddev": 17.996599747644453,
+          "sensitivity": 0.7566831126371613
+        }
+      ]
+    },
+    "audit": {
+      "passed": true,
+      "events": 78,
+      "scalar_rho": 0.028120535714285712,
+      "max_attribute_rho": 0.01,
+      "noise_calibration_verified": true
+    },
+    "metrics": {
+      "workload_error": 0.11639422249874806,
+      "three_way_tables": [
+        {
+          "clique": [
+            "age",
+            "workclass",
+            "fnlwgt"
+          ],
+          "error": 0.17149378764032347
+        },
+        {
+          "clique": [
+            "age",
+            "workclass",
+            "education.num"
+          ],
+          "error": 0.24794601422621476
+        },
+        {
+          "clique": [
+            "age",
+            "workclass",
+            "marital.status"
+          ],
+          "error": 0.09947178271316766
+        },
+        {
+          "clique": [
+            "age",
+            "workclass",
+            "occupation"
+          ],
+          "error": 0.2307931379037375
+        },
+        {
+          "clique": [
+            "age",
+            "workclass",
+            "relationship"
+          ],
+          "error": 0.1613383329895063
+        },
+        {
+          "clique": [
+            "age",
+            "workclass",
+            "race"
+          ],
+          "error": 0.09437261855245453
+        },
+        {
+          "clique": [
+            "age",
+            "workclass",
+            "sex"
+          ],
+          "error": 0.09539528344014887
+        },
+        {
+          "clique": [
+            "age",
+            "workclass",
+            "capital.gain"
+          ],
+          "error": 0.06184426450436147
+        },
+        {
+          "clique": [
+            "age",
+            "workclass",
+            "capital.loss"
+          ],
+          "error": 0.06436018572198354
+        },
+        {
+          "clique": [
+            "age",
+            "workclass",
+            "hours.per.week"
+          ],
+          "error": 0.2763803950783757
+        },
+        {
+          "clique": [
+            "age",
+            "workclass",
+            "native.country"
+          ],
+          "error": 0.13216669130218478
+        },
+        {
+          "clique": [
+            "age",
+            "workclass",
+            "income"
+          ],
+          "error": 0.09541469559052089
+        },
+        {
+          "clique": [
+            "age",
+            "fnlwgt",
+            "education.num"
+          ],
+          "error": 0.2736496352789994
+        },
+        {
+          "clique": [
+            "age",
+            "fnlwgt",
+            "marital.status"
+          ],
+          "error": 0.15077889933134103
+        },
+        {
+          "clique": [
+            "age",
+            "fnlwgt",
+            "occupation"
+          ],
+          "error": 0.23256611452093506
+        },
+        {
+          "clique": [
+            "age",
+            "fnlwgt",
+            "relationship"
+          ],
+          "error": 0.1944980248577269
+        },
+        {
+          "clique": [
+            "age",
+            "fnlwgt",
+            "race"
+          ],
+          "error": 0.16503932703010823
+        },
+        {
+          "clique": [
+            "age",
+            "fnlwgt",
+            "sex"
+          ],
+          "error": 0.13625836005933437
+        },
+        {
+          "clique": [
+            "age",
+            "fnlwgt",
+            "capital.gain"
+          ],
+          "error": 0.11638481144326371
+        },
+        {
+          "clique": [
+            "age",
+            "fnlwgt",
+            "capital.loss"
+          ],
+          "error": 0.11937628045364382
+        },
+        {
+          "clique": [
+            "age",
+            "fnlwgt",
+            "hours.per.week"
+          ],
+          "error": 0.26016616876305587
+        },
+        {
+          "clique": [
+            "age",
+            "fnlwgt",
+            "native.country"
+          ],
+          "error": 0.19749998932408444
+        },
+        {
+          "clique": [
+            "age",
+            "fnlwgt",
+            "income"
+          ],
+          "error": 0.12165562862178957
+        },
+        {
+          "clique": [
+            "age",
+            "education.num",
+            "marital.status"
+          ],
+          "error": 0.2510616134693866
+        },
+        {
+          "clique": [
+            "age",
+            "education.num",
+            "occupation"
+          ],
+          "error": 0.33071985132188536
+        },
+        {
+          "clique": [
+            "age",
+            "education.num",
+            "relationship"
+          ],
+          "error": 0.28395638147414637
+        },
+        {
+          "clique": [
+            "age",
+            "education.num",
+            "race"
+          ],
+          "error": 0.2215047419006605
+        },
+        {
+          "clique": [
+            "age",
+            "education.num",
+            "sex"
+          ],
+          "error": 0.20383884917681264
+        },
+        {
+          "clique": [
+            "age",
+            "education.num",
+            "capital.gain"
+          ],
+          "error": 0.1944189677308228
+        },
+        {
+          "clique": [
+            "age",
+            "education.num",
+            "capital.loss"
+          ],
+          "error": 0.1925287603599417
+        },
+        {
+          "clique": [
+            "age",
+            "education.num",
+            "hours.per.week"
+          ],
+          "error": 0.31889128381012
+        },
+        {
+          "clique": [
+            "age",
+            "education.num",
+            "native.country"
+          ],
+          "error": 0.29082097615090574
+        },
+        {
+          "clique": [
+            "age",
+            "education.num",
+            "income"
+          ],
+          "error": 0.19944871112963872
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "occupation"
+          ],
+          "error": 0.19704064478650246
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "relationship"
+          ],
+          "error": 0.15862530361701332
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "race"
+          ],
+          "error": 0.09755997413736672
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "sex"
+          ],
+          "error": 0.08761712777902579
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "capital.gain"
+          ],
+          "error": 0.05470765296548185
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "capital.loss"
+          ],
+          "error": 0.059931169162202605
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "hours.per.week"
+          ],
+          "error": 0.21968946672697015
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "native.country"
+          ],
+          "error": 0.12647500725947308
+        },
+        {
+          "clique": [
+            "age",
+            "marital.status",
+            "income"
+          ],
+          "error": 0.06905539571866647
+        },
+        {
+          "clique": [
+            "age",
+            "occupation",
+            "relationship"
+          ],
+          "error": 0.2360321138913549
+        },
+        {
+          "clique": [
+            "age",
+            "occupation",
+            "race"
+          ],
+          "error": 0.18185395532992402
+        },
+        {
+          "clique": [
+            "age",
+            "occupation",
+            "sex"
+          ],
+          "error": 0.15434205845076204
+        },
+        {
+          "clique": [
+            "age",
+            "occupation",
+            "capital.gain"
+          ],
+          "error": 0.1385658862983453
+        },
+        {
+          "clique": [
+            "age",
+            "occupation",
+            "capital.loss"
+          ],
+          "error": 0.13982839074016695
+        },
+        {
+          "clique": [
+            "age",
+            "occupation",
+            "hours.per.week"
+          ],
+          "error": 0.3035815611865099
+        },
+        {
+          "clique": [
+            "age",
+            "occupation",
+            "native.country"
+          ],
+          "error": 0.23085043133251174
+        },
+        {
+          "clique": [
+            "age",
+            "occupation",
+            "income"
+          ],
+          "error": 0.14728374990601228
+        },
+        {
+          "clique": [
+            "age",
+            "relationship",
+            "race"
+          ],
+          "error": 0.13639549326374292
+        },
+        {
+          "clique": [
+            "age",
+            "relationship",
+            "sex"
+          ],
+          "error": 0.12459727546875998
+        },
+        {
+          "clique": [
+            "age",
+            "relationship",
+            "capital.gain"
+          ],
+          "error": 0.12186034179491359
+        },
+        {
+          "clique": [
+            "age",
+            "relationship",
+            "capital.loss"
+          ],
+          "error": 0.12263311951731608
+        },
+        {
+          "clique": [
+            "age",
+            "relationship",
+            "hours.per.week"
+          ],
+          "error": 0.257610410523658
+        },
+        {
+          "clique": [
+            "age",
+            "relationship",
+            "native.country"
+          ],
+          "error": 0.17747894166884026
+        },
+        {
+          "clique": [
+            "age",
+            "relationship",
+            "income"
+          ],
+          "error": 0.1299882549122033
+        },
+        {
+          "clique": [
+            "age",
+            "race",
+            "sex"
+          ],
+          "error": 0.0819175492523994
+        },
+        {
+          "clique": [
+            "age",
+            "race",
+            "capital.gain"
+          ],
+          "error": 0.04563750241544181
+        },
+        {
+          "clique": [
+            "age",
+            "race",
+            "capital.loss"
+          ],
+          "error": 0.051736200880018894
+        },
+        {
+          "clique": [
+            "age",
+            "race",
+            "hours.per.week"
+          ],
+          "error": 0.20200315018854814
+        },
+        {
+          "clique": [
+            "age",
+            "race",
+            "native.country"
+          ],
+          "error": 0.10525352656697744
+        },
+        {
+          "clique": [
+            "age",
+            "race",
+            "income"
+          ],
+          "error": 0.06574124997336703
+        },
+        {
+          "clique": [
+            "age",
+            "sex",
+            "capital.gain"
+          ],
+          "error": 0.06083206366540108
+        },
+        {
+          "clique": [
+            "age",
+            "sex",
+            "capital.loss"
+          ],
+          "error": 0.059514796033445894
+        },
+        {
+          "clique": [
+            "age",
+            "sex",
+            "hours.per.week"
+          ],
+          "error": 0.18869588956722178
+        },
+        {
+          "clique": [
+            "age",
+            "sex",
+            "native.country"
+          ],
+          "error": 0.10480178754469066
+        },
+        {
+          "clique": [
+            "age",
+            "sex",
+            "income"
+          ],
+          "error": 0.06765018128679037
+        },
+        {
+          "clique": [
+            "age",
+            "capital.gain",
+            "capital.loss"
+          ],
+          "error": 0.034823199059182144
+        },
+        {
+          "clique": [
+            "age",
+            "capital.gain",
+            "hours.per.week"
+          ],
+          "error": 0.18709122820043228
+        },
+        {
+          "clique": [
+            "age",
+            "capital.gain",
+            "native.country"
+          ],
+          "error": 0.07815143339544783
+        },
+        {
+          "clique": [
+            "age",
+            "capital.gain",
+            "income"
+          ],
+          "error": 0.04059638808636456
+        },
+        {
+          "clique": [
+            "age",
+            "capital.loss",
+            "hours.per.week"
+          ],
+          "error": 0.18379138477614995
+        },
+        {
+          "clique": [
+            "age",
+            "capital.loss",
+            "native.country"
+          ],
+          "error": 0.08431522906621591
+        },
+        {
+          "clique": [
+            "age",
+            "capital.loss",
+            "income"
+          ],
+          "error": 0.04448301741123666
+        },
+        {
+          "clique": [
+            "age",
+            "hours.per.week",
+            "native.country"
+          ],
+          "error": 0.24455045124859848
+        },
+        {
+          "clique": [
+            "age",
+            "hours.per.week",
+            "income"
+          ],
+          "error": 0.2131691166221911
+        },
+        {
+          "clique": [
+            "age",
+            "native.country",
+            "income"
+          ],
+          "error": 0.09792271587892643
+        },
+        {
+          "clique": [
+            "workclass",
+            "fnlwgt",
+            "education.num"
+          ],
+          "error": 0.17213918848959048
+        },
+        {
+          "clique": [
+            "workclass",
+            "fnlwgt",
+            "marital.status"
+          ],
+          "error": 0.11943749479328114
+        },
+        {
+          "clique": [
+            "workclass",
+            "fnlwgt",
+            "occupation"
+          ],
+          "error": 0.20006640100510226
+        },
+        {
+          "clique": [
+            "workclass",
+            "fnlwgt",
+            "relationship"
+          ],
+          "error": 0.12771883938581577
+        },
+        {
+          "clique": [
+            "workclass",
+            "fnlwgt",
+            "race"
+          ],
+          "error": 0.1391609115351108
+        },
+        {
+          "clique": [
+            "workclass",
+            "fnlwgt",
+            "sex"
+          ],
+          "error": 0.1004713748881605
+        },
+        {
+          "clique": [
+            "workclass",
+            "fnlwgt",
+            "capital.gain"
+          ],
+          "error": 0.0938824912764046
+        },
+        {
+          "clique": [
+            "workclass",
+            "fnlwgt",
+            "capital.loss"
+          ],
+          "error": 0.09615352471220066
+        },
+        {
+          "clique": [
+            "workclass",
+            "fnlwgt",
+            "hours.per.week"
+          ],
+          "error": 0.18995552532151694
+        },
+        {
+          "clique": [
+            "workclass",
+            "fnlwgt",
+            "native.country"
+          ],
+          "error": 0.1611015953609743
+        },
+        {
+          "clique": [
+            "workclass",
+            "fnlwgt",
+            "income"
+          ],
+          "error": 0.11759275467969643
+        },
+        {
+          "clique": [
+            "workclass",
+            "education.num",
+            "marital.status"
+          ],
+          "error": 0.16563573482698918
+        },
+        {
+          "clique": [
+            "workclass",
+            "education.num",
+            "occupation"
+          ],
+          "error": 0.2688924588322217
+        },
+        {
+          "clique": [
+            "workclass",
+            "education.num",
+            "relationship"
+          ],
+          "error": 0.1730421815481674
+        },
+        {
+          "clique": [
+            "workclass",
+            "education.num",
+            "race"
+          ],
+          "error": 0.13044260675217292
+        },
+        {
+          "clique": [
+            "workclass",
+            "education.num",
+            "sex"
+          ],
+          "error": 0.10179623330025914
+        },
+        {
+          "clique": [
+            "workclass",
+            "education.num",
+            "capital.gain"
+          ],
+          "error": 0.10027541038014874
+        },
+        {
+          "clique": [
+            "workclass",
+            "education.num",
+            "capital.loss"
+          ],
+          "error": 0.0983431231878603
+        },
+        {
+          "clique": [
+            "workclass",
+            "education.num",
+            "hours.per.week"
+          ],
+          "error": 0.2439441431264797
+        },
+        {
+          "clique": [
+            "workclass",
+            "education.num",
+            "native.country"
+          ],
+          "error": 0.186843282952799
+        },
+        {
+          "clique": [
+            "workclass",
+            "education.num",
+            "income"
+          ],
+          "error": 0.1254879526487327
+        },
+        {
+          "clique": [
+            "workclass",
+            "marital.status",
+            "occupation"
+          ],
+          "error": 0.18831800497891488
+        },
+        {
+          "clique": [
+            "workclass",
+            "marital.status",
+            "relationship"
+          ],
+          "error": 0.09171821240109786
+        },
+        {
+          "clique": [
+            "workclass",
+            "marital.status",
+            "race"
+          ],
+          "error": 0.07807690296460464
+        },
+        {
+          "clique": [
+            "workclass",
+            "marital.status",
+            "sex"
+          ],
+          "error": 0.04682835247347398
+        },
+        {
+          "clique": [
+            "workclass",
+            "marital.status",
+            "capital.gain"
+          ],
+          "error": 0.04437374125066744
+        },
+        {
+          "clique": [
+            "workclass",
+            "marital.status",
+            "capital.loss"
+          ],
+          "error": 0.04949851714620787
+        },
+        {
+          "clique": [
+            "workclass",
+            "marital.status",
+            "hours.per.week"
+          ],
+          "error": 0.18167086724063414
+        },
+        {
+          "clique": [
+            "workclass",
+            "marital.status",
+            "native.country"
+          ],
+          "error": 0.11069132639883335
+        },
+        {
+          "clique": [
+            "workclass",
+            "marital.status",
+            "income"
+          ],
+          "error": 0.06960704973809356
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation",
+            "relationship"
+          ],
+          "error": 0.19054690704843533
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation",
+            "race"
+          ],
+          "error": 0.17897948674357944
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation",
+            "sex"
+          ],
+          "error": 0.1425439979495278
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation",
+            "capital.gain"
+          ],
+          "error": 0.13797020329487011
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation",
+            "capital.loss"
+          ],
+          "error": 0.1382402818813053
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation",
+            "hours.per.week"
+          ],
+          "error": 0.25543826815171233
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation",
+            "native.country"
+          ],
+          "error": 0.2066530533720077
+        },
+        {
+          "clique": [
+            "workclass",
+            "occupation",
+            "income"
+          ],
+          "error": 0.16153052290141923
+        },
+        {
+          "clique": [
+            "workclass",
+            "relationship",
+            "race"
+          ],
+          "error": 0.07958586520428292
+        },
+        {
+          "clique": [
+            "workclass",
+            "relationship",
+            "sex"
+          ],
+          "error": 0.05218057914490115
+        },
+        {
+          "clique": [
+            "workclass",
+            "relationship",
+            "capital.gain"
+          ],
+          "error": 0.05879197076931311
+        },
+        {
+          "clique": [
+            "workclass",
+            "relationship",
+            "capital.loss"
+          ],
+          "error": 0.06300736882579193
+        },
+        {
+          "clique": [
+            "workclass",
+            "relationship",
+            "hours.per.week"
+          ],
+          "error": 0.1923389587659324
+        },
+        {
+          "clique": [
+            "workclass",
+            "relationship",
+            "native.country"
+          ],
+          "error": 0.12080754252962998
+        },
+        {
+          "clique": [
+            "workclass",
+            "relationship",
+            "income"
+          ],
+          "error": 0.08976418901893818
+        },
+        {
+          "clique": [
+            "workclass",
+            "race",
+            "sex"
+          ],
+          "error": 0.07045914101480923
+        },
+        {
+          "clique": [
+            "workclass",
+            "race",
+            "capital.gain"
+          ],
+          "error": 0.048227478648291994
+        },
+        {
+          "clique": [
+            "workclass",
+            "race",
+            "capital.loss"
+          ],
+          "error": 0.053459740804476366
+        },
+        {
+          "clique": [
+            "workclass",
+            "race",
+            "hours.per.week"
+          ],
+          "error": 0.15607597644444204
+        },
+        {
+          "clique": [
+            "workclass",
+            "race",
+            "native.country"
+          ],
+          "error": 0.09771921672864109
+        },
+        {
+          "clique": [
+            "workclass",
+            "race",
+            "income"
+          ],
+          "error": 0.0806931517773052
+        },
+        {
+          "clique": [
+            "workclass",
+            "sex",
+            "capital.gain"
+          ],
+          "error": 0.021291480874701257
+        },
+        {
+          "clique": [
+            "workclass",
+            "sex",
+            "capital.loss"
+          ],
+          "error": 0.024427644281903086
+        },
+        {
+          "clique": [
+            "workclass",
+            "sex",
+            "hours.per.week"
+          ],
+          "error": 0.15076795691744235
+        },
+        {
+          "clique": [
+            "workclass",
+            "sex",
+            "native.country"
+          ],
+          "error": 0.07527652010647055
+        },
+        {
+          "clique": [
+            "workclass",
+            "sex",
+            "income"
+          ],
+          "error": 0.06040061374805135
+        },
+        {
+          "clique": [
+            "workclass",
+            "capital.gain",
+            "capital.loss"
+          ],
+          "error": 0.02981988139818287
+        },
+        {
+          "clique": [
+            "workclass",
+            "capital.gain",
+            "hours.per.week"
+          ],
+          "error": 0.1339919287916896
+        },
+        {
+          "clique": [
+            "workclass",
+            "capital.gain",
+            "native.country"
+          ],
+          "error": 0.07888212595773209
+        },
+        {
+          "clique": [
+            "workclass",
+            "capital.gain",
+            "income"
+          ],
+          "error": 0.05296295586127863
+        },
+        {
+          "clique": [
+            "workclass",
+            "capital.loss",
+            "hours.per.week"
+          ],
+          "error": 0.132720288311323
+        },
+        {
+          "clique": [
+            "workclass",
+            "capital.loss",
+            "native.country"
+          ],
+          "error": 0.07906532956333653
+        },
+        {
+          "clique": [
+            "workclass",
+            "capital.loss",
+            "income"
+          ],
+          "error": 0.05740227624418711
+        },
+        {
+          "clique": [
+            "workclass",
+            "hours.per.week",
+            "native.country"
+          ],
+          "error": 0.18745182218290413
+        },
+        {
+          "clique": [
+            "workclass",
+            "hours.per.week",
+            "income"
+          ],
+          "error": 0.15423041308753002
+        },
+        {
+          "clique": [
+            "workclass",
+            "native.country",
+            "income"
+          ],
+          "error": 0.11341293476483545
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "education.num",
+            "marital.status"
+          ],
+          "error": 0.1669644012221216
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "education.num",
+            "occupation"
+          ],
+          "error": 0.241328483551137
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "education.num",
+            "relationship"
+          ],
+          "error": 0.16395407798453399
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "education.num",
+            "race"
+          ],
+          "error": 0.15542563043156576
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "education.num",
+            "sex"
+          ],
+          "error": 0.105481717676967
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "education.num",
+            "capital.gain"
+          ],
+          "error": 0.10589230560521251
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "education.num",
+            "capital.loss"
+          ],
+          "error": 0.10431320639834017
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "education.num",
+            "hours.per.week"
+          ],
+          "error": 0.20938506427631579
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "education.num",
+            "native.country"
+          ],
+          "error": 0.20604850541019035
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "education.num",
+            "income"
+          ],
+          "error": 0.10625908215317004
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "marital.status",
+            "occupation"
+          ],
+          "error": 0.162219468184623
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "marital.status",
+            "relationship"
+          ],
+          "error": 0.11579218850896683
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "marital.status",
+            "race"
+          ],
+          "error": 0.1395321203126772
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "marital.status",
+            "sex"
+          ],
+          "error": 0.08809437286435307
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "marital.status",
+            "capital.gain"
+          ],
+          "error": 0.08697607491373853
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "marital.status",
+            "capital.loss"
+          ],
+          "error": 0.0861306961660127
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "marital.status",
+            "hours.per.week"
+          ],
+          "error": 0.14565625668500412
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "marital.status",
+            "native.country"
+          ],
+          "error": 0.16328383764032564
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "marital.status",
+            "income"
+          ],
+          "error": 0.0870575285627324
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "occupation",
+            "relationship"
+          ],
+          "error": 0.1599997136946391
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "occupation",
+            "race"
+          ],
+          "error": 0.1678777471412843
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "occupation",
+            "sex"
+          ],
+          "error": 0.11517041731523386
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "occupation",
+            "capital.gain"
+          ],
+          "error": 0.10804296038542784
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "occupation",
+            "capital.loss"
+          ],
+          "error": 0.11057936642187885
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "occupation",
+            "hours.per.week"
+          ],
+          "error": 0.2192379528066717
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "occupation",
+            "native.country"
+          ],
+          "error": 0.20096085107170167
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "occupation",
+            "income"
+          ],
+          "error": 0.10821711130876888
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "relationship",
+            "race"
+          ],
+          "error": 0.1284049751805139
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "relationship",
+            "sex"
+          ],
+          "error": 0.09062938926249256
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "relationship",
+            "capital.gain"
+          ],
+          "error": 0.08626498197697102
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "relationship",
+            "capital.loss"
+          ],
+          "error": 0.08513578713294571
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "relationship",
+            "hours.per.week"
+          ],
+          "error": 0.14603898964343376
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "relationship",
+            "native.country"
+          ],
+          "error": 0.15861818682776777
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "relationship",
+            "income"
+          ],
+          "error": 0.08894624369596016
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "race",
+            "sex"
+          ],
+          "error": 0.12344830945877411
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "race",
+            "capital.gain"
+          ],
+          "error": 0.11286699237223649
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "race",
+            "capital.loss"
+          ],
+          "error": 0.11177572252585263
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "race",
+            "hours.per.week"
+          ],
+          "error": 0.14742637133460362
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "race",
+            "native.country"
+          ],
+          "error": 0.1770538242915863
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "race",
+            "income"
+          ],
+          "error": 0.11459676973418625
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "sex",
+            "capital.gain"
+          ],
+          "error": 0.07386113917674145
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "sex",
+            "capital.loss"
+          ],
+          "error": 0.07487651550213312
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "sex",
+            "hours.per.week"
+          ],
+          "error": 0.11199410808661067
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "sex",
+            "native.country"
+          ],
+          "error": 0.13491432642533197
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "sex",
+            "income"
+          ],
+          "error": 0.07588329454807541
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "capital.gain",
+            "capital.loss"
+          ],
+          "error": 0.07198542814986868
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "capital.gain",
+            "hours.per.week"
+          ],
+          "error": 0.0995756413096045
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "capital.gain",
+            "native.country"
+          ],
+          "error": 0.13150564622894162
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "capital.gain",
+            "income"
+          ],
+          "error": 0.06978187362665947
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "capital.loss",
+            "hours.per.week"
+          ],
+          "error": 0.10248501336100817
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "capital.loss",
+            "native.country"
+          ],
+          "error": 0.131285855731134
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "capital.loss",
+            "income"
+          ],
+          "error": 0.0736144381877013
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "hours.per.week",
+            "native.country"
+          ],
+          "error": 0.17470121276628475
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "hours.per.week",
+            "income"
+          ],
+          "error": 0.12090328384234107
+        },
+        {
+          "clique": [
+            "fnlwgt",
+            "native.country",
+            "income"
+          ],
+          "error": 0.13847930572331116
+        },
+        {
+          "clique": [
+            "education.num",
+            "marital.status",
+            "occupation"
+          ],
+          "error": 0.24166127304106
+        },
+        {
+          "clique": [
+            "education.num",
+            "marital.status",
+            "relationship"
+          ],
+          "error": 0.15488775253171078
+        },
+        {
+          "clique": [
+            "education.num",
+            "marital.status",
+            "race"
+          ],
+          "error": 0.129815344881908
+        },
+        {
+          "clique": [
+            "education.num",
+            "marital.status",
+            "sex"
+          ],
+          "error": 0.10068004898922357
+        },
+        {
+          "clique": [
+            "education.num",
+            "marital.status",
+            "capital.gain"
+          ],
+          "error": 0.10062939164128522
+        },
+        {
+          "clique": [
+            "education.num",
+            "marital.status",
+            "capital.loss"
+          ],
+          "error": 0.09822661243609396
+        },
+        {
+          "clique": [
+            "education.num",
+            "marital.status",
+            "hours.per.week"
+          ],
+          "error": 0.20283121191205358
+        },
+        {
+          "clique": [
+            "education.num",
+            "marital.status",
+            "native.country"
+          ],
+          "error": 0.18927151618931423
+        },
+        {
+          "clique": [
+            "education.num",
+            "marital.status",
+            "income"
+          ],
+          "error": 0.10306530540392393
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation",
+            "relationship"
+          ],
+          "error": 0.24835843091505638
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation",
+            "race"
+          ],
+          "error": 0.2063499578194913
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation",
+            "sex"
+          ],
+          "error": 0.1684337477536435
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation",
+            "capital.gain"
+          ],
+          "error": 0.16344866015200651
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation",
+            "capital.loss"
+          ],
+          "error": 0.16545612906572438
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation",
+            "hours.per.week"
+          ],
+          "error": 0.2938370724985155
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation",
+            "native.country"
+          ],
+          "error": 0.24936945402582775
+        },
+        {
+          "clique": [
+            "education.num",
+            "occupation",
+            "income"
+          ],
+          "error": 0.16776851014004984
+        },
+        {
+          "clique": [
+            "education.num",
+            "relationship",
+            "race"
+          ],
+          "error": 0.11468904061223192
+        },
+        {
+          "clique": [
+            "education.num",
+            "relationship",
+            "sex"
+          ],
+          "error": 0.09011245473493525
+        },
+        {
+          "clique": [
+            "education.num",
+            "relationship",
+            "capital.gain"
+          ],
+          "error": 0.09294253537555307
+        },
+        {
+          "clique": [
+            "education.num",
+            "relationship",
+            "capital.loss"
+          ],
+          "error": 0.09036605023316277
+        },
+        {
+          "clique": [
+            "education.num",
+            "relationship",
+            "hours.per.week"
+          ],
+          "error": 0.2016563626691306
+        },
+        {
+          "clique": [
+            "education.num",
+            "relationship",
+            "native.country"
+          ],
+          "error": 0.18407280245047208
+        },
+        {
+          "clique": [
+            "education.num",
+            "relationship",
+            "income"
+          ],
+          "error": 0.09164885426269549
+        },
+        {
+          "clique": [
+            "education.num",
+            "race",
+            "sex"
+          ],
+          "error": 0.07799803269054424
+        },
+        {
+          "clique": [
+            "education.num",
+            "race",
+            "capital.gain"
+          ],
+          "error": 0.060851963979493204
+        },
+        {
+          "clique": [
+            "education.num",
+            "race",
+            "capital.loss"
+          ],
+          "error": 0.056042494990724376
+        },
+        {
+          "clique": [
+            "education.num",
+            "race",
+            "hours.per.week"
+          ],
+          "error": 0.16159699835667354
+        },
+        {
+          "clique": [
+            "education.num",
+            "race",
+            "native.country"
+          ],
+          "error": 0.1501236693847479
+        },
+        {
+          "clique": [
+            "education.num",
+            "race",
+            "income"
+          ],
+          "error": 0.06329549575128983
+        },
+        {
+          "clique": [
+            "education.num",
+            "sex",
+            "capital.gain"
+          ],
+          "error": 0.033535098191155514
+        },
+        {
+          "clique": [
+            "education.num",
+            "sex",
+            "capital.loss"
+          ],
+          "error": 0.02885018721664878
+        },
+        {
+          "clique": [
+            "education.num",
+            "sex",
+            "hours.per.week"
+          ],
+          "error": 0.12794273435534143
+        },
+        {
+          "clique": [
+            "education.num",
+            "sex",
+            "native.country"
+          ],
+          "error": 0.12844950312090367
+        },
+        {
+          "clique": [
+            "education.num",
+            "sex",
+            "income"
+          ],
+          "error": 0.027980050475083906
+        },
+        {
+          "clique": [
+            "education.num",
+            "capital.gain",
+            "capital.loss"
+          ],
+          "error": 0.041639307425546425
+        },
+        {
+          "clique": [
+            "education.num",
+            "capital.gain",
+            "hours.per.week"
+          ],
+          "error": 0.1196177788061396
+        },
+        {
+          "clique": [
+            "education.num",
+            "capital.gain",
+            "native.country"
+          ],
+          "error": 0.137349923321782
+        },
+        {
+          "clique": [
+            "education.num",
+            "capital.gain",
+            "income"
+          ],
+          "error": 0.03542910921159142
+        },
+        {
+          "clique": [
+            "education.num",
+            "capital.loss",
+            "hours.per.week"
+          ],
+          "error": 0.12412068600347537
+        },
+        {
+          "clique": [
+            "education.num",
+            "capital.loss",
+            "native.country"
+          ],
+          "error": 0.13052164846915973
+        },
+        {
+          "clique": [
+            "education.num",
+            "capital.loss",
+            "income"
+          ],
+          "error": 0.035103616429121486
+        },
+        {
+          "clique": [
+            "education.num",
+            "hours.per.week",
+            "native.country"
+          ],
+          "error": 0.2166708847518642
+        },
+        {
+          "clique": [
+            "education.num",
+            "hours.per.week",
+            "income"
+          ],
+          "error": 0.1430835854467733
+        },
+        {
+          "clique": [
+            "education.num",
+            "native.country",
+            "income"
+          ],
+          "error": 0.13388529075586647
+        },
+        {
+          "clique": [
+            "marital.status",
+            "occupation",
+            "relationship"
+          ],
+          "error": 0.14368373786771055
+        },
+        {
+          "clique": [
+            "marital.status",
+            "occupation",
+            "race"
+          ],
+          "error": 0.1361442409613591
+        },
+        {
+          "clique": [
+            "marital.status",
+            "occupation",
+            "sex"
+          ],
+          "error": 0.106325185502677
+        },
+        {
+          "clique": [
+            "marital.status",
+            "occupation",
+            "capital.gain"
+          ],
+          "error": 0.09650023004663484
+        },
+        {
+          "clique": [
+            "marital.status",
+            "occupation",
+            "capital.loss"
+          ],
+          "error": 0.09732511304314004
+        },
+        {
+          "clique": [
+            "marital.status",
+            "occupation",
+            "hours.per.week"
+          ],
+          "error": 0.2101203071397248
+        },
+        {
+          "clique": [
+            "marital.status",
+            "occupation",
+            "native.country"
+          ],
+          "error": 0.1728011522367136
+        },
+        {
+          "clique": [
+            "marital.status",
+            "occupation",
+            "income"
+          ],
+          "error": 0.0983601308779566
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "race"
+          ],
+          "error": 0.07645089155592213
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "sex"
+          ],
+          "error": 0.06733190744925992
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "capital.gain"
+          ],
+          "error": 0.05957083927203756
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "capital.loss"
+          ],
+          "error": 0.05561114093457962
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "hours.per.week"
+          ],
+          "error": 0.11146644767738946
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "native.country"
+          ],
+          "error": 0.10517345843098608
+        },
+        {
+          "clique": [
+            "marital.status",
+            "relationship",
+            "income"
+          ],
+          "error": 0.05659765873474891
+        },
+        {
+          "clique": [
+            "marital.status",
+            "race",
+            "sex"
+          ],
+          "error": 0.07088027388119168
+        },
+        {
+          "clique": [
+            "marital.status",
+            "race",
+            "capital.gain"
+          ],
+          "error": 0.05282491710376437
+        },
+        {
+          "clique": [
+            "marital.status",
+            "race",
+            "capital.loss"
+          ],
+          "error": 0.04920749120783209
+        },
+        {
+          "clique": [
+            "marital.status",
+            "race",
+            "hours.per.week"
+          ],
+          "error": 0.12278331615876562
+        },
+        {
+          "clique": [
+            "marital.status",
+            "race",
+            "native.country"
+          ],
+          "error": 0.1015265535868695
+        },
+        {
+          "clique": [
+            "marital.status",
+            "race",
+            "income"
+          ],
+          "error": 0.05025535041648993
+        },
+        {
+          "clique": [
+            "marital.status",
+            "sex",
+            "capital.gain"
+          ],
+          "error": 0.028219790753643385
+        },
+        {
+          "clique": [
+            "marital.status",
+            "sex",
+            "capital.loss"
+          ],
+          "error": 0.024253270183391094
+        },
+        {
+          "clique": [
+            "marital.status",
+            "sex",
+            "hours.per.week"
+          ],
+          "error": 0.08862382539797434
+        },
+        {
+          "clique": [
+            "marital.status",
+            "sex",
+            "native.country"
+          ],
+          "error": 0.07567082062194452
+        },
+        {
+          "clique": [
+            "marital.status",
+            "sex",
+            "income"
+          ],
+          "error": 0.02647052917067209
+        },
+        {
+          "clique": [
+            "marital.status",
+            "capital.gain",
+            "capital.loss"
+          ],
+          "error": 0.032232573589748535
+        },
+        {
+          "clique": [
+            "marital.status",
+            "capital.gain",
+            "hours.per.week"
+          ],
+          "error": 0.07619162558847702
+        },
+        {
+          "clique": [
+            "marital.status",
+            "capital.gain",
+            "native.country"
+          ],
+          "error": 0.07611508319984808
+        },
+        {
+          "clique": [
+            "marital.status",
+            "capital.gain",
+            "income"
+          ],
+          "error": 0.023673726989242003
+        },
+        {
+          "clique": [
+            "marital.status",
+            "capital.loss",
+            "hours.per.week"
+          ],
+          "error": 0.07283342374600206
+        },
+        {
+          "clique": [
+            "marital.status",
+            "capital.loss",
+            "native.country"
+          ],
+          "error": 0.0784335959419996
+        },
+        {
+          "clique": [
+            "marital.status",
+            "capital.loss",
+            "income"
+          ],
+          "error": 0.025636323358128602
+        },
+        {
+          "clique": [
+            "marital.status",
+            "hours.per.week",
+            "native.country"
+          ],
+          "error": 0.1444683450009332
+        },
+        {
+          "clique": [
+            "marital.status",
+            "hours.per.week",
+            "income"
+          ],
+          "error": 0.1036868352160211
+        },
+        {
+          "clique": [
+            "marital.status",
+            "native.country",
+            "income"
+          ],
+          "error": 0.08098558209411544
+        },
+        {
+          "clique": [
+            "occupation",
+            "relationship",
+            "race"
+          ],
+          "error": 0.12872223047444403
+        },
+        {
+          "clique": [
+            "occupation",
+            "relationship",
+            "sex"
+          ],
+          "error": 0.09500031194357952
+        },
+        {
+          "clique": [
+            "occupation",
+            "relationship",
+            "capital.gain"
+          ],
+          "error": 0.08978870426509124
+        },
+        {
+          "clique": [
+            "occupation",
+            "relationship",
+            "capital.loss"
+          ],
+          "error": 0.0873513834514024
+        },
+        {
+          "clique": [
+            "occupation",
+            "relationship",
+            "hours.per.week"
+          ],
+          "error": 0.21263161547202195
+        },
+        {
+          "clique": [
+            "occupation",
+            "relationship",
+            "native.country"
+          ],
+          "error": 0.16526169814267425
+        },
+        {
+          "clique": [
+            "occupation",
+            "relationship",
+            "income"
+          ],
+          "error": 0.09818666789330448
+        },
+        {
+          "clique": [
+            "occupation",
+            "race",
+            "sex"
+          ],
+          "error": 0.09555055901524653
+        },
+        {
+          "clique": [
+            "occupation",
+            "race",
+            "capital.gain"
+          ],
+          "error": 0.09121883987450392
+        },
+        {
+          "clique": [
+            "occupation",
+            "race",
+            "capital.loss"
+          ],
+          "error": 0.08810026770535
+        },
+        {
+          "clique": [
+            "occupation",
+            "race",
+            "hours.per.week"
+          ],
+          "error": 0.18312002366536048
+        },
+        {
+          "clique": [
+            "occupation",
+            "race",
+            "native.country"
+          ],
+          "error": 0.16567008153083934
+        },
+        {
+          "clique": [
+            "occupation",
+            "race",
+            "income"
+          ],
+          "error": 0.08847230067731142
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "capital.gain"
+          ],
+          "error": 0.034237850059095354
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "capital.loss"
+          ],
+          "error": 0.03323607491617205
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "hours.per.week"
+          ],
+          "error": 0.14511778195531214
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "native.country"
+          ],
+          "error": 0.11120044195839411
+        },
+        {
+          "clique": [
+            "occupation",
+            "sex",
+            "income"
+          ],
+          "error": 0.030383133674635358
+        },
+        {
+          "clique": [
+            "occupation",
+            "capital.gain",
+            "capital.loss"
+          ],
+          "error": 0.04303256650957558
+        },
+        {
+          "clique": [
+            "occupation",
+            "capital.gain",
+            "hours.per.week"
+          ],
+          "error": 0.12737184177255725
+        },
+        {
+          "clique": [
+            "occupation",
+            "capital.gain",
+            "native.country"
+          ],
+          "error": 0.11187009877375112
+        },
+        {
+          "clique": [
+            "occupation",
+            "capital.gain",
+            "income"
+          ],
+          "error": 0.03308862339435792
+        },
+        {
+          "clique": [
+            "occupation",
+            "capital.loss",
+            "hours.per.week"
+          ],
+          "error": 0.1288412017015065
+        },
+        {
+          "clique": [
+            "occupation",
+            "capital.loss",
+            "native.country"
+          ],
+          "error": 0.11058490476679382
+        },
+        {
+          "clique": [
+            "occupation",
+            "capital.loss",
+            "income"
+          ],
+          "error": 0.03702145561596419
+        },
+        {
+          "clique": [
+            "occupation",
+            "hours.per.week",
+            "native.country"
+          ],
+          "error": 0.2105318194978263
+        },
+        {
+          "clique": [
+            "occupation",
+            "hours.per.week",
+            "income"
+          ],
+          "error": 0.14914326468304026
+        },
+        {
+          "clique": [
+            "occupation",
+            "native.country",
+            "income"
+          ],
+          "error": 0.10786331787673809
+        },
+        {
+          "clique": [
+            "relationship",
+            "race",
+            "sex"
+          ],
+          "error": 0.0589782846669793
+        },
+        {
+          "clique": [
+            "relationship",
+            "race",
+            "capital.gain"
+          ],
+          "error": 0.03554222475861427
+        },
+        {
+          "clique": [
+            "relationship",
+            "race",
+            "capital.loss"
+          ],
+          "error": 0.03498406631467048
+        },
+        {
+          "clique": [
+            "relationship",
+            "race",
+            "hours.per.week"
+          ],
+          "error": 0.10969708061140665
+        },
+        {
+          "clique": [
+            "relationship",
+            "race",
+            "native.country"
+          ],
+          "error": 0.09038268619684982
+        },
+        {
+          "clique": [
+            "relationship",
+            "race",
+            "income"
+          ],
+          "error": 0.041033711768490876
+        },
+        {
+          "clique": [
+            "relationship",
+            "sex",
+            "capital.gain"
+          ],
+          "error": 0.020560378274818998
+        },
+        {
+          "clique": [
+            "relationship",
+            "sex",
+            "capital.loss"
+          ],
+          "error": 0.02076397512713557
+        },
+        {
+          "clique": [
+            "relationship",
+            "sex",
+            "hours.per.week"
+          ],
+          "error": 0.0753102048168219
+        },
+        {
+          "clique": [
+            "relationship",
+            "sex",
+            "native.country"
+          ],
+          "error": 0.07101371084528912
+        },
+        {
+          "clique": [
+            "relationship",
+            "sex",
+            "income"
+          ],
+          "error": 0.029546708777149395
+        },
+        {
+          "clique": [
+            "relationship",
+            "capital.gain",
+            "capital.loss"
+          ],
+          "error": 0.033429709706105266
+        },
+        {
+          "clique": [
+            "relationship",
+            "capital.gain",
+            "hours.per.week"
+          ],
+          "error": 0.06517479882914212
+        },
+        {
+          "clique": [
+            "relationship",
+            "capital.gain",
+            "native.country"
+          ],
+          "error": 0.07802447485788534
+        },
+        {
+          "clique": [
+            "relationship",
+            "capital.gain",
+            "income"
+          ],
+          "error": 0.027974188796694235
+        },
+        {
+          "clique": [
+            "relationship",
+            "capital.loss",
+            "hours.per.week"
+          ],
+          "error": 0.06334397437670546
+        },
+        {
+          "clique": [
+            "relationship",
+            "capital.loss",
+            "native.country"
+          ],
+          "error": 0.07910793615857625
+        },
+        {
+          "clique": [
+            "relationship",
+            "capital.loss",
+            "income"
+          ],
+          "error": 0.0362800858703596
+        },
+        {
+          "clique": [
+            "relationship",
+            "hours.per.week",
+            "native.country"
+          ],
+          "error": 0.1341246842628705
+        },
+        {
+          "clique": [
+            "relationship",
+            "hours.per.week",
+            "income"
+          ],
+          "error": 0.10036283118142424
+        },
+        {
+          "clique": [
+            "relationship",
+            "native.country",
+            "income"
+          ],
+          "error": 0.08637769162130637
+        },
+        {
+          "clique": [
+            "race",
+            "sex",
+            "capital.gain"
+          ],
+          "error": 0.054646212124647604
+        },
+        {
+          "clique": [
+            "race",
+            "sex",
+            "capital.loss"
+          ],
+          "error": 0.05341747737022884
+        },
+        {
+          "clique": [
+            "race",
+            "sex",
+            "hours.per.week"
+          ],
+          "error": 0.09116439848725175
+        },
+        {
+          "clique": [
+            "race",
+            "sex",
+            "native.country"
+          ],
+          "error": 0.09338911306295135
+        },
+        {
+          "clique": [
+            "race",
+            "sex",
+            "income"
+          ],
+          "error": 0.05307961648993717
+        },
+        {
+          "clique": [
+            "race",
+            "capital.gain",
+            "capital.loss"
+          ],
+          "error": 0.02460803126584817
+        },
+        {
+          "clique": [
+            "race",
+            "capital.gain",
+            "hours.per.week"
+          ],
+          "error": 0.07512762352468527
+        },
+        {
+          "clique": [
+            "race",
+            "capital.gain",
+            "native.country"
+          ],
+          "error": 0.058103218811600875
+        },
+        {
+          "clique": [
+            "race",
+            "capital.gain",
+            "income"
+          ],
+          "error": 0.025966942779324764
+        },
+        {
+          "clique": [
+            "race",
+            "capital.loss",
+            "hours.per.week"
+          ],
+          "error": 0.07507190608786679
+        },
+        {
+          "clique": [
+            "race",
+            "capital.loss",
+            "native.country"
+          ],
+          "error": 0.06090037317428966
+        },
+        {
+          "clique": [
+            "race",
+            "capital.loss",
+            "income"
+          ],
+          "error": 0.031526199577756216
+        },
+        {
+          "clique": [
+            "race",
+            "hours.per.week",
+            "native.country"
+          ],
+          "error": 0.13530871636088745
+        },
+        {
+          "clique": [
+            "race",
+            "hours.per.week",
+            "income"
+          ],
+          "error": 0.10276600160813977
+        },
+        {
+          "clique": [
+            "race",
+            "native.country",
+            "income"
+          ],
+          "error": 0.08650158333809016
+        },
+        {
+          "clique": [
+            "sex",
+            "capital.gain",
+            "capital.loss"
+          ],
+          "error": 0.021262263695294808
+        },
+        {
+          "clique": [
+            "sex",
+            "capital.gain",
+            "hours.per.week"
+          ],
+          "error": 0.05660022171447922
+        },
+        {
+          "clique": [
+            "sex",
+            "capital.gain",
+            "native.country"
+          ],
+          "error": 0.056338997719600506
+        },
+        {
+          "clique": [
+            "sex",
+            "capital.gain",
+            "income"
+          ],
+          "error": 0.012318902915846832
+        },
+        {
+          "clique": [
+            "sex",
+            "capital.loss",
+            "hours.per.week"
+          ],
+          "error": 0.051178095526871165
+        },
+        {
+          "clique": [
+            "sex",
+            "capital.loss",
+            "native.country"
+          ],
+          "error": 0.05545362109225418
+        },
+        {
+          "clique": [
+            "sex",
+            "capital.loss",
+            "income"
+          ],
+          "error": 0.016310176364831484
+        },
+        {
+          "clique": [
+            "sex",
+            "hours.per.week",
+            "native.country"
+          ],
+          "error": 0.10354118938332148
+        },
+        {
+          "clique": [
+            "sex",
+            "hours.per.week",
+            "income"
+          ],
+          "error": 0.07774542714838299
+        },
+        {
+          "clique": [
+            "sex",
+            "native.country",
+            "income"
+          ],
+          "error": 0.06306659527820045
+        },
+        {
+          "clique": [
+            "capital.gain",
+            "capital.loss",
+            "hours.per.week"
+          ],
+          "error": 0.03616826916241627
+        },
+        {
+          "clique": [
+            "capital.gain",
+            "capital.loss",
+            "native.country"
+          ],
+          "error": 0.06102805858743893
+        },
+        {
+          "clique": [
+            "capital.gain",
+            "capital.loss",
+            "income"
+          ],
+          "error": 0.022564453277691097
+        },
+        {
+          "clique": [
+            "capital.gain",
+            "hours.per.week",
+            "native.country"
+          ],
+          "error": 0.08370195342427363
+        },
+        {
+          "clique": [
+            "capital.gain",
+            "hours.per.week",
+            "income"
+          ],
+          "error": 0.06430091597552726
+        },
+        {
+          "clique": [
+            "capital.gain",
+            "native.country",
+            "income"
+          ],
+          "error": 0.061266297995232005
+        },
+        {
+          "clique": [
+            "capital.loss",
+            "hours.per.week",
+            "native.country"
+          ],
+          "error": 0.08462007010242109
+        },
+        {
+          "clique": [
+            "capital.loss",
+            "hours.per.week",
+            "income"
+          ],
+          "error": 0.06449285412670339
+        },
+        {
+          "clique": [
+            "capital.loss",
+            "native.country",
+            "income"
+          ],
+          "error": 0.06833043830666519
+        },
+        {
+          "clique": [
+            "hours.per.week",
+            "native.country",
+            "income"
+          ],
+          "error": 0.11937463585789161
+        }
+      ],
+      "one_way_error": {
+        "age": 0.009770037723719005,
+        "workclass": 0.0102394777554221,
+        "fnlwgt": 0.058116992585039946,
+        "education.num": 0.011759092339194857,
+        "marital.status": 0.006498341303676321,
+        "occupation": 0.010776452094670673,
+        "relationship": 0.003168180159144253,
+        "race": 0.004438420113484551,
+        "sex": 6.110446281656341e-05,
+        "capital.gain": 0.007188135361704161,
+        "capital.loss": 0.003660944985546773,
+        "hours.per.week": 0.012659056224847146,
+        "native.country": 0.03814858878397694,
+        "income": 0.0005310088355212414
+      },
+      "range_error": {
+        "age": {
+          "1-2": 22.537744806216377,
+          "3-5": 29.580303463483244,
+          "6-10": 22.947574047338993,
+          "11-20": 23.465538524975372
+        },
+        "fnlwgt": {
+          "1-2": 58.90374696741361,
+          "3-5": 61.652857280370185,
+          "6-10": 76.01387578894497,
+          "11-20": 86.88047275579947,
+          ">20": 79.55142176928358
+        },
+        "education.num": {
+          "1-2": 27.022735859410663,
+          "3-5": 30.84101946229579,
+          "6-10": 28.38418519716689,
+          "11-20": 27.212660847881548
+        },
+        "capital.gain": {
+          "1-2": 25.314340522546956,
+          "3-5": 24.172779411185175,
+          "6-10": 27.780211034164726
+        },
+        "capital.loss": {
+          "1-2": 14.665294887675294,
+          "3-5": 12.671410382255926,
+          "6-10": 11.17131918812352
+        },
+        "hours.per.week": {
+          "1-2": 23.168135739392564,
+          "3-5": 21.212737463711758,
+          "6-10": 21.24386484964584,
+          "11-20": 20.80828721169406
+        }
+      }
+    },
+    "fit_seconds": 175.63060814099998,
+    "total_seconds": 180.41607627499997,
+    "process_peak_rss_mib": 2074.80078125,
+    "checkpoint": {
+      "file": "attribute-rho0.01-seed9000.npz",
+      "sha256": "8f2c378f02d51087a1799a3eea42e1d107ec9e0abdccc733ee22ae13a2081ba3",
+      "roundtrip_exact": true
+    },
+    "baseline_parity": null
+  }
+}

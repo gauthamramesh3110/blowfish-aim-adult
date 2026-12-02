@@ -1,5 +1,8 @@
 # AIM attribute-accounting experiment
 
+> Status, Dec 1, 2026: preserved supporting study. Its confirmation is on hold;
+> the primary follow-up is [adaptive accounting](../adaptive_accounting/README.md).
+
 Starting point: unchanged main commit `48f304e`. Read [PROTOCOL.md](PROTOCOL.md)
 and [config.json](config.json) before fitting. Nothing is imported from the
 archived research branch.
