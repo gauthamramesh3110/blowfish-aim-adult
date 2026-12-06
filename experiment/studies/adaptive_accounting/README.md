@@ -43,3 +43,15 @@ The 240-fit confirmation grid is prepared but has not been launched. Use the
 same run command with --phase confirmation --dataset adult (then diabetes)
 only after reviewing the pilot. Existing results are resumed only when all
 source, data, config, environment and checkpoint hashes agree.
+
+## Pilot graphs
+
+See [line graphs and final accuracy](figures/pilot_484021b8cb10/README.md).
+PNG, SVG, PDF, and underlying CSV data are included. To reproduce:
+
+```powershell
+.venv/Scripts/python.exe -B -m experiment.diagnostics.adaptive_accounting_figures
+```
+
+Figure generation is outside the frozen study source globs. It uses only the
+saved results and leaves the experimental fingerprint unchanged.

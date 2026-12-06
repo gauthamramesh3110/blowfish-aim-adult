@@ -1,98 +1,56 @@
-# Blowfish-aware AIM
+# Blowfish AIM research
 
-This repository asks a focused question:
+**Continue here:** [Research handoff, 2026-12-06](docs/research/HANDOFF_2026-12-06.md).
+For a new machine, read [setup and recovery](docs/research/NEW_MACHINE.md).
+The root [AGENTS.md](AGENTS.md) is self-contained; this chat and Codex memory
+are not required.
 
-> At the same privacy budget, can a Blowfish policy make AIM more accurate for
-> the queries that policy targets, and what accuracy is lost elsewhere?
+The active branch is `experiment/aim-attribute-accounting`. It compares fully
+adaptive Blowfish AIM with one shared budget versus attribute exposure budgets,
+under the same product policy. One Adult paired pilot found about 21% lower
+three-way error; this is exploratory, not a confirmed performance claim.
 
-The experiment compares standard-DP AIM with policy-aware AIM on the
-[UCI Adult dataset](https://archive.ics.uci.edu/dataset/2/adult) and BRFSS diabetes
-dataset.
+| Variant | Rounds | Mean normalized three-way L1 error |
+|---|---:|---:|
+| Adaptive scalar baseline | 25 | 0.14744743 |
+| Scalar + 7000 extra fitting iterations | 25 | 0.14732482 |
+| Adaptive attribute accounting | 32 | 0.11639422 |
 
-| Neighbor rule | Standard measurement | Policy measurement |
-|---|---|---|
-| Bounded: replace one row | `bounded-standard` | `bounded-policy` |
-| Unbounded: add or remove one row | `unbounded-standard` | `unbounded-policy` |
+Read the [pilot report](experiment/studies/adaptive_accounting/PILOT.md),
+[plain one-page PDF](output/pdf/aim_attribute_accounting_simple_report.pdf),
+and [figures with CSV data](experiment/studies/adaptive_accounting/figures/pilot_484021b8cb10/README.md).
+The 240-fit adaptive confirmation is prepared but not launched. The fixed
+study is preserved as a supporting ablation, with confirmation on hold.
 
-Budgets, seeds, preprocessing, AIM rounds, fitting, and evaluation are held
-fixed within each comparison.
+## Check without fitting
 
-> **Result status:** all three committed sweeps were regenerated with the
-> current fixed-width encoding, threshold-only policies, and simplified
-> mechanism.
-
-## Finding
-
-Blowfish shifts accuracy toward range queries over ordered attributes. The
-gain is strongest under bounded privacy and for wide intervals; it is not a
-general accuracy improvement.
-
-| Dataset | General workload, policy / standard | Bounded range wins | Unbounded range wins |
-|---|---:|---:|---:|
-| Adult | 0.99 bounded; 1.07 unbounded | 97% | 57% |
-| Diabetes | 1.00 bounded; 1.00 unbounded | 87% | 46% |
-
-Lower ratios are better. Two examples at the largest budget:
-
-- Adult's widest available bounded age-range error fell from 33.3 to 13.6 records.
-- Diabetes's 11–20-bin bounded BMI-range error fell from 35.9 to 10.6 records.
-
-These policies protect nearby values directly and relax protection between
-distant values. Better range accuracy is therefore a policy trade-off, not
-free utility or stronger privacy.
-
-## How one run works
-
-1. Load and encode one dataset.
-2. Measure every one-way marginal with noise.
-3. Repeat ten times: privately select a two-way marginal, measure it, and refit
-   a Private-PGM model.
-4. Evaluate the fitted model on all three-way marginals and on interval counts
-   over ordered attributes.
-
-Standard AIM noises marginal cells. Policy-aware AIM first represents a
-marginal through its Blowfish graph and adds noise in that graph’s edge space.
-The rest of AIM is unchanged.
-
-The experiment evaluates the fitted model, not a sampled synthetic CSV. No
-full joint table is ever formed.
-
-## Read next
-
-- [Study method](experiment/studies/policy_comparison/README.md): mechanism,
-  protocol, metrics, and privacy semantics.
-- [Adult policy](experiment/studies/policy_comparison/adult/POLICY.md) and
-  [result](experiment/studies/policy_comparison/adult/RESULT.md).
-- [Diabetes policy](experiment/studies/policy_comparison/diabetes/POLICY.md)
-  and [result](experiment/studies/policy_comparison/diabetes/RESULT.md).
-- [Age-threshold study](experiment/studies/theta_sweep/adult/age/README.md).
-- [Architecture](docs/ARCHITECTURE.md): how the code fits together.
-- [Conclusions](docs/CONCLUSIONS.md): supported claims and limitations.
-
-## Reproduce
-
-Run commands from the repository root:
+Requires Python 3.11+ and Git; no JAX, NumPy or network access:
 
 ```bash
-# Run the Adult, Diabetes, and theta sweeps concurrently.
-.venv/bin/python -m experiment.studies.run_all
-
-# Read the saved Adult results.
-.venv/bin/python -m experiment.studies.policy_comparison.analyze
-
-# Four-arm smoke test: largest budget and seed 0.
-.venv/bin/python -m experiment.studies.policy_comparison.run --quick
-
-# Full Adult sweep: 5 budgets × 4 arms × 5 seeds = 100 runs.
-.venv/bin/python -m experiment.studies.policy_comparison.run
+python -B -m experiment.diagnostics.handoff_check
 ```
 
-Add `--quick` to the parallel command for a concurrent smoke test. Each child
-uses a distinct JAX cache and writes only its own study result file.
+For toy model validation in the Linux research environment:
 
-For Diabetes, add `--dataset diabetes`. Saved results live under
-`experiment/studies/policy_comparison/<dataset>/results/`; figures live beside each
-dataset’s study documents.
+```bash
+PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 \
+ BLOWFISH_JAX_CACHE=/tmp/aim-handoff-check \
+ python -B -m experiment.diagnostics.handoff_check --integration
+```
 
-The full commands and output paths are in the
-[study README](experiment/studies/policy_comparison/README.md).
+This wrapper reports to stdout and does not overwrite frozen validation files.
+
+## Where things live
+
+- Active code: `experiment/mechanism/adaptive_accounting/`.
+- Protocol, cases, checkpoints and source ZIP: `experiment/studies/adaptive_accounting/`.
+- Supporting fixed study: `experiment/studies/attribute_accounting/`.
+- Draft paper: [Accounting for Secrets](docs/papers/Accounting%20for%20Secrets%20-%20Structure%20and%20Budget%20Design%20for%20Policy-Aware%20Data%20Synthesis%20%28draft%202026-11%29.pdf).
+- Transfer/runtime details: `docs/research/NEW_MACHINE.md`, `environment/`.
+- Historical instructions: `docs/archive/instructions/`; the old main README is
+  archived there. Older experiments remain on the archive branch, not in the
+  active working tree. Do not restore the entire branch into this one.
+
+Nothing has been pushed. Copy the verified transfer package described in
+NEW_MACHINE.md; a fresh GitHub clone alone does not contain these local branches.
+The separate `blowfish-tabpe` project is not part of this repository or package.

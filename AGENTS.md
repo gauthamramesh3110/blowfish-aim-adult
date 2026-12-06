@@ -1,111 +1,72 @@
 # AGENTS.md
 
-A research implementation of AIM under a Blowfish privacy policy, compared
-with standard-DP AIM on Adult and BRFSS Diabetes at matched zCDP budgets.
+## Start here
 
-## Commands
+Read [the current handoff](docs/research/HANDOFF_2026-12-06.md), then
+[NEW_MACHINE.md](docs/research/NEW_MACHINE.md). These describe the active
+research. Archived instructions are historical records, not active rules.
 
-Run from the repository root. The experiment is a package; do not set
-`PYTHONPATH`.
+## Work and communication
 
-```bash
-.venv/bin/python -m experiment.studies.run_all
-.venv/bin/python -m experiment.studies.run_all --quick
+- Keep explanations short, concrete, and one idea at a time. Distinguish
+  demonstrated results from hypotheses. Let the user lead research ideation.
+- Use available research skills when relevant: experimental-design,
+  statistical-analysis, scientific-critical-thinking, literature-review,
+  scientific-visualization. Read the selected skill and briefly announce it.
+- Work on `experiment/aim-attribute-accounting` or a new branch from it.
+  Never commit to main, reset branches, discard work, or push without a request.
+- Main stays at `48f304e3efcf0f77eb4266b1e43e0957420ede1b`.
+  Historical research stays on `archive/aim-research-2026-12-01`, commit
+  `78ab1460509d6ab7549bdeb784b0735b8a5bce48`.
+- Do not launch confirmation sweeps as part of setup or cleanup. The fixed
+  study is a supporting ablation; its confirmation is on hold.
 
-.venv/bin/python -m experiment.studies.policy_comparison.run --quick
-.venv/bin/python -m experiment.studies.policy_comparison.run
-.venv/bin/python -m experiment.studies.policy_comparison.run --dataset diabetes --quick
-.venv/bin/python -m experiment.studies.policy_comparison.run --dataset diabetes
-.venv/bin/python -m experiment.studies.policy_comparison.analyze
-.venv/bin/python -m experiment.studies.policy_comparison.analyze --full
-.venv/bin/python -m experiment.studies.policy_comparison.figures
+## Active experiment and claim boundaries
 
-.venv/bin/python -m experiment.studies.theta_sweep.run --quick
-.venv/bin/python -m experiment.studies.theta_sweep.analyze \
-  experiment/studies/theta_sweep/adult/age/results/quick.json
-.venv/bin/python -m experiment.studies.theta_sweep.figures
-```
+- Compare scalar and per-attribute accounting on the SAME fully adaptive
+  Blowfish AIM and Cartesian product policy. Adult has six ordered threshold
+  attributes; this is not age-only and not whole-record DP.
+- Each policy edge changes one field of one record. Each measurement charges
+  every field in its clique in full; SELECT charges all fields. The current
+  code does not infer exposure constraints for arbitrary multi-field policies.
+- The Adult pilot is one paired seed: scalar error 0.14744743, extra-fitting
+  scalar 0.14732482, attribute 0.11639422. No confirmed performance claim.
+- Attribute accounting is explicit in Accounting for Secrets. This experiment
+  is a full-adaptive-AIM application, not the draft's full local BF-AIM algorithm.
+  Its accuracy theorems do not automatically apply to this pilot.
 
-Use an isolated JAX cache for checks; never run two JAX processes against the
-same cache.
+## Evidence preservation
 
-```bash
-.venv/bin/python -m experiment.checks.data_checks
-.venv/bin/python -m experiment.checks.policy_checks
-BLOWFISH_JAX_CACHE=/tmp/blowfish-pgm-checks .venv/bin/python -m experiment.checks.pgm_checks
-BLOWFISH_JAX_CACHE=/tmp/blowfish-aim-checks .venv/bin/python -m experiment.checks.aim_checks
-```
+- Preserve both frozen studies, manifests, noisy NPZ checkpoints and source
+  ZIPs. New experimental code/config belongs in a separately versioned study;
+  do not silently edit frozen sources or overwrite past results.
+- Adaptive fingerprint: `484021b8cb10a53dd319d7930ec9596639dd0884c5eba36f973d2525fcd7fc65`.
+- Fixed fingerprint: `8207e1de4002587b1b01f81dfbc45e0da4c4263d600c2c359d7ff24f94bf0a46`.
+- These hash exact bytes, including line endings. Keep `.gitattributes` rules.
+  Verify before fitting: `python -B -m experiment.diagnostics.handoff_check`.
+- Do not run `git clean` or delete old runtimes/caches. They are ignored and
+  remain on the original machine; rebuild environments on the new machine.
 
-The exact sensitivity/penalty values in
-`experiment/studies/policy_comparison/adult/POLICY.md` must not drift.
+## Runtime and implementation boundaries
 
-## Privacy boundary
+- Use Linux or WSL Ubuntu for JAX. Build a new venv from
+  `environment/requirements-linux-cpu.lock.txt`; do not copy a venv binary tree.
+- Run modules from the repository root, with no PYTHONPATH overrides.
+- Give concurrent JAX processes distinct caches. Use PYTHONHASHSEED=0 and two
+  BLAS/OpenMP threads. Never assume the old `tmp/` runtime exists.
+- Keep privacy code under `experiment/mechanism/` independent of evaluation.
+  Truth-based evaluation is a public-benchmark diagnostic, not a free private
+  operation. Never log fresh private scores.
+- Baseline `aim.py`, `pgm.py`, `policy.py`, `data.py` and metrics remain unchanged.
+  Preserve named-clique order, CSC edge construction, and exact sensitivities.
+  Projection is eager (`jax.disable_jit`), fitting is jitted. Use 1000 iterations
+  per round and 5000 final unless a new versioned study changes this explicitly.
+- Bounded totals are public. An add/remove extension must account for row count.
 
-`experiment/mechanism/` is the private mechanism. `experiment/evaluation/`
-uses ground truth only to score a completed model. Nothing in `mechanism/` may
-import `evaluation/`; only study runners import both.
+## Further reading
 
-```bash
-rg -n 'experiment\.evaluation|from experiment\.evaluation' experiment/mechanism
-```
-
-## Architecture
-
-| Module | Role |
-|---|---|
-| `mechanism/data.py` | Named `Domain` and vectorized Pandas CSV encoding. |
-| `<dataset>/encoding.py` | CSV path, dropped columns, public fixed-width bins. |
-| `<dataset>/policy_spec.py` | Name-to-threshold dictionary; omitted attributes are full. |
-| `mechanism/policy.py` | Explicit CSC `P_G`, grounding, inverse Laplacian, exact sensitivity. |
-| `mechanism/pgm.py` | Named marginal projection and the `PolicyQuery` hook into `mbi`. |
-| `mechanism/aim.py` | Warm start and ten SELECT-MEASURE-refit rounds. |
-| `evaluation/metrics.py` | Three-way workload and range-query errors. |
-| `evaluation/results.py` | Readable JSON to run, metric, and selection tables. |
-| `studies/sweep.py` | Dataset loading, resume filtering, and JSON checkpoints. |
-| `studies/run_all.py` | Parallel coordinator for the three independent sweeps. |
-| `studies/plotting.py` | Shared Seaborn theme, ratio heatmaps, and figure output. |
-| `checks/` | Regression code kept out of runtime modules. |
-
-Marginals are named everywhere, for example `("age", "income")`; numeric axis
-tuples no longer exist. Encoding and policy remain separate. Thresholds are
-plain dictionaries and every omitted attribute receives a full graph.
-
-`policy.py` explicitly creates every CSC source/target edge column in C-order.
-Do not introduce Kronecker products. Supported threshold/full graphs are
-connected, so bounded `P_G` has one anchor column and unbounded `P_G` has one
-ground column per cell.
-
-Nothing forms the joint domain. The dense inverse is limited to 7,000 cells and
-is used only for one- and two-way marginals. Sensitivity is exact effective
-resistance, never an approximation.
-
-Private-PGM receives `LinearMeasurement` objects. Standard measurements use
-`Factor.datavector`; policy measurements use `PolicyQuery = P_G.T L^-1`. Noise
-and residuals therefore live in the same space. `pgm.project` works for fitted
-models, while `pgm.Data` caches exact true marginals.
-
-Saved sweeps are pretty-printed JSON with `domain`, `encoding`, `thresholds`,
-`grid`, and `runs`. Relations and measurement kinds are strings, range errors
-and selected cliques use attribute names, and derived fields are not stored.
-Analyzers create temporary long-form Pandas tables from this JSON; these tables
-are never a second saved result format.
-
-## Things that will bite you
-
-- Never share a JAX cache between concurrent processes.
-- Keep `jax.disable_jit()` around marginal projection; fitting stays jitted.
-- Keep `iters=1000` until convergence is recalibrated.
-- Under unbounded DP, the row count is private and consumes budget.
-- Budget accounting is zCDP: Gaussian `rho=1/(2 sigma^2)`, exponential
-  `rho=epsilon^2/8`.
-- Preserve named-clique order because both `mbi` and the CSC construction are
-  order-sensitive.
-
-## Results and docs
-
-Study results live with their study under `results/`. The committed sweeps use
-the current mechanism and readable JSON format. Mechanism changes require
-rerunning the affected sweeps or explicitly marking their results stale.
-
-Read `docs/ARCHITECTURE.md`, the policy-comparison README, dataset `POLICY.md`
-files, and the relevant `RESULT.md` before changing behavior.
+- [Adaptive protocol](experiment/studies/adaptive_accounting/PROTOCOL.md)
+- [Reference audit](experiment/studies/adaptive_accounting/REFERENCE_AUDIT.md)
+- [Pilot](experiment/studies/adaptive_accounting/PILOT.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Archived instructions](docs/archive/instructions/README.md)
