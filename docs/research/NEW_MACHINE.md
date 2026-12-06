@@ -90,8 +90,10 @@ instructions contain example commands.
 - Before-cleanup ZIP: all visible uncommitted files and instruction snapshots
   as they existed on Dec6, before any cleanup.
 - Legacy recovery ZIP: Dec1 original worktree ZIP, raw manifests/index/patches,
-  logs and old workspace guidance. Redundant older *.bundle files stay on the
-  original machine; their commits are already reachable in the new full bundle.
+  logs, old workspace guidance AND the original *.bundle files. An older
+  Codex checkpoint is absent from current refs, so do not assume the three
+  active branch histories cover every recovery object. The old bundles remain
+  independently recoverable by extracting the legacy ZIP.
 - Kept locally, not transferred: old venv binary directories and JAX caches.
   They were ignored, not deleted. Rebuild them as needed.
 - Untouched and out of scope: sibling blowfish-tabpe, parent dataset/research
