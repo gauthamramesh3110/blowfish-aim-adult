@@ -1,11 +1,39 @@
 # Continue on a new machine
 
-## 1. Copy the right package
+## 1. Clone the research branch from GitHub
+
+The user authorized publishing the research and archive branches on Dec6.
+For a fresh machine, clone the active branch and create the local anchors:
+
+```bash
+git clone --config core.autocrlf=false --branch experiment/aim-attribute-accounting https://github.com/gauthamramesh3110/blowfish-aim-adult.git
+cd blowfish-aim-adult
+git branch --track main origin/main
+git branch --track archive/aim-research-2026-12-01 origin/archive/aim-research-2026-12-01
+python -B -m experiment.diagnostics.handoff_check
+```
+
+Use Python3.11+ and Git. Those commands require no JAX or other Python packages.
+For an existing clone, fetch origin and switch to the research branch without
+discarding local work; create the main/archive local branches only if missing.
+The checker expects main48f304e and archive78ab146 as recorded below.
+
+All active source, datasets, draft, pilot evidence, figures and PDF are on the
+research branch; historical studies are on the archive branch. Ordinary clone
+fetches both as remote-tracking branches. The extra local branch names are
+needed by the preservation checks. Main is unchanged. Read root AGENTS.md and
+HANDOFF_2026-12-06.md before starting work, then rebuild the runtime in section4.
+The repository instructions are self-contained; no original chat or Codex
+memory is needed. Special Codex checkpoint refs and raw recovery ZIPs are offline
+forensic backups, not prerequisites for continuing active research.
+
+## 2. Alternative: restore the offline recovery package
 
 Copy the ENTIRE `aim-2026-12-06-transfer` folder from the original workspace's
 `_preserved/` directory. It contains a full Git bundle, restore.py,
 TRANSFER_MANIFEST.json, START_HERE.md, recovery ZIPs and verification reports.
-These local research branches were not pushed; GitHub main alone is insufficient.
+The offline package captures the pre-publication handoff snapshot; GitHub main
+alone is insufficient, but cloning the research branch above is sufficient.
 This package covers AIM only, not sibling projects or runtime cache binaries.
 
 Verify hashes and restore to a NEW, nonexisting target folder:
@@ -27,7 +55,7 @@ Read root AGENTS.md and HANDOFF_2026-12-06.md before changing code. The reposito
 AGENTS is self-contained. An optional parent-instruction template is included;
 copy it only if it fits the chosen workspace layout and existing instructions.
 
-## 2. Check state before installing JAX
+## 3. Check state before installing JAX
 
 The read-only handoff checker verifies local branch anchors, both frozen source
 fingerprints, dataset bytes, case ledgers, noisy checkpoints, source ZIPs,
@@ -46,7 +74,7 @@ The archive branch must remain `78ab1460509d6ab7549bdeb784b0735b8a5bce48`.
 The active branch includes the Dec1 experiment checkpoint `cba4c9c` and the
 Dec6 handoff/artifact checkpoint. No confirmation sweep has been launched.
 
-## 3. Rebuild a fresh research environment
+## 4. Rebuild a fresh research environment
 
 See [environment/README](../../environment/README.md) for Python3.14.4 and the
 observed Linux CPU package snapshot. Use .venv-linux or another NEW venv;
@@ -68,7 +96,7 @@ rejects resuming into an existing case manifest with a different environment;
 do not remove that guard. Review existing pilot data read-only, and run future
 experiments into a separately versioned/provenance-recorded output namespace.
 
-## 4. Review the result before spending compute
+## 5. Review the result before spending compute
 
 Open `output/pdf/aim_attribute_accounting_simple_report.pdf` and the adaptive
 PILOT.md. Review `figures/pilot_484021b8cb10/final_accuracy.png` under the study.

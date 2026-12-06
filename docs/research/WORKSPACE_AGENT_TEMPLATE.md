@@ -40,7 +40,8 @@ Work in [blowfish-aim-adult](blowfish-aim-adult/). Read its
 [new-machine guide](blowfish-aim-adult/docs/research/NEW_MACHINE.md).
 
 - Active branch: `experiment/aim-attribute-accounting`. Main stays at 48f304e;
-  nothing is pushed. Current result is a one-seed adaptive accounting pilot.
+  the user authorized GitHub publication of the research and archive branches.
+  Current result is a one-seed adaptive accounting pilot.
 - Both arms use a Cartesian one-field Blowfish policy. This is not whole-record
   DP. Attribute budgeting and general exposure accounting are already in the
   Accounting for Secrets draft; the pilot is an application, not full BF-AIM.
@@ -48,8 +49,9 @@ Work in [blowfish-aim-adult](blowfish-aim-adult/). Read its
   must remain intact. Do not launch confirmation sweeps during setup.
 - Older instructions are exact snapshots under the repository's
   `docs/archive/instructions/`; they are historical, not active guidance.
-- New-machine package: `_preserved/aim-2026-12-06-transfer/`. Copy the whole
-  folder and use its START_HERE.md, not only a GitHub clone.
+- Continue by cloning GitHub branch `experiment/aim-attribute-accounting` and
+  following the repository's NEW_MACHINE.md. The offline package under
+  `_preserved/aim-2026-12-06-transfer/` remains a separate forensic backup.
 - The sibling soft-voting project is separate and untouched. Do not apply
   AIM cleanup or migrations to it automatically.
 

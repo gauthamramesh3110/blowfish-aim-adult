@@ -51,6 +51,21 @@ This wrapper reports to stdout and does not overwrite frozen validation files.
   archived there. Older experiments remain on the archive branch, not in the
   active working tree. Do not restore the entire branch into this one.
 
-Nothing has been pushed. Copy the verified transfer package described in
-NEW_MACHINE.md; a fresh GitHub clone alone does not contain these local branches.
+## Continue from GitHub
+
+Use the research branch, not main:
+
+```bash
+git clone --config core.autocrlf=false --branch experiment/aim-attribute-accounting https://github.com/gauthamramesh3110/blowfish-aim-adult.git
+cd blowfish-aim-adult
+git branch --track main origin/main
+git branch --track archive/aim-research-2026-12-01 origin/archive/aim-research-2026-12-01
+python -B -m experiment.diagnostics.handoff_check
+```
+
+These branch-creation commands are for a fresh clone. The local main/archive
+anchors let the read-only verifier check preserved history. Read AGENTS.md and
+[NEW_MACHINE.md](docs/research/NEW_MACHINE.md) next; rebuild the environment only
+when you need fitting. No existing venv or offline transfer package is required
+for active research. The offline package remains an additional forensic backup.
 The separate `blowfish-tabpe` project is not part of this repository or package.
