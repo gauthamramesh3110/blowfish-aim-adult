@@ -90,9 +90,10 @@ instructions contain example commands.
 - Before-cleanup ZIP: all visible uncommitted files and instruction snapshots
   as they existed on Dec6, before any cleanup.
 - Legacy recovery ZIP: Dec1 original worktree ZIP, raw manifests/index/patches,
-  logs, old workspace guidance AND the original *.bundle files. An older
-  Codex checkpoint is absent from current refs, so do not assume the three
-  active branch histories cover every recovery object. The old bundles remain
+  logs, old workspace guidance AND the original *.bundle files. The bundles
+  also preserve a non-branch Codex checkpoint TREE, which is not a commit and
+  cannot be checked with commit-ancestry tests. Ordinary clones restore the
+  three branch names, not every special checkpoint ref. The old bundles remain
   independently recoverable by extracting the legacy ZIP.
 - Kept locally, not transferred: old venv binary directories and JAX caches.
   They were ignored, not deleted. Rebuild them as needed.
